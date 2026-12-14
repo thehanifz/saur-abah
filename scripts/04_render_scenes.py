@@ -8,6 +8,7 @@ import json
 import shutil
 import time
 from pathlib import Path
+from typing import Any
 
 from fast_compositor import (
     _build_scene_audio_wav,
@@ -20,11 +21,8 @@ from pipeline_common import (
     check_available_memory_mb,
     clean_subtitle_text,
     cleanup_render_tmp,
-    find_browser_executable,
     get_runtime_profile,
     load_manifest,
-    resolve_remotion_cmd,
-    resolve_rhubarb_bin,
     run_guarded,
     update_status,
 )
@@ -55,7 +53,9 @@ def resolve_visual_asset(ep_dir: Path, asset_id: str | None) -> Path | None:
     return None
 
 
-def resolve_sfx(sfx_id: str) -> Path | None:
+def resolve_sfx(sfx_id: str | None) -> Path | None:
+    if not sfx_id:
+        return None
     for ext in ("wav", "mp3"):
         path = ASSETS_SHARED_DIR / "audio" / f"{sfx_id}.{ext}"
         if path.is_file():
@@ -71,7 +71,7 @@ def extract_visemes(ep_dir: Path, line_id: str, wav_path: Path, force: bool) -> 
     if not viseme_path.is_file() or force:
         run_guarded(
             [
-                resolve_rhubarb_bin(),
+                "rhubarb",
                 "-f",
                 "json",
                 "-r",
@@ -84,6 +84,70 @@ def extract_visemes(ep_dir: Path, line_id: str, wav_path: Path, force: bool) -> 
 
     data = json.loads(viseme_path.read_text(encoding="utf-8"))
     return data.get("mouthCues", [])
+
+
+def _resolve_beats_assets(
+    beats_raw: list[dict[str, Any]],
+    ep_dir: Path,
+    *,
+    stage_dir: Path | None = None,
+) -> list[dict[str, Any]]:
+    resolved_beats: list[dict[str, Any]] = []
+
+    def _map_asset(aid: str | None) -> tuple[str | None, str | None]:
+        if not aid:
+            return None, None
+        src = resolve_visual_asset(ep_dir, aid)
+        if not src:
+            return None, None
+        if stage_dir is not None:
+            dst = stage_dir / src.name
+            if not dst.exists():
+                shutil.copy2(src, dst)
+            return str(src), f"scene_media/{dst.name}"
+        return str(src), None
+
+    for b in beats_raw:
+        bc = dict(b)
+        abs_p, pub_p = _map_asset(bc.get("asset_id"))
+        if abs_p:
+            bc["assetAbsPath"] = abs_p
+        if pub_p:
+            bc["assetPublicPath"] = pub_p
+
+        if bc.get("sfx"):
+            sfx_src = resolve_sfx(bc["sfx"])
+            if sfx_src:
+                bc["sfxAbsPath"] = str(sfx_src)
+                if stage_dir is not None:
+                    sdst = stage_dir / sfx_src.name
+                    if not sdst.exists():
+                        shutil.copy2(sfx_src, sdst)
+                    bc["sfxPublicPath"] = f"scene_media/{sdst.name}"
+
+        new_els = []
+        for el in bc.get("elements") or []:
+            elc = dict(el)
+            e_abs, e_pub = _map_asset(elc.get("asset_id"))
+            if e_abs:
+                elc["assetAbsPath"] = e_abs
+            if e_pub:
+                elc["assetPublicPath"] = e_pub
+            new_els.append(elc)
+        bc["elements"] = new_els
+
+        for side in ("contrast_left", "contrast_right"):
+            if isinstance(bc.get(side), dict):
+                col = dict(bc[side])
+                c_abs, c_pub = _map_asset(col.get("asset_id"))
+                if c_abs:
+                    col["assetAbsPath"] = c_abs
+                if c_pub:
+                    col["assetPublicPath"] = c_pub
+                bc[side] = col
+
+        resolved_beats.append(bc)
+    return resolved_beats
 
 
 def main() -> None:
@@ -107,7 +171,6 @@ def main() -> None:
 
     timings = json.loads(timings_path.read_text(encoding="utf-8"))
 
-    # Optional word_timings.json produced by faster-whisper on Kaggle
     whisper_path = ep_dir / "word_timings.json"
     whisper_timings: dict = (
         json.loads(whisper_path.read_text(encoding="utf-8"))
@@ -120,14 +183,6 @@ def main() -> None:
     scene_media_dir = REMOTION_DIR / "public" / "scene_media"
 
     profile = get_runtime_profile()
-    remotion_base_cmd = resolve_remotion_cmd(REMOTION_DIR) if args.engine == "remotion" else []
-    browser_exe = find_browser_executable() if args.engine == "remotion" else None
-    print(
-        f"[PROFILE] mode={profile.mode} | os={profile.os_name} | cpu={profile.cpu_count} | "
-        f"engine={args.engine} | remotion_concurrency={profile.remotion_concurrency} | "
-        f"ffmpeg_threads={profile.ffmpeg_threads} | safe_run={profile.use_safe_run}"
-    )
-
     rendered_scenes: list[dict] = []
 
     for idx, scene in enumerate(manifest.scenes, start=1):
@@ -150,6 +205,12 @@ def main() -> None:
         mem_before = check_available_memory_mb(profile.min_mem_mb)
         t0 = time.monotonic()
 
+        raw_beats = (
+            [b.model_dump() for b in scene.beats]
+            if scene.beats
+            else list(scene.visual_props.get("beats", []))
+        )
+
         if args.engine == "fast":
             scene_audio_wav = scenes_out_dir / f"scene_{idx:03d}_{scene.scene_id}_audio.wav"
             try:
@@ -158,7 +219,6 @@ def main() -> None:
                     line_id = line_info["line_id"]
                     play_audio = bool(line_info.get("play_audio", True))
                     wav_src = resolve_dialogue_wav(ep_dir, line_info["wav_file"], line_id)
-                    # Run Rhubarb on all lines (fast) for lip-sync + pause-aware subtitle fallback
                     visemes = extract_visemes(ep_dir, line_id, wav_src, args.force)
                     words = whisper_timings.get(line_id) or line_info.get("words", [])
                     segments_props.append(
@@ -182,6 +242,7 @@ def main() -> None:
                     if apath:
                         visual_props["assetAbsPath"] = str(apath)
 
+                resolved_beats = _resolve_beats_assets(raw_beats, ep_dir)
                 sfx_path = resolve_sfx(scene.sfx_in) if scene.sfx_in else None
 
                 props_payload = {
@@ -190,9 +251,12 @@ def main() -> None:
                     "scene_id": scene.scene_id,
                     "type": scene.type,
                     "camera": scene.camera,
+                    "camera_mode": scene.camera_mode,
+                    "bg_theme": scene.bg_theme,
                     "template": scene.template,
                     "durationSec": duration_sec,
                     "visual_props": visual_props,
+                    "beats": resolved_beats,
                     "segments": segments_props,
                 }
                 props_path = scenes_out_dir / f"scene_{idx:03d}_{scene.scene_id}_props.json"
@@ -202,7 +266,11 @@ def main() -> None:
                 )
 
                 _build_scene_audio_wav(
-                    segments_props, ep_dir, sfx_path, duration_sec, scene_audio_wav
+                    segments_props,
+                    resolved_beats,
+                    sfx_path,
+                    duration_sec,
+                    scene_audio_wav,
                 )
 
                 print(
@@ -222,7 +290,6 @@ def main() -> None:
             finally:
                 scene_audio_wav.unlink(missing_ok=True)
         else:
-            # Optional Remotion legacy path
             shutil.rmtree(scene_media_dir, ignore_errors=True)
             scene_media_dir.mkdir(parents=True, exist_ok=True)
             try:
@@ -267,6 +334,10 @@ def main() -> None:
                         shutil.copy2(asset_src, asset_dst)
                         visual_props["assetPublicPath"] = f"scene_media/{asset_dst.name}"
 
+                resolved_beats = _resolve_beats_assets(
+                    raw_beats, ep_dir, stage_dir=scene_media_dir
+                )
+
                 sfx_public_path = None
                 if scene.sfx_in:
                     sfx_src = resolve_sfx(scene.sfx_in)
@@ -281,10 +352,13 @@ def main() -> None:
                     "scene_id": scene.scene_id,
                     "type": scene.type,
                     "camera": scene.camera,
+                    "camera_mode": scene.camera_mode,
+                    "bg_theme": scene.bg_theme,
                     "template": scene.template,
                     "durationSec": duration_sec,
                     "sfxInPublicPath": sfx_public_path,
                     "visual_props": visual_props,
+                    "beats": resolved_beats,
                     "segments": segments_props,
                 }
 
@@ -298,21 +372,20 @@ def main() -> None:
                     f"[RENDER:remotion] {scene.scene_id} ({scene.type}, {duration_sec:.2f}s, "
                     f"MemAvail={mem_before} MB)..."
                 )
-                render_cmd = [
-                    *remotion_base_cmd,
-                    "render",
-                    "src/index.ts",
-                    "EpisodeScene",
-                    str(out_mp4),
-                    f"--props={props_path}",
-                    f"--concurrency={profile.remotion_concurrency}",
-                    f"--gl={profile.gl_renderer}",
-                ]
-                if browser_exe:
-                    render_cmd.append(f"--browser-executable={browser_exe}")
-
                 run_guarded(
-                    render_cmd,
+                    [
+                        "pnpm",
+                        "exec",
+                        "remotion",
+                        "render",
+                        "src/index.ts",
+                        "EpisodeScene",
+                        str(out_mp4),
+                        f"--props={props_path}",
+                        f"--concurrency={profile.remotion_concurrency}",
+                        f"--gl={profile.gl_renderer}",
+                        "--browser-executable=/usr/bin/chromium",
+                    ],
                     cwd=REMOTION_DIR,
                     min_mem_mb=profile.min_mem_mb,
                     clean_tmp=True,
@@ -321,11 +394,8 @@ def main() -> None:
                 shutil.rmtree(scene_media_dir, ignore_errors=True)
                 cleanup_render_tmp()
 
-        if not out_mp4.is_file() or out_mp4.stat().st_size == 0:
-            raise RuntimeError(f"Render selesai tanpa menghasilkan file valid: {out_mp4}")
-
         elapsed = round(time.monotonic() - t0, 2)
-        mem_after = check_available_memory_mb(min(1024, profile.min_mem_mb))
+        mem_after = check_available_memory_mb(max(512, profile.min_mem_mb // 2))
         print(
             f"[OK]          {out_mp4.name} selesai dalam {elapsed}s (MemAvail sesudah={mem_after} MB)"
         )

@@ -20,9 +20,34 @@ from pipeline_common import (
 )
 
 
+def build_master_filter_complex(
+    total_duration_sec: float,
+    room_tone_db: float = -40.0,
+    bgm_db: float = -28.0,
+) -> str:
+    """Build FFmpeg mastering graph: -16 LUFS dialog + room tone + ducked BGM + limiter."""
+    fade_out = ""
+    if total_duration_sec > 3.0:
+        fade_start = max(0.5, total_duration_sec - 1.5)
+        fade_out = f",afade=t=out:st={fade_start:.2f}:d=1.5"
+
+    return (
+        "[0:a]aformat=sample_rates=48000:channel_layouts=stereo,"
+        "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,asplit=2[dlg_mix][dlg_sc];"
+        f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={room_tone_db:.1f}dB[rt];"
+        f"[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={bgm_db:.1f}dB,"
+        f"afade=t=in:ss=0:d=0.8{fade_out}[bgm_raw];"
+        "[bgm_raw][dlg_sc]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=450[bgm_ducked];"
+        "[dlg_mix][rt][bgm_ducked]amix=inputs=3:duration=first:dropout_transition=0:normalize=0,"
+        "alimiter=limit=0.95[aout]"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Stage 5: Concat & Audio Mastering")
     parser.add_argument("--episode-id", required=True)
+    parser.add_argument("--room-tone-db", type=float, default=-40.0)
+    parser.add_argument("--bgm-db", type=float, default=-28.0)
     args = parser.parse_args()
 
     ep_dir, manifest = load_manifest(args.episode_id)
@@ -47,18 +72,11 @@ def main() -> None:
         )
 
     out_mp4 = ep_dir / "final_episode.mp4"
-
-    # Build FFmpeg mastering filter graph:
-    # [0:a] = dialog bus -> loudnorm (-16 LUFS) -> split into [dlg_mix] & [dlg_sc]
-    # [1:a] = room tone -> -40 dB
-    # [2:a] = bgm -> -28 dB -> sidechaincompress ducked by [dlg_sc]
-    filter_complex = (
-        "[0:a]aformat=sample_rates=48000:channel_layouts=stereo,"
-        "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,asplit=2[dlg_mix][dlg_sc];"
-        "[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=-40dB[rt];"
-        "[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=-28dB[bgm_raw];"
-        "[bgm_raw][dlg_sc]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=450[bgm_ducked];"
-        "[dlg_mix][rt][bgm_ducked]amix=inputs=3:duration=first:dropout_transition=0:normalize=0[aout]"
+    total_scene_dur = sum(probe_duration_sec(p) for p in scene_files)
+    filter_complex = build_master_filter_complex(
+        total_duration_sec=total_scene_dur,
+        room_tone_db=args.room_tone_db,
+        bgm_db=args.bgm_db,
     )
 
     profile = get_runtime_profile()

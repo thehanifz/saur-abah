@@ -99,13 +99,77 @@ class DialogueLine(BaseModel):
         return validate_safe_id(v, "line_id")
 
 
+class BeatElement(BaseModel):
+    asset_id: str | None = None
+    x: float = 960.0
+    y: float = 540.0
+    scale: float = Field(default=1.0, gt=0.05, le=4.0)
+    enter_anim: str = "drop_spring"
+    callout: str | None = None
+    label: str | None = None
+
+    @field_validator("asset_id")
+    @classmethod
+    def _check_el_asset_id(cls, v: str | None) -> str | None:
+        if v is not None:
+            return validate_safe_id(v, "asset_id")
+        return v
+
+
+class StampBadge(BaseModel):
+    text: str = Field(min_length=1)
+    appear_at_sec: float = Field(default=0.0, ge=0.0)
+
+
+class VisualBeat(BaseModel):
+    beat_id: str | None = None
+    line_id: str | None = None
+    start_sec: float | None = Field(default=None, ge=0.0)
+    end_sec: float | None = Field(default=None, gt=0.0)
+    transition: str = "slide_up_snappy"
+    sfx: str | None = None
+    kicker: str | None = None
+    headline: str | None = None
+    sub_label: str | None = None
+    keyword: str | None = None
+    note: str | None = None
+    layout: str = "center_callout"
+    theme: str | None = None
+    asset_id: str | None = None
+    motion: str = "zoom_in"
+    elements: list[BeatElement] = Field(default_factory=list)
+    bars: list[dict[str, Any]] = Field(default_factory=list)
+    points: list[dict[str, Any]] = Field(default_factory=list)
+    contrast_left: dict[str, Any] | None = None
+    contrast_right: dict[str, Any] | None = None
+    active_index: int = 0
+    stamp_badge: StampBadge | None = None
+
+    @field_validator("sfx")
+    @classmethod
+    def _check_beat_sfx(cls, v: str | None) -> str | None:
+        if v is not None:
+            return validate_safe_id(v, "sfx")
+        return v
+
+    @field_validator("asset_id")
+    @classmethod
+    def _check_beat_asset_id(cls, v: str | None) -> str | None:
+        if v is not None:
+            return validate_safe_id(v, "asset_id")
+        return v
+
+
 class SceneSpec(BaseModel):
     scene_id: str
     type: Literal["studio_podcast", "motion_graphic"]
-    camera: Literal["wide", "closeup_abah", "closeup_cucu"] = "wide"
+    camera: Literal["wide", "closeup_abah", "closeup_cucu", "speaker_locked"] = "wide"
+    camera_mode: Literal["speaker_locked", "fixed"] = "speaker_locked"
     template: str | None = None
+    bg_theme: Literal["paper_warm", "dark_editorial"] = "paper_warm"
     sfx_in: str | None = None
     visual_props: dict[str, Any] = Field(default_factory=dict)
+    beats: list[VisualBeat] = Field(default_factory=list)
     dialogues: list[DialogueLine] = Field(min_length=1)
 
     @field_validator("scene_id")

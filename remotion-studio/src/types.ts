@@ -2,7 +2,7 @@ export type VisemeCode = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'X';
 
 export type SpeakerId = 'abah' | 'cucu';
 
-export type CameraAngle = 'wide' | 'closeup_abah' | 'closeup_cucu';
+export type CameraAngle = 'wide' | 'closeup_abah' | 'closeup_cucu' | 'speaker_locked';
 
 export interface VisemeCue {
   start: number;
@@ -40,6 +40,56 @@ export interface DiagramPoint {
   detail: string;
 }
 
+export interface BeatElement {
+  asset_id?: string;
+  assetPublicPath?: string;
+  x: number;
+  y: number;
+  scale?: number;
+  enter_anim?: string;
+  callout?: string;
+  label?: string;
+}
+
+export interface StampBadge {
+  text: string;
+  appear_at_sec: number;
+}
+
+export interface ContrastColumn {
+  title: string;
+  items?: string[];
+  asset_id?: string;
+  assetPublicPath?: string;
+}
+
+export interface VisualBeat {
+  beat_id?: string;
+  line_id?: string;
+  start_sec: number;
+  end_sec: number;
+  transition?: string;
+  sfx?: string;
+  sfxPublicPath?: string;
+  kicker?: string;
+  headline?: string;
+  sub_label?: string;
+  keyword?: string;
+  note?: string;
+  layout?: string;
+  theme?: string;
+  asset_id?: string;
+  assetPublicPath?: string;
+  motion?: string;
+  elements?: BeatElement[];
+  bars?: ScaleBarItem[];
+  points?: DiagramPoint[];
+  contrast_left?: ContrastColumn;
+  contrast_right?: ContrastColumn;
+  active_index?: number;
+  stamp_badge?: StampBadge | null;
+}
+
 export interface MotionVisualProps {
   headline?: string;
   subheadline?: string;
@@ -48,6 +98,7 @@ export interface MotionVisualProps {
   bars?: ScaleBarItem[];
   points?: DiagramPoint[];
   highlight_note?: string;
+  beats?: VisualBeat[];
 }
 
 export interface SceneRenderProps extends Record<string, unknown> {
@@ -56,9 +107,12 @@ export interface SceneRenderProps extends Record<string, unknown> {
   scene_id: string;
   type: 'studio_podcast' | 'motion_graphic';
   camera: CameraAngle;
+  camera_mode?: 'speaker_locked' | 'fixed';
+  bg_theme?: 'paper_warm' | 'dark_editorial';
   template?: string;
   durationSec: number;
   sfxInPublicPath?: string;
   visual_props: MotionVisualProps;
+  beats?: VisualBeat[];
   segments: SceneDialogueSegment[];
 }

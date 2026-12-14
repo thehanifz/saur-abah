@@ -126,19 +126,19 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
 }) => {
   const isAbah = speaker === 'abah';
 
-  // Deterministic procedural blink every ~3.4s (Abah) or ~2.9s (Cucu)
-  const blinkCycle = Math.round((isAbah ? 3.4 : 2.9) * fps);
-  const offset = isAbah ? 18 : 47;
+  // Deterministic procedural auto-blink: 4 frames closed every 105f (Abah) & 90f (Cucu)
+  const blinkCycle = isAbah ? 105 : 90;
+  const offset = isAbah ? 0 : 45;
   const cyclePos = (frame + offset) % blinkCycle;
   const eyeScaleY =
     cyclePos < 4
-      ? interpolate(cyclePos, [0, 2, 4], [1, 0.08, 1])
+      ? interpolate(cyclePos, [0, 1, 2, 3], [0.15, 0.05, 0.05, 0.45])
       : 1;
 
-  // Subtle breathing + speaking head bob
-  const breatheY = Math.sin(frame / (fps * 0.9) + (isAbah ? 0 : 1.5)) * 3.5;
-  const speakNod = isSpeaking ? Math.sin(frame * 0.45) * 2.2 : 0;
-  const headRotate = isSpeaking ? Math.sin(frame * 0.22) * 1.8 : Math.sin(frame * 0.05) * 0.7;
+  // Procedural breathing when listening & neck-pivot nod when speaking
+  const breatheY = isSpeaking ? 0 : Math.sin(frame * 0.12) * 2.5;
+  const speakNod = isSpeaking ? Math.sin(frame * 0.42) * 1.2 : 0;
+  const headRotate = isSpeaking ? Math.sin(frame * 0.42) * 2.0 : 0;
 
   // Colors
   const skin = isAbah ? '#eab994' : '#f1c7a4';
@@ -176,8 +176,8 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
       {/* Neck */}
       <rect x={-26} y={54} width={52} height={54} rx={20} fill={skinShadow} />
 
-      {/* Head group with subtle nod & tilt */}
-      <g transform={`translate(0, ${speakNod}) rotate(${headRotate}, 0, 20)`}>
+      {/* Head group with neck-pivot rotation (50% 85% equivalent around y=70) */}
+      <g transform={`translate(0, ${speakNod}) rotate(${headRotate}, 0, 70)`}>
         {/* Ears */}
         <ellipse cx={-82} cy={-10} rx={14} ry={22} fill={skinShadow} />
         <ellipse cx={82} cy={-10} rx={14} ry={22} fill={skinShadow} />

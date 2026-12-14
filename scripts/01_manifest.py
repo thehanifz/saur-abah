@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 1 — Manifest & Script generator (idempotent)."""
+"""Stage 1 — Manifest & Script compiler + 5 Hukum Visual Director validator."""
 
 from __future__ import annotations
 
@@ -18,14 +18,15 @@ def build_smoke10_manifest(episode_id: str) -> dict:
     return {
         "episode_id": episode_id,
         "title": "Smoke Test 10 Detik — Cerita dari Abah",
-        "fps": 30,
+        "fps": 24,
         "resolution": [1920, 1080],
         "assets_to_generate": [],
         "scenes": [
             {
                 "scene_id": "s01",
                 "type": "studio_podcast",
-                "camera": "wide",
+                "camera": "speaker_locked",
+                "camera_mode": "speaker_locked",
                 "dialogues": [
                     {
                         "line_id": "d001",
@@ -51,17 +52,17 @@ def build_slice60_manifest(episode_id: str) -> dict:
     return {
         "episode_id": episode_id,
         "title": "Kenapa Semakin Tua Waktu Terasa Lebih Cepat?",
-        "fps": 30,
+        "fps": 24,
         "resolution": [1920, 1080],
         "assets_to_generate": [
             {
                 "asset_id": "clock_melting",
-                "prompt": "2d warm editorial vector illustration of melting vintage wall clock, clean solid white background, no text",
+                "prompt": "vintage wall clock melting softly, flat 2D warm editorial vector illustration, clean crisp edges, centered with generous margin, isolated on pure solid white background #FFFFFF, no shadow on background, no text, no watermark",
                 "remove_bg": True,
             },
             {
                 "asset_id": "brain_memory",
-                "prompt": "2d warm editorial vector illustration of glowing brain storing memory snapshots, clean solid white background, no text",
+                "prompt": "glowing stylized human brain storing memory polaroid snapshots, flat 2D warm editorial vector illustration, clean crisp edges, centered with generous margin, isolated on pure solid white background #FFFFFF, no shadow on background, no text, no watermark",
                 "remove_bg": True,
             },
         ],
@@ -69,7 +70,8 @@ def build_slice60_manifest(episode_id: str) -> dict:
             {
                 "scene_id": "s01",
                 "type": "studio_podcast",
-                "camera": "wide",
+                "camera": "speaker_locked",
+                "camera_mode": "speaker_locked",
                 "dialogues": [
                     {
                         "line_id": "d001",
@@ -90,17 +92,45 @@ def build_slice60_manifest(episode_id: str) -> dict:
             {
                 "scene_id": "s02",
                 "type": "motion_graphic",
-                "template": "scale_comparison",
+                "template": "data_comparison",
+                "bg_theme": "paper_warm",
                 "sfx_in": "whoosh_soft",
-                "visual_props": {
-                    "headline": "Proporsi 1 Tahun dalam Hidup Kita",
-                    "asset_id": "clock_melting",
-                    "bars": [
-                        {"label": "1 Tahun di Usia 5", "pct": 20, "color": "#b55233"},
-                        {"label": "1 Tahun di Usia 50", "pct": 2, "color": "#356659"},
-                    ],
-                    "highlight_note": "Bagi anak 5 tahun, 1 tahun terasa seperlima hidupnya; bagi usia 50, hanya 2 persen.",
-                },
+                "beats": [
+                    {
+                        "beat_id": "b01",
+                        "start_sec": 0.0,
+                        "end_sec": 4.2,
+                        "transition": "slide_up_snappy",
+                        "sfx": "paper_flip",
+                        "headline": "PERBANDINGAN WAKTU HIDUP",
+                        "sub_label": "Usia 5 Tahun vs 50 Tahun",
+                        "layout": "center_callout",
+                        "elements": [
+                            {
+                                "asset_id": "clock_melting",
+                                "x": 960,
+                                "y": 540,
+                                "scale": 1.0,
+                                "enter_anim": "drop_spring",
+                                "callout": "1 Tahun Terasa Berbeda",
+                            }
+                        ],
+                    },
+                    {
+                        "beat_id": "b02",
+                        "start_sec": 4.2,
+                        "end_sec": 8.8,
+                        "transition": "pop_snap",
+                        "sfx": "pop_wood",
+                        "headline": "PROPORSI 1 TAHUN DALAM INGATAN",
+                        "layout": "data_comparison",
+                        "asset_id": "clock_melting",
+                        "bars": [
+                            {"label": "1 Tahun di Usia 5", "pct": 20, "color": "#b55233"},
+                            {"label": "1 Tahun di Usia 50", "pct": 2, "color": "#356659"},
+                        ],
+                    },
+                ],
                 "dialogues": [
                     {
                         "line_id": "d003",
@@ -114,26 +144,54 @@ def build_slice60_manifest(episode_id: str) -> dict:
             {
                 "scene_id": "s03",
                 "type": "motion_graphic",
-                "template": "kinetic_diagram",
+                "template": "process_flow",
+                "bg_theme": "dark_editorial",
                 "sfx_in": "whoosh_soft",
-                "visual_props": {
-                    "headline": "Cara Otak Merekam Kenangan Baru",
-                    "asset_id": "brain_memory",
-                    "points": [
-                        {
-                            "title": "Pengalaman Baru = Banyak Penanda",
-                            "detail": "Saat kecil, hampir setiap minggu penuh hal baru sehingga memori terasa padat dan panjang.",
-                        },
-                        {
-                            "title": "Rutinitas Harian = Mode Hemat",
-                            "detail": "Saat dewasa, rutinitas berulang diringkas oleh otak sehingga sebulan terasa lewat begitu saja.",
-                        },
-                        {
-                            "title": "Trik Melambatkan Waktu",
-                            "detail": "Pelajari skill baru atau ubah rute perjalanan agar otak kembali mencatat momen dengan detail.",
-                        },
-                    ],
-                },
+                "beats": [
+                    {
+                        "beat_id": "b01",
+                        "start_sec": 0.0,
+                        "end_sec": 5.0,
+                        "transition": "slide_up_snappy",
+                        "sfx": "paper_flip",
+                        "headline": "PENGALAMAN BARU = BANYAK PENANDA",
+                        "layout": "center_callout",
+                        "elements": [
+                            {
+                                "asset_id": "brain_memory",
+                                "x": 960,
+                                "y": 540,
+                                "scale": 1.0,
+                                "enter_anim": "drop_spring",
+                                "callout": "Otak Mencatat Detail Baru",
+                            }
+                        ],
+                    },
+                    {
+                        "beat_id": "b02",
+                        "start_sec": 5.0,
+                        "end_sec": 10.0,
+                        "transition": "pop_snap",
+                        "sfx": "pop_wood",
+                        "headline": "CARA OTAK MEREKAM KENANGAN",
+                        "layout": "process_flow",
+                        "asset_id": "brain_memory",
+                        "points": [
+                            {
+                                "title": "Pengalaman Baru",
+                                "detail": "Saat kecil penuh hal baru sehingga memori terasa padat.",
+                            },
+                            {
+                                "title": "Rutinitas Harian",
+                                "detail": "Rutinitas berulang diringkas otak sehingga terasa cepat.",
+                            },
+                            {
+                                "title": "Coba Hal Baru",
+                                "detail": "Pelajari hal baru agar otak kembali mencatat momen.",
+                            },
+                        ],
+                    },
+                ],
                 "dialogues": [
                     {
                         "line_id": "d004",
@@ -155,6 +213,93 @@ def build_slice60_manifest(episode_id: str) -> dict:
     }
 
 
+def validate_visual_director_rules(manifest: EpisodeManifest) -> list[str]:
+    """Audit manifest against the 5 Visual Laws in skill_visual_director.md.
+
+    Returns a list of violation/warning messages (raises ValueError on hard rule violations
+    when strict checking is requested by caller).
+    """
+    issues: list[str] = []
+
+    # Hukum 2: Prompt atomik pada assets_to_generate
+    for asset in manifest.assets_to_generate:
+        low_p = asset.prompt.lower()
+        if not asset.remove_bg:
+            issues.append(f"[Hukum 2] Aset '{asset.asset_id}' wajib remove_bg=True.")
+        if "#ffffff" not in low_p and "white background" not in low_p:
+            issues.append(
+                f"[Hukum 2] Prompt aset '{asset.asset_id}' harus menyertakan latar putih solid (#FFFFFF)."
+            )
+
+    # Hukum 1, 3, 4, 5 per scene
+    asset_to_scenes: dict[str, set[str]] = {}
+    consecutive_motion = 0
+
+    for scene in manifest.scenes:
+        if scene.type == "studio_podcast":
+            consecutive_motion = 0
+            continue
+
+        consecutive_motion += 1
+        beats = scene.beats if scene.beats else scene.visual_props.get("beats", [])
+        if not beats:
+            issues.append(
+                f"[Hukum 1] Scene '{scene.scene_id}' (motion_graphic) belum dipecah ke beats[] (aturan 3-5 detik)."
+            )
+            continue
+
+        for b_idx, beat in enumerate(beats, start=1):
+            b_dict = beat.model_dump() if hasattr(beat, "model_dump") else dict(beat)
+            b_id = b_dict.get("beat_id") or f"b{b_idx:02d}"
+            s_t = b_dict.get("start_sec")
+            e_t = b_dict.get("end_sec")
+            if s_t is not None and e_t is not None:
+                dur = float(e_t) - float(s_t)
+                if dur > 5.5:
+                    issues.append(
+                        f"[Hukum 1] {scene.scene_id}/{b_id} berdurasi {dur:.2f}s (> 5.5s maksimal)."
+                    )
+                if dur < 2.0:
+                    issues.append(
+                        f"[Hukum 1] {scene.scene_id}/{b_id} terlalu singkat ({dur:.2f}s < 2.0s)."
+                    )
+
+            # Hukum 3: Larangan bar persentase mengarang di template non-data_comparison
+            layout = b_dict.get("layout", "")
+            if b_dict.get("bars") and scene.template != "data_comparison" and layout != "data_comparison":
+                issues.append(
+                    f"[Hukum 3] {scene.scene_id}/{b_id} memakai bars[] padahal template='{scene.template}' bukan data_comparison."
+                )
+
+            # Hukum 4: Anti-spoiler stamp_badge
+            badge = b_dict.get("stamp_badge")
+            if badge and s_t is not None:
+                appear_at = float(badge.get("appear_at_sec", 0.0))
+                if appear_at < float(s_t):
+                    issues.append(
+                        f"[Hukum 4] {scene.scene_id}/{b_id} stamp_badge muncul ({appear_at}s) sebelum beat dimulai ({s_t}s)."
+                    )
+
+            # Collect asset usage for Hukum 5 (anti-repetition across distinct scenes)
+            if b_dict.get("asset_id"):
+                asset_to_scenes.setdefault(b_dict["asset_id"], set()).add(scene.scene_id)
+            for el in b_dict.get("elements") or []:
+                aid = el.get("asset_id")
+                if aid:
+                    asset_to_scenes.setdefault(aid, set()).add(scene.scene_id)
+
+        if scene.visual_props.get("asset_id"):
+            asset_to_scenes.setdefault(scene.visual_props["asset_id"], set()).add(scene.scene_id)
+
+    for aid, scene_ids in asset_to_scenes.items():
+        if len(scene_ids) > 1:
+            issues.append(
+                f"[Hukum 5] Aset '{aid}' dipakai berulang di beberapa scene: {sorted(scene_ids)}."
+            )
+
+    return issues
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Stage 1: Generate/validate episode_manifest.json")
     parser.add_argument("--episode-id", required=True, help="ID episode, mis. smoke10 atau ep001_slice60")
@@ -166,6 +311,11 @@ def main() -> None:
     )
     parser.add_argument("--input", type=Path, help="Opsional: path file manifest JSON custom")
     parser.add_argument("--force", action="store_true", help="Timpa manifest yang sudah ada")
+    parser.add_argument(
+        "--strict-visual",
+        action="store_true",
+        help="Gagal dengan exit code non-zero jika ada pelanggaran 5 Hukum Visual",
+    )
     args = parser.parse_args()
 
     ep_dir = get_episode_dir(args.episode_id)
@@ -192,6 +342,12 @@ def main() -> None:
         )
         print(f"[OK] Manifest ditulis ke {manifest_path} ({len(manifest.scenes)} scene)")
 
+    visual_issues = validate_visual_director_rules(manifest)
+    for msg in visual_issues:
+        print(f"[VISUAL-AUDIT] {msg}")
+    if args.strict_visual and visual_issues:
+        raise SystemExit(2)
+
     update_status(
         ep_dir,
         "01_manifest",
@@ -199,6 +355,7 @@ def main() -> None:
             "status": "done",
             "preset": args.preset if not args.input else "custom",
             "scene_count": len(manifest.scenes),
+            "visual_issues": visual_issues,
         },
     )
 

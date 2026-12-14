@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Fast Asset-Driven 2D Direct Compositor -> FFmpeg VA-API (no Chromium).
+"""Fast Asset-Driven 2D Direct Compositor -> FFmpeg VA-API/QSV/x264 (no Chromium).
 
-Mendukung:
-1. Studio Podcast: Drop-in asset pack di assets-shared/studio/ & characters/{abah,cucu}/
-   dengan lip-sync Rhubarb (viseme A-H/X), kedipan mata prosedural, gerak halus,
-   dan 3 preset kamera (wide, closeup_abah, closeup_cucu).
-2. Multi-Beat 2.5D Cutout Story: Pergantian beat visual tiap 5-8 detik,
-   Ken Burns pan/zoom, cutout paper shadow, grafik skala, dan keyword kinetik.
-3. Subtitle Singkat Pause-Aware: Memecah kalimat menjadi frasa pendek (3-6 kata)
-   memakai word_timings (faster-whisper) bila ada, atau jeda diam 'X' Rhubarb lokal.
+Mendukung penuh skill_visual_director.md:
+1. Studio Podcast:
+   - Drop-in asset pack di assets-shared/studio/ & characters/{abah,cucu}/
+   - Speaker-locked camera (closeup_abah / closeup_cucu 1.18x saat bicara, wide saat jeda > 0.6s)
+   - Auto-blink 4 frame tiap 105f (Abah) & 90f (Cucu), rotasi angguk poros leher 85% (sin(f*0.42)*2deg),
+     napas diam (sin(f*0.12)*2.5px), dan mouth_X otomatis saat selesai bicara.
+2. Visual v2 Multi-Beat 2.5D Cutout Story (aturan 3-5 detik):
+   - Continuous micro-motion (bg drift 1.00 -> 1.04), transisi snappy (6-10 frame)
+   - Dekomposisi komponen atomik elements[] (drop_spring, slide_in_left, pop_bounce, drive_bounce, callout)
+   - Template: blueprint_assembly (center_callout/assembly_attach/hero_drive), process_flow,
+     split_contrast (tanpa persentase mengarang), dan data_comparison
+   - Stamp badge anti-spoiler tepat pada appear_at_sec + SFX per beat (-14 dB)
+3. Subtitle Singkat Pause-Aware (word_timings faster-whisper atau jeda diam 'X' Rhubarb).
 """
 
 from __future__ import annotations
@@ -16,7 +21,6 @@ from __future__ import annotations
 import json
 import math
 import os
-import re
 import subprocess
 import tempfile
 import textwrap
@@ -33,9 +37,11 @@ from pipeline_common import (
     get_runtime_profile,
     has_vaapi_device,
     has_working_qsv_encoder,
-    resolve_font_path,
     run_guarded,
 )
+
+FONT_BOLD_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FONT_REG_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
 WIDTH, HEIGHT = 1920, 1080
 
@@ -43,7 +49,7 @@ _FONT_CACHE: dict[tuple[str, int], ImageFont.FreeTypeFont] = {}
 
 
 def get_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
-    path = resolve_font_path(bold=bold)
+    path = FONT_BOLD_PATH if bold else FONT_REG_PATH
     key = (path, size)
     if key not in _FONT_CACHE:
         _FONT_CACHE[key] = ImageFont.truetype(path, size=size)
@@ -53,6 +59,72 @@ def get_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
 def _ease_out_cubic(t: float) -> float:
     t = max(0.0, min(1.0, t))
     return 1.0 - (1.0 - t) ** 3
+
+
+def _snappy_spring(t: float) -> float:
+    """Fast damped spring approximation (6-10 frames snappy entrance, minimal overshoot)."""
+    t = max(0.0, min(1.0, t))
+    if t >= 1.0:
+        return 1.0
+    return 1.0 - math.exp(-7.5 * t) * math.cos(5.2 * t)
+
+
+def select_studio_camera(
+    segments: list[dict[str, Any]],
+    t_sec: float,
+    camera: str = "speaker_locked",
+    camera_mode: str = "speaker_locked",
+) -> str:
+    """Return active camera preset ('wide', 'closeup_abah', or 'closeup_cucu')."""
+    if camera_mode == "fixed" and camera != "speaker_locked":
+        return camera
+
+    if not segments:
+        return "wide"
+
+    for seg in segments:
+        if float(seg["startSec"]) <= t_sec <= float(seg["endSec"]):
+            return "closeup_abah" if seg.get("speaker") == "abah" else "closeup_cucu"
+
+    # Between segments: hold speaker camera only if gap <= 0.6s and not opening intro
+    prev_seg = None
+    next_seg = None
+    for seg in segments:
+        if float(seg["endSec"]) <= t_sec:
+            prev_seg = seg
+        elif float(seg["startSec"]) >= t_sec and next_seg is None:
+            next_seg = seg
+
+    if prev_seg and next_seg:
+        gap = float(next_seg["startSec"]) - float(prev_seg["endSec"])
+        if gap <= 0.6:
+            return "closeup_abah" if prev_seg.get("speaker") == "abah" else "closeup_cucu"
+    return "wide"
+
+
+def compute_character_rig_state(
+    frame_idx: int,
+    is_speaking: bool,
+    speaker: str,
+) -> dict[str, Any]:
+    """Compute procedural blink, neck-pivot rotation, and idle breathing per skill_visual_director.md."""
+    is_abah = speaker == "abah"
+    blink_cycle = 105 if is_abah else 90
+    phase_offset = 0 if is_abah else 45
+    blink_closed = ((frame_idx + phase_offset) % blink_cycle) < 4
+
+    if is_speaking:
+        head_angle_deg = math.sin(frame_idx * 0.42) * 2.0
+        breathe_dy = 0.0
+    else:
+        head_angle_deg = 0.0
+        breathe_dy = math.sin(frame_idx * 0.12) * 2.5
+
+    return {
+        "blink_closed": blink_closed,
+        "head_angle_deg": head_angle_deg,
+        "breathe_dy": breathe_dy,
+    }
 
 
 def _chunk_words_to_phrases(
@@ -98,7 +170,6 @@ def build_subtitle_cues(seg: dict[str, Any]) -> list[dict[str, Any]]:
     speaker = seg.get("speaker", "abah")
     words_meta = seg.get("words") or []
 
-    # 1. High-accuracy word timestamps (faster-whisper or Edge WordBoundary)
     if words_meta:
         cues: list[dict[str, Any]] = []
         buf_words: list[str] = []
@@ -158,7 +229,6 @@ def build_subtitle_cues(seg: dict[str, Any]) -> list[dict[str, Any]]:
         if cues:
             return cues
 
-    # 2. Local pause-aware splitting via Rhubarb non-X speech islands
     phrases = _chunk_words_to_phrases(text.split())
     if not phrases:
         return []
@@ -195,7 +265,6 @@ def build_subtitle_cues(seg: dict[str, Any]) -> list[dict[str, Any]]:
     total_speech = sum(max(0.05, e - s) for s, e in speech_spans)
     total_chars = max(1, sum(len(p) for p in phrases))
 
-    # Map cumulative character fractions onto active speech spans
     def speech_frac_to_local_sec(frac: float) -> float:
         target = max(0.0, min(1.0, frac)) * total_speech
         acc = 0.0
@@ -245,13 +314,13 @@ def _draw_subtitle_pill(
     pw = tw + pad_x * 2
     ph = th + pad_y * 2
     x0 = (WIDTH - pw) // 2
-    y0 = HEIGHT - 54 - ph
+    y0 = HEIGHT - 50 - ph
 
     draw.rounded_rectangle(
         [x0, y0, x0 + pw, y0 + ph],
         radius=16,
-        fill=(18, 13, 10, 215),
-        outline=(240, 195, 130, 75),
+        fill=(18, 13, 10, 218),
+        outline=(240, 195, 130, 80),
         width=2,
     )
 
@@ -267,7 +336,7 @@ def _draw_subtitle_pill(
         draw.text((tx, ty), text, font=font, fill=(250, 244, 234, 255))
 
 
-def _load_cutout_asset(asset_path: Path | None, target_box: int = 560) -> Image.Image | None:
+def _load_cutout_asset(asset_path: Path | None, target_box: int = 380) -> Image.Image | None:
     if not asset_path or not asset_path.is_file():
         return None
     if asset_path.suffix.lower() == ".svg":
@@ -298,15 +367,15 @@ def _load_cutout_asset(asset_path: Path | None, target_box: int = 560) -> Image.
 
 def _make_paper_cutout(img: Image.Image) -> Image.Image:
     """Add subtle warm paper cutout shadow behind transparent PNG asset."""
-    pad = 24
+    pad = 22
     w, h = img.size
     out = Image.new("RGBA", (w + pad * 2, h + pad * 2), (0, 0, 0, 0))
     alpha = img.getchannel("A")
     shadow = Image.new("RGBA", img.size, (20, 14, 10, 110))
-    shadow.putalpha(alpha.point(lambda p: int(p * 0.45)))
+    shadow.putalpha(alpha.point(lambda p: int(p * 0.42)))
     shadow_layer = Image.new("RGBA", out.size, (0, 0, 0, 0))
-    shadow_layer.paste(shadow, (pad + 8, pad + 14))
-    shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(12))
+    shadow_layer.paste(shadow, (pad + 7, pad + 12))
+    shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(10))
     out.alpha_composite(shadow_layer)
     out.alpha_composite(img, (pad, pad))
     return out
@@ -314,12 +383,12 @@ def _make_paper_cutout(img: Image.Image) -> Image.Image:
 
 def _build_scene_audio_wav(
     segments: list[dict[str, Any]],
-    ep_dir: Path,
-    sfx_path: Path | None,
+    beats: list[dict[str, Any]],
+    sfx_in_path: Path | None,
     duration_sec: float,
     out_wav: Path,
 ) -> None:
-    """Mix dialogue WAVs + optional sfx_in into one exact 48kHz stereo scene WAV."""
+    """Mix dialogue WAVs + sfx_in + per-beat SFX (-14 dB) into 48kHz stereo scene WAV."""
     inputs: list[str] = []
     filters: list[str] = []
     mix_labels: list[str] = []
@@ -340,12 +409,25 @@ def _build_scene_audio_wav(
         mix_labels.append(f"[d{idx}]")
         idx += 1
 
-    if sfx_path and sfx_path.is_file():
-        inputs.extend(["-i", str(sfx_path)])
+    if sfx_in_path and sfx_in_path.is_file():
+        inputs.extend(["-i", str(sfx_in_path)])
         filters.append(
-            f"[{idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.35[sfx]"
+            f"[{idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=-14dB[sfx_in]"
         )
-        mix_labels.append("[sfx]")
+        mix_labels.append("[sfx_in]")
+        idx += 1
+
+    for b_idx, beat in enumerate(beats):
+        bsfx = beat.get("sfxAbsPath")
+        if not bsfx or not Path(bsfx).is_file():
+            continue
+        b_delay_ms = max(0, int(round(float(beat.get("start_sec", 0.0)) * 1000)))
+        inputs.extend(["-i", bsfx])
+        filters.append(
+            f"[{idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
+            f"volume=-14dB,adelay={b_delay_ms}|{b_delay_ms}[bsfx{b_idx}]"
+        )
+        mix_labels.append(f"[bsfx{b_idx}]")
         idx += 1
 
     if not mix_labels:
@@ -567,7 +649,7 @@ def _open_ffmpeg_pipe(
 
 def _crop_to_camera(img: Image.Image, cx: float, cy: float, zoom: float) -> Image.Image:
     if abs(zoom - 1.0) < 1e-3:
-        return img
+        return img.copy()
     cw = WIDTH / zoom
     ch = HEIGHT / zoom
     x0 = max(0.0, min(WIDTH - cw, cx - cw / 2.0))
@@ -597,6 +679,62 @@ def _get_viseme_at(visemes: list[dict[str, Any]], local_sec: float) -> str:
     return "X"
 
 
+def _build_camera_preset_cache(
+    layout: dict[str, Any],
+    bg_full: Image.Image,
+    desk_full: Image.Image,
+    ep_title: str,
+    needed_cams: set[str],
+) -> dict[str, dict[str, Any]]:
+    cache: dict[str, dict[str, Any]] = {}
+    for cam_name in needed_cams:
+        cam_cfg = layout["cameras"].get(cam_name, layout["cameras"]["wide"])
+        zoom = float(cam_cfg.get("zoom", 1.0))
+        cx = float(cam_cfg.get("cx", WIDTH / 2))
+        cy = float(cam_cfg.get("cy", HEIGHT / 2))
+
+        bg_cam = _crop_to_camera(bg_full, cx, cy, zoom)
+        desk_cam = _crop_to_camera(desk_full, cx, cy, zoom)
+
+        if ep_title:
+            bdraw = ImageDraw.Draw(bg_cam, "RGBA")
+            bfont = get_font(20, bold=True)
+            bb = bdraw.textbbox((0, 0), ep_title, font=bfont)
+            bw = (bb[2] - bb[0]) + 36
+            bh = (bb[3] - bb[1]) + 20
+            bdraw.rounded_rectangle(
+                [42, 32, 42 + bw, 32 + bh],
+                radius=12,
+                fill=(24, 16, 12, 185),
+                outline=(246, 213, 159, 85),
+                width=1,
+            )
+            bdraw.text((60, 41), ep_title, font=bfont, fill=(246, 213, 159, 255))
+
+        cw = WIDTH / zoom
+        ch = HEIGHT / zoom
+        cam_x0 = max(0.0, min(WIDTH - cw, cx - cw / 2.0))
+        cam_y0 = max(0.0, min(HEIGHT - ch, cy - ch / 2.0))
+
+        char_packs: dict[str, dict[str, Any]] = {}
+        for spk in ("abah", "cucu"):
+            c_cfg = layout["characters"][spk]
+            total_scale = float(c_cfg.get("scale", 1.0)) * zoom
+            parts = _load_character_assets(ASSETS_SHARED_DIR / "characters" / spk, total_scale)
+            sample = parts["head"]
+            px = int(round((float(c_cfg["center_x"]) - cam_x0) * zoom - sample.width / 2))
+            py = int(round((float(c_cfg["center_y"]) - cam_y0) * zoom - sample.height / 2))
+            char_packs[spk] = {"parts": parts, "x": px, "y": py}
+
+        cache[cam_name] = {
+            "zoom": zoom,
+            "bg": bg_cam,
+            "desk": desk_cam,
+            "chars": char_packs,
+        }
+    return cache
+
+
 def render_studio_scene(
     scene_props: dict[str, Any],
     scene_audio_wav: Path,
@@ -609,56 +747,23 @@ def render_studio_scene(
     bg_full = Image.open(studio_dir / "bg.png").convert("RGBA")
     desk_full = Image.open(studio_dir / "desk_fg.png").convert("RGBA")
 
-    cam_name = scene_props.get("camera", "wide")
-    cam_cfg = layout["cameras"].get(cam_name, layout["cameras"]["wide"])
-    zoom = float(cam_cfg.get("zoom", 1.0))
-    cx = float(cam_cfg.get("cx", WIDTH / 2))
-    cy = float(cam_cfg.get("cy", HEIGHT / 2))
-
-    # Pre-crop background and desk once for speed
-    bg_cam = _crop_to_camera(bg_full, cx, cy, zoom)
-    desk_cam = _crop_to_camera(desk_full, cx, cy, zoom)
-
-    # Pre-compute character positions in camera space
-    cw = WIDTH / zoom
-    ch = HEIGHT / zoom
-    cam_x0 = max(0.0, min(WIDTH - cw, cx - cw / 2.0))
-    cam_y0 = max(0.0, min(HEIGHT - ch, cy - ch / 2.0))
-
-    char_packs: dict[str, dict[str, Any]] = {}
-    for spk in ("abah", "cucu"):
-        c_cfg = layout["characters"][spk]
-        total_scale = float(c_cfg.get("scale", 1.0)) * zoom
-        parts = _load_character_assets(ASSETS_SHARED_DIR / "characters" / spk, total_scale)
-        sample = parts["head"]
-        px = int(round((float(c_cfg["center_x"]) - cam_x0) * zoom - sample.width / 2))
-        py = int(round((float(c_cfg["center_y"]) - cam_y0) * zoom - sample.height / 2))
-        char_packs[spk] = {"parts": parts, "x": px, "y": py}
-
     segments = scene_props.get("segments", [])
-    subtitle_cues: list[dict[str, Any]] = []
-    for seg in segments:
-        subtitle_cues.extend(build_subtitle_cues(seg))
+    camera = scene_props.get("camera", "speaker_locked")
+    camera_mode = scene_props.get("camera_mode", "speaker_locked")
+    ep_title = scene_props.get("episode_title", "")
 
     duration_sec = float(scene_props["durationSec"])
     total_frames = max(1, int(math.ceil(duration_sec * fps)))
 
-    # Pre-render episode badge onto bg_cam
-    ep_title = scene_props.get("episode_title", "")
-    if ep_title:
-        bdraw = ImageDraw.Draw(bg_cam, "RGBA")
-        bfont = get_font(20, bold=True)
-        bb = bdraw.textbbox((0, 0), ep_title, font=bfont)
-        bw = (bb[2] - bb[0]) + 36
-        bh = (bb[3] - bb[1]) + 20
-        bdraw.rounded_rectangle(
-            [42, 32, 42 + bw, 32 + bh],
-            radius=12,
-            fill=(24, 16, 12, 185),
-            outline=(246, 213, 159, 85),
-            width=1,
-        )
-        bdraw.text((60, 41), ep_title, font=bfont, fill=(246, 213, 159, 255))
+    needed_cams: set[str] = set()
+    for fi in range(total_frames):
+        needed_cams.add(select_studio_camera(segments, fi / fps, camera, camera_mode))
+
+    cam_cache = _build_camera_preset_cache(layout, bg_full, desk_full, ep_title, needed_cams)
+
+    subtitle_cues: list[dict[str, Any]] = []
+    for seg in segments:
+        subtitle_cues.extend(build_subtitle_cues(seg))
 
     proc = _open_ffmpeg_pipe(scene_audio_wav, out_mp4, fps, duration_sec)
     assert proc.stdin is not None
@@ -679,22 +784,20 @@ def render_studio_scene(
                     active_cue = cue
                     break
 
-            frame_img = bg_cam.copy()
+            cam_name = select_studio_camera(segments, t_sec, camera, camera_mode)
+            preset = cam_cache[cam_name]
+            zoom = preset["zoom"]
+            frame_img = preset["bg"].copy()
 
             for spk in ("abah", "cucu"):
-                pack = char_packs[spk]
+                pack = preset["chars"][spk]
                 parts = pack["parts"]
                 bx, by = pack["x"], pack["y"]
                 is_speaking = active_seg is not None and active_seg.get("speaker") == spk
 
-                breathe_dy = int(round(math.sin(t_sec * 2.1 + (0.0 if spk == "abah" else 1.5)) * 3.5 * zoom))
-                nod_dy = int(round(math.sin(frame_idx * 0.45) * 2.2 * zoom)) if is_speaking else 0
-
-                # Procedural blink
-                blink_period = int(round((3.4 if spk == "abah" else 2.9) * fps))
-                blink_offset = 18 if spk == "abah" else 47
-                blink_closed = ((frame_idx + blink_offset) % max(1, blink_period)) < 3
-                eyes_key = "eyes_closed" if blink_closed else "eyes_open"
+                rig = compute_character_rig_state(frame_idx, is_speaking, spk)
+                breathe_dy = int(round(rig["breathe_dy"] * zoom))
+                eyes_key = "eyes_closed" if rig["blink_closed"] else "eyes_open"
 
                 viseme = "X"
                 if is_speaking and active_seg is not None:
@@ -705,12 +808,24 @@ def render_studio_scene(
                 mouth_key = f"mouth_{viseme}" if f"mouth_{viseme}" in parts else "mouth_X"
 
                 frame_img.alpha_composite(parts["body"], (bx, by + breathe_dy))
-                head_y = by + breathe_dy + nod_dy
-                frame_img.alpha_composite(parts["head"], (bx, head_y))
-                frame_img.alpha_composite(parts[eyes_key], (bx, head_y))
-                frame_img.alpha_composite(parts[mouth_key], (bx, head_y))
 
-            frame_img.alpha_composite(desk_cam, (0, 0))
+                # Composite head + eyes + mouth together, then rotate around neck pivot (50%, 85%)
+                head_layer = parts["head"].copy()
+                head_layer.alpha_composite(parts[eyes_key], (0, 0))
+                head_layer.alpha_composite(parts[mouth_key], (0, 0))
+
+                angle = rig["head_angle_deg"]
+                if abs(angle) > 0.05:
+                    hw, hh = head_layer.size
+                    head_layer = head_layer.rotate(
+                        -angle,
+                        resample=Image.Resampling.BILINEAR,
+                        center=(hw * 0.5, hh * 0.85),
+                    )
+
+                frame_img.alpha_composite(head_layer, (bx, by + breathe_dy))
+
+            frame_img.alpha_composite(preset["desk"], (0, 0))
 
             if active_cue:
                 _draw_subtitle_pill(frame_img, active_cue, show_speaker_prefix=True)
@@ -734,19 +849,19 @@ def _expand_scene_to_beats(
     scene_props: dict[str, Any],
     duration_sec: float,
 ) -> list[dict[str, Any]]:
-    """Use explicit visual_props.beats or auto-expand legacy motion props into multi-beat 5-8s storybeats."""
+    """Resolve Visual v2 scene.beats[], visual_props.beats[], or auto-expand legacy props."""
     vprops = scene_props.get("visual_props", {})
     segments = scene_props.get("segments", [])
+    beats_in = scene_props.get("beats") or vprops.get("beats") or []
 
-    if isinstance(vprops.get("beats"), list) and vprops["beats"]:
-        beats_in = vprops["beats"]
+    if isinstance(beats_in, list) and beats_in:
         seg_by_id = {s["line_id"]: s for s in segments}
         resolved: list[dict[str, Any]] = []
         n = len(beats_in)
         cursor = 0.0
         for idx, b in enumerate(beats_in):
             b_copy = dict(b)
-            if "start_sec" in b_copy and "end_sec" in b_copy:
+            if b_copy.get("start_sec") is not None and b_copy.get("end_sec") is not None:
                 s_t, e_t = float(b_copy["start_sec"]), float(b_copy["end_sec"])
             elif b_copy.get("line_id") in seg_by_id:
                 seg = seg_by_id[b_copy["line_id"]]
@@ -765,98 +880,60 @@ def _expand_scene_to_beats(
             resolved[-1]["end_sec"] = duration_sec
         return resolved
 
-    # Auto-convert legacy scale_comparison or kinetic_diagram into multi-beat story
+    # Legacy fallback without fake percentage bars
     headline = vprops.get("headline", "Cerita dari Abah")
     asset_id = vprops.get("asset_id")
     asset_abs = vprops.get("assetAbsPath")
-    template = scene_props.get("template", "scale_comparison")
+    template = scene_props.get("template", "process_flow")
 
-    if template == "kinetic_diagram" and vprops.get("points"):
+    if vprops.get("points"):
         points = vprops["points"]
-        total_beats = len(points) + 1
-        chunk = duration_sec / total_beats
-        beats: list[dict[str, Any]] = [
-            {
-                "start_sec": 0.0,
-                "end_sec": chunk,
-                "layout": "spotlight_cutout",
-                "kicker": "CERITA ABAH",
-                "headline": headline,
-                "keyword": points[0].get("title", ""),
-                "note": points[0].get("detail", ""),
-                "asset_id": asset_id,
-                "assetAbsPath": asset_abs,
-                "motion": "zoom_in",
-                "theme": "dark",
-            }
-        ]
+        chunk = max(3.0, duration_sec / len(points))
+        beats: list[dict[str, Any]] = []
         for idx, pt in enumerate(points):
+            s_t = min(duration_sec - 0.5, idx * chunk)
+            e_t = duration_sec if idx == len(points) - 1 else min(duration_sec, (idx + 1) * chunk)
             beats.append(
                 {
-                    "start_sec": (idx + 1) * chunk,
-                    "end_sec": duration_sec if idx == len(points) - 1 else (idx + 2) * chunk,
-                    "layout": "step_sequence",
-                    "kicker": f"POIN {idx + 1} / {len(points)}",
+                    "start_sec": s_t,
+                    "end_sec": e_t,
+                    "layout": "process_flow",
+                    "kicker": f"LANGKAH {idx + 1}",
                     "headline": headline,
                     "points": points,
                     "active_index": idx,
                     "asset_id": asset_id,
                     "assetAbsPath": asset_abs,
                     "motion": "pan_right" if idx % 2 == 0 else "pan_left",
-                    "theme": "dark",
                 }
             )
         return beats
 
-    if vprops.get("bars"):
-        bars = vprops["bars"]
-        note = vprops.get("highlight_note", "")
-        has_note = bool(note)
-        total_beats = 2 if has_note else 1
-        b1_end = duration_sec * (0.62 if has_note else 1.0)
-        beats = [
+    if template == "data_comparison" and vprops.get("bars"):
+        return [
             {
                 "start_sec": 0.0,
-                "end_sec": b1_end,
-                "layout": "split_comparison",
-                "kicker": "PERBANDINGAN",
+                "end_sec": duration_sec,
+                "layout": "data_comparison",
+                "kicker": "DATA FAKTUAL",
                 "headline": headline,
-                "bars": bars,
+                "bars": vprops["bars"],
                 "asset_id": asset_id,
                 "assetAbsPath": asset_abs,
                 "motion": "zoom_in",
-                "theme": "paper",
             }
         ]
-        if has_note:
-            beats.append(
-                {
-                    "start_sec": b1_end,
-                    "end_sec": duration_sec,
-                    "layout": "spotlight_cutout",
-                    "kicker": "INTI CERITA",
-                    "headline": headline,
-                    "keyword": "Pelajaran Utama",
-                    "note": note,
-                    "asset_id": asset_id,
-                    "assetAbsPath": asset_abs,
-                    "motion": "pan_left",
-                    "theme": "paper",
-                }
-            )
-        return beats
 
     return [
         {
             "start_sec": 0.0,
             "end_sec": duration_sec,
-            "layout": "spotlight_cutout",
+            "layout": "center_callout",
             "kicker": "CERITA ABAH",
             "headline": headline,
             "asset_id": asset_id,
             "assetAbsPath": asset_abs,
             "motion": "zoom_in",
-            "theme": "paper",
         }
     ]
 
@@ -879,6 +956,119 @@ def _draw_wrapped_text(
     return y
 
 
+def _render_beat_elements(
+    frame_img: Image.Image,
+    beat: dict[str, Any],
+    b_elapsed: float,
+    b_prog: float,
+    cutout_cache: dict[str, Image.Image],
+    is_dark: bool,
+) -> None:
+    elements = beat.get("elements") or []
+    accent_col = (217, 134, 67, 255) if is_dark else (181, 82, 51, 255)
+    card_fill = (32, 42, 39, 235) if is_dark else (255, 249, 238, 240)
+    text_col = (247, 239, 226, 255) if is_dark else (38, 27, 20, 255)
+
+    for idx, el in enumerate(elements):
+        key = str(el.get("assetAbsPath") or el.get("asset_id") or "")
+        cutout = cutout_cache.get(key)
+        if cutout is None:
+            continue
+
+        delay = idx * 0.12
+        el_t = max(0.0, min(1.0, (b_elapsed - delay) / 0.28))
+        sp = _snappy_spring(el_t)
+
+        anim = el.get("enter_anim", "drop_spring")
+        base_scale = float(el.get("scale", 1.0))
+        dx = 0.0
+        dy = 0.0
+        sc = base_scale
+
+        if anim == "drop_spring":
+            dy = (1.0 - sp) * -90.0
+        elif anim == "slide_in_left":
+            dx = (1.0 - sp) * -280.0
+        elif anim == "slide_in_right":
+            dx = (1.0 - sp) * 280.0
+        elif anim == "pop_bounce":
+            sc *= 0.45 + 0.55 * sp
+        elif anim == "drive_bounce":
+            dx = math.sin(b_elapsed * 6.5) * 14.0
+            dy = abs(math.sin(b_elapsed * 13.0)) * -7.0
+        else:  # hold_drift
+            sc *= 1.0 + 0.03 * b_prog
+
+        # Continuous micro-drift so no frame is frozen
+        dy += math.sin(b_elapsed * 2.2 + idx) * 4.5
+
+        nw = max(32, int(round(cutout.width * sc)))
+        nh = max(32, int(round(cutout.height * sc)))
+        scaled = cutout.resize((nw, nh), Image.Resampling.BILINEAR)
+
+        cx = int(round(float(el.get("x", 960)) + dx))
+        cy = int(round(float(el.get("y", 540)) + dy))
+        px = max(16, min(WIDTH - nw - 16, cx - nw // 2))
+        py = max(140, min(HEIGHT - nh - 110, cy - nh // 2))
+        frame_img.alpha_composite(scaled, (px, py))
+
+        callout = el.get("callout")
+        if callout and el_t > 0.2:
+            draw = ImageDraw.Draw(frame_img, "RGBA")
+            cfont = get_font(23, bold=True)
+            cbb = draw.textbbox((0, 0), callout, font=cfont)
+            cw = (cbb[2] - cbb[0]) + 30
+            ch = (cbb[3] - cbb[1]) + 16
+            # Alternate callout pill placement left/right/bottom so multiple callouts don't overlap
+            badge_x = max(30, min(WIDTH - cw - 30, cx - cw // 2 + (190 if idx % 2 == 1 else -190 if len(elements) > 1 else 0)))
+            badge_y = min(HEIGHT - 165, py + nh - 12 if idx % 2 == 0 else max(185, py - ch - 10))
+            draw.line(
+                [(cx, py + nh // 2), (badge_x + cw // 2, badge_y + ch // 2)],
+                fill=accent_col,
+                width=4,
+            )
+            draw.rounded_rectangle(
+                [badge_x, badge_y, badge_x + cw, badge_y + ch],
+                radius=14,
+                fill=card_fill,
+                outline=accent_col,
+                width=3,
+            )
+            draw.text((badge_x + 15, badge_y + 7), callout, font=cfont, fill=text_col)
+
+
+def _draw_stamp_badge(frame_img: Image.Image, badge: dict[str, Any], t_sec: float) -> None:
+    appear_at = float(badge.get("appear_at_sec", 0.0))
+    if t_sec < appear_at:
+        return
+    elapsed = t_sec - appear_at
+    sp = _snappy_spring(min(1.0, elapsed / 0.25))
+    text = str(badge["text"])
+
+    sfont = get_font(34, bold=True)
+    tmp = Image.new("RGBA", (620, 140), (0, 0, 0, 0))
+    tdraw = ImageDraw.Draw(tmp, "RGBA")
+    bb = tdraw.textbbox((0, 0), text, font=sfont)
+    bw = (bb[2] - bb[0]) + 54
+    bh = (bb[3] - bb[1]) + 34
+    x0 = (620 - bw) // 2
+    y0 = (140 - bh) // 2
+    tdraw.rounded_rectangle(
+        [x0, y0, x0 + bw, y0 + bh],
+        radius=18,
+        fill=(255, 246, 232, 245),
+        outline=(181, 82, 51, 255),
+        width=6,
+    )
+    tdraw.text((x0 + 27, y0 + 15), text, font=sfont, fill=(181, 82, 51, 255))
+
+    sc = 1.35 - 0.35 * sp
+    rw = max(20, int(round(tmp.width * sc)))
+    rh = max(20, int(round(tmp.height * sc)))
+    rotated = tmp.resize((rw, rh), Image.Resampling.BILINEAR).rotate(6, expand=True, resample=Image.Resampling.BILINEAR)
+    frame_img.alpha_composite(rotated, (WIDTH - rotated.width - 70, 190))
+
+
 def render_motion_scene(
     scene_props: dict[str, Any],
     scene_audio_wav: Path,
@@ -897,20 +1087,31 @@ def render_motion_scene(
 
     # Pre-load & cutout-shadow all beat assets once
     cutout_cache: dict[str, Image.Image] = {}
-    for b in beats:
-        key = str(b.get("assetAbsPath") or b.get("asset_id") or "")
+
+    def _cache_asset(aid: str | None, abs_p: str | None, box: int = 360) -> None:
+        key = str(abs_p or aid or "")
         if not key or key in cutout_cache:
-            continue
-        apath = Path(b["assetAbsPath"]) if b.get("assetAbsPath") else asset_resolver(b.get("asset_id"))
-        raw_img = _load_cutout_asset(apath, target_box=480)
+            return
+        apath = Path(abs_p) if abs_p else asset_resolver(aid)
+        raw_img = _load_cutout_asset(apath, target_box=box)
         if raw_img is not None:
             cutout_cache[key] = _make_paper_cutout(raw_img)
+
+    for b in beats:
+        _cache_asset(b.get("asset_id"), b.get("assetAbsPath"), box=430)
+        for el in b.get("elements") or []:
+            _cache_asset(el.get("asset_id"), el.get("assetAbsPath"), box=340)
+        for side in ("contrast_left", "contrast_right"):
+            col = b.get(side)
+            if isinstance(col, dict):
+                _cache_asset(col.get("asset_id"), col.get("assetAbsPath"), box=240)
 
     segments = scene_props.get("segments", [])
     subtitle_cues: list[dict[str, Any]] = []
     for seg in segments:
         subtitle_cues.extend(build_subtitle_cues(seg))
 
+    default_theme = scene_props.get("bg_theme", "paper_warm")
     proc = _open_ffmpeg_pipe(scene_audio_wav, out_mp4, fps, duration_sec)
     assert proc.stdin is not None
 
@@ -928,10 +1129,16 @@ def render_motion_scene(
             b_end = max(b_start + 0.1, float(beat["end_sec"]))
             b_elapsed = t_sec - b_start
             b_prog = max(0.0, min(1.0, b_elapsed / (b_end - b_start)))
-            enter = _ease_out_cubic(min(1.0, b_elapsed / 0.45))
+            # Snappy 6-10 frame transition (~0.28s)
+            enter = _snappy_spring(min(1.0, b_elapsed / 0.28))
 
-            is_dark = beat.get("theme") == "dark"
-            frame_img = (bg_dark if is_dark else bg_paper).copy()
+            theme = beat.get("theme") or default_theme
+            is_dark = theme in ("dark", "dark_editorial")
+            base_bg = bg_dark if is_dark else bg_paper
+
+            # Continuous micro-motion camera drift (1.00 -> 1.04) across beat
+            drift_zoom = 1.0 + 0.04 * b_prog
+            frame_img = _crop_to_camera(base_bg, WIDTH * 0.5, HEIGHT * 0.5, drift_zoom)
             draw = ImageDraw.Draw(frame_img, "RGBA")
 
             title_color = (247, 239, 226, 255) if is_dark else (38, 27, 20, 255)
@@ -939,164 +1146,222 @@ def render_motion_scene(
             accent_fill = (217, 134, 67, 255) if is_dark else (181, 82, 51, 255)
             accent_text = (27, 20, 16, 255) if is_dark else (255, 248, 239, 255)
 
-            # Kicker pill + Headline
-            kicker = str(beat.get("kicker") or "CERITA ABAH")
+            # Snappy transition offsets
+            trans = beat.get("transition", "slide_up_snappy")
+            hy_shift = int(round((1.0 - enter) * (-32 if trans == "slide_up_snappy" else 0)))
+            hx_shift = int(round((1.0 - enter) * (80 if trans == "wipe_left_fast" else 0)))
+
+            kicker = str(beat.get("kicker") or beat.get("sub_label") or "CERITA ABAH")
             kfont = get_font(22, bold=True)
             kbb = draw.textbbox((0, 0), kicker, font=kfont)
             kw = (kbb[2] - kbb[0]) + 36
             kh = (kbb[3] - kbb[1]) + 18
-            hy_shift = int(round((1.0 - enter) * -28))
-            draw.rounded_rectangle([108, 66 + hy_shift, 108 + kw, 66 + hy_shift + kh], radius=22, fill=accent_fill)
-            draw.text((126, 73 + hy_shift), kicker, font=kfont, fill=accent_text)
+            draw.rounded_rectangle(
+                [108 + hx_shift, 60 + hy_shift, 108 + hx_shift + kw, 60 + hy_shift + kh],
+                radius=22,
+                fill=accent_fill,
+            )
+            draw.text((126 + hx_shift, 67 + hy_shift), kicker, font=kfont, fill=accent_text)
 
-            hfont = get_font(54, bold=True)
-            headline = str(beat.get("headline") or "")
-            _draw_wrapped_text(draw, (108, 128 + hy_shift), headline, hfont, title_color, max_chars=44)
+            hfont = get_font(52, bold=True)
+            headline = str(beat.get("headline") or scene_props.get("visual_props", {}).get("headline") or "")
+            _draw_wrapped_text(draw, (108 + hx_shift, 122 + hy_shift), headline, hfont, title_color, max_chars=46)
 
-            # Cutout asset with Ken Burns pan/zoom + floating bob
-            asset_key = str(beat.get("assetAbsPath") or beat.get("asset_id") or "")
-            cutout = cutout_cache.get(asset_key)
-            layout_kind = beat.get("layout", "spotlight_cutout")
+            layout_kind = beat.get("layout", "center_callout")
 
-            if cutout is not None:
-                motion = beat.get("motion", "zoom_in")
-                kb_scale = 0.92 + 0.14 * enter + (0.06 * b_prog if motion == "zoom_in" else 0.03 * b_prog)
-                pan_dx = 0
-                if motion == "pan_left":
-                    pan_dx = int(round((0.5 - b_prog) * 34))
-                elif motion == "pan_right":
-                    pan_dx = int(round((b_prog - 0.5) * 34))
-                float_dy = int(round(math.sin(t_sec * 2.2) * 8))
-
-                nw = max(40, int(round(cutout.width * kb_scale)))
-                nh = max(40, int(round(cutout.height * kb_scale)))
-                scaled_cut = cutout.resize((nw, nh), Image.Resampling.BILINEAR)
-
-                card_x, card_y, card_w, card_h = 108, 258, 560, 560
-                card_bg = (40, 51, 48, 235) if is_dark else (239, 227, 205, 240)
-                card_border = (246, 213, 159, 75) if is_dark else (213, 193, 160, 255)
-                draw.rounded_rectangle(
-                    [card_x, card_y, card_x + card_w, card_y + card_h],
-                    radius=34,
-                    fill=card_bg,
-                    outline=card_border,
-                    width=3,
-                )
-                ax = card_x + (card_w - nw) // 2 + pan_dx
-                ay = card_y + (card_h - nh) // 2 + float_dy
-                # Clip inside card nicely via temp paste
-                frame_img.alpha_composite(scaled_cut, (max(20, ax), max(160, ay)))
+            # 1. Modular elements assembly (center_callout / assembly_attach / hero_drive)
+            if beat.get("elements"):
+                _render_beat_elements(frame_img, beat, b_elapsed, b_prog, cutout_cache, is_dark)
                 draw = ImageDraw.Draw(frame_img, "RGBA")
 
-            # Right column per beat layout
-            rx = 740
-            rw = WIDTH - rx - 108
-
-            if layout_kind == "split_comparison" and beat.get("bars"):
-                bars = beat["bars"]
-                max_pct = max(1.0, max(float(item["pct"]) for item in bars))
-                lfont = get_font(32, bold=True)
-                ry = 290
-                for idx, bar in enumerate(bars):
-                    bar_prog = _ease_out_cubic(max(0.0, min(1.0, (b_elapsed - idx * 0.35) / 0.9)))
-                    pct_val = float(bar["pct"])
-                    label = str(bar["label"])
-                    color_hex = str(bar.get("color") or ("#b55233" if idx == 0 else "#356659")).lstrip("#")
-                    bar_rgb = tuple(int(color_hex[i : i + 2], 16) for i in (0, 2, 4))
-
-                    draw.text((rx, ry), label, font=lfont, fill=title_color)
-                    pct_str = f"{int(round(pct_val * bar_prog))}%"
-                    pbb = draw.textbbox((0, 0), pct_str, font=lfont)
-                    draw.text((rx + rw - (pbb[2] - pbb[0]), ry), pct_str, font=lfont, fill=(*bar_rgb, 255))
-
-                    track_y = ry + 52
+            # 2. Split Contrast (qualitative comparison without fake percentages)
+            elif layout_kind == "split_contrast":
+                cols = [beat.get("contrast_left"), beat.get("contrast_right")]
+                col_w = 810
+                for ci, col in enumerate(cols):
+                    if not isinstance(col, dict):
+                        continue
+                    cx0 = 108 + ci * (col_w + 84)
+                    cy0 = 246
+                    ch = 620
+                    slide_dx = int(round((1.0 - enter) * (-50 if ci == 0 else 50)))
+                    border_col = (53, 102, 89, 255) if ci == 0 else (181, 82, 51, 255)
+                    box_bg = (36, 46, 43, 232) if is_dark else (255, 249, 238, 240)
                     draw.rounded_rectangle(
-                        [rx, track_y, rx + rw, track_y + 58],
-                        radius=18,
-                        fill=(228, 213, 188, 255) if not is_dark else (48, 58, 54, 255),
-                        outline=(203, 182, 149, 255) if not is_dark else (90, 105, 98, 255),
-                        width=2,
+                        [cx0 + slide_dx, cy0, cx0 + col_w + slide_dx, cy0 + ch],
+                        radius=28,
+                        fill=box_bg,
+                        outline=border_col,
+                        width=4,
                     )
-                    fill_w = max(24, int(round((pct_val / max_pct) * rw * bar_prog)))
-                    draw.rounded_rectangle(
-                        [rx + 2, track_y + 2, min(rx + rw - 2, rx + fill_w), track_y + 56],
-                        radius=16,
-                        fill=(*bar_rgb, 255),
-                    )
-                    ry += 165
+                    c_title_font = get_font(34, bold=True)
+                    draw.text((cx0 + 36 + slide_dx, cy0 + 28), str(col.get("title", "")), font=c_title_font, fill=border_col if not is_dark else title_color)
 
-            elif layout_kind == "step_sequence" and beat.get("points"):
-                points = beat["points"]
-                active_i = int(beat.get("active_index", 0))
-                tfont = get_font(30, bold=True)
-                dfont = get_font(24, bold=False)
-                ry = 264
-                for idx, pt in enumerate(points):
-                    is_active = idx == active_i
-                    slide_x = int(round((1.0 - enter) * 40)) if is_active else 0
-                    box_fill = (
-                        (52, 69, 63, 245) if (is_dark and is_active)
-                        else (36, 46, 43, 210) if is_dark
-                        else (255, 248, 236, 248) if is_active
-                        else (242, 232, 212, 200)
-                    )
-                    outline = (240, 179, 110, 255) if is_active else (160, 150, 135, 80)
-                    card_h = 170
-                    draw.rounded_rectangle(
-                        [rx + slide_x, ry, rx + rw + slide_x, ry + card_h],
-                        radius=22,
-                        fill=box_fill,
-                        outline=outline,
-                        width=3 if is_active else 1,
-                    )
-                    pt_title_col = (246, 197, 133, 255) if (is_dark and is_active) else title_color
-                    draw.text((rx + 28 + slide_x, ry + 22), f"{idx + 1}. {pt['title']}", font=tfont, fill=pt_title_col)
-                    _draw_wrapped_text(
-                        draw,
-                        (rx + 28 + slide_x, ry + 70),
-                        str(pt["detail"]),
-                        dfont,
-                        muted_color,
-                        max_chars=52,
-                        line_gap=6,
-                    )
-                    ry += card_h + 22
+                    akey = str(col.get("assetAbsPath") or col.get("asset_id") or "")
+                    c_img = cutout_cache.get(akey)
+                    item_y = cy0 + 96
+                    if c_img is not None:
+                        sc = 1.0 + 0.04 * b_prog
+                        cw_i = max(20, int(round(c_img.width * sc)))
+                        ch_i = max(20, int(round(c_img.height * sc)))
+                        scaled_c = c_img.resize((cw_i, ch_i), Image.Resampling.BILINEAR)
+                        frame_img.alpha_composite(scaled_c, (cx0 + (col_w - cw_i) // 2 + slide_dx, item_y))
+                        draw = ImageDraw.Draw(frame_img, "RGBA")
+                        item_y += ch_i + 18
 
+                    ifont = get_font(27, bold=False)
+                    for it in col.get("items") or []:
+                        item_y = _draw_wrapped_text(
+                            draw,
+                            (cx0 + 38 + slide_dx, item_y),
+                            f"• {it}",
+                            ifont,
+                            muted_color,
+                            max_chars=44,
+                            line_gap=8,
+                        )
+                        item_y += 6
+
+            # 3. Factual Data Comparison / Process Flow / Spotlight Cutout
             else:
-                # spotlight_cutout: bold keyword + editorial note card
-                kw_text = str(beat.get("keyword") or beat.get("headline") or "")
-                note_text = str(beat.get("note") or "")
-                kw_font = get_font(48, bold=True)
-                n_font = get_font(30, bold=False)
-                slide_x = int(round((1.0 - enter) * 45))
-                next_y = _draw_wrapped_text(
-                    draw,
-                    (rx + slide_x, 300),
-                    kw_text,
-                    kw_font,
-                    (246, 197, 133, 255) if is_dark else (181, 82, 51, 255),
-                    max_chars=28,
-                    line_gap=12,
-                )
-                if note_text:
-                    card_y = next_y + 24
-                    card_fill = (44, 56, 52, 235) if is_dark else (255, 248, 236, 240)
+                akey = str(beat.get("assetAbsPath") or beat.get("asset_id") or "")
+                cutout = cutout_cache.get(akey)
+                if cutout is not None:
+                    motion = beat.get("motion", "zoom_in")
+                    kb_scale = 0.94 + 0.10 * enter + (0.06 * b_prog if motion == "zoom_in" else 0.03 * b_prog)
+                    pan_dx = int(round((0.5 - b_prog) * 28)) if motion == "pan_left" else int(round((b_prog - 0.5) * 28)) if motion == "pan_right" else 0
+                    float_dy = int(round(math.sin(t_sec * 2.2) * 7))
+
+                    nw = max(40, int(round(cutout.width * kb_scale)))
+                    nh = max(40, int(round(cutout.height * kb_scale)))
+                    scaled_cut = cutout.resize((nw, nh), Image.Resampling.BILINEAR)
+
+                    card_x, card_y, card_w, card_h = 108, 258, 540, 540
+                    card_bg = (40, 51, 48, 235) if is_dark else (239, 227, 205, 240)
+                    card_border = (246, 213, 159, 75) if is_dark else (213, 193, 160, 255)
                     draw.rounded_rectangle(
-                        [rx + slide_x, card_y, rx + rw + slide_x, card_y + 230],
-                        radius=22,
-                        fill=card_fill,
-                        outline=(240, 179, 110, 170) if is_dark else (181, 82, 51, 180),
+                        [card_x, card_y, card_x + card_w, card_y + card_h],
+                        radius=34,
+                        fill=card_bg,
+                        outline=card_border,
                         width=3,
                     )
-                    _draw_wrapped_text(
+                    ax = card_x + (card_w - nw) // 2 + pan_dx
+                    ay = card_y + (card_h - nh) // 2 + float_dy
+                    frame_img.alpha_composite(scaled_cut, (max(20, ax), max(210, ay)))
+                    draw = ImageDraw.Draw(frame_img, "RGBA")
+
+                rx = 710
+                rw = WIDTH - rx - 108
+
+                if layout_kind in ("data_comparison", "split_comparison") and beat.get("bars"):
+                    bars = beat["bars"]
+                    max_pct = max(1.0, max(float(item["pct"]) for item in bars))
+                    lfont = get_font(32, bold=True)
+                    ry = 290
+                    for idx, bar in enumerate(bars):
+                        bar_prog = _ease_out_cubic(max(0.0, min(1.0, (b_elapsed - idx * 0.25) / 0.8)))
+                        pct_val = float(bar["pct"])
+                        label = str(bar["label"])
+                        color_hex = str(bar.get("color") or ("#b55233" if idx == 0 else "#356659")).lstrip("#")
+                        bar_rgb = tuple(int(color_hex[i : i + 2], 16) for i in (0, 2, 4))
+
+                        draw.text((rx, ry), label, font=lfont, fill=title_color)
+                        pct_str = f"{int(round(pct_val * bar_prog))}%"
+                        pbb = draw.textbbox((0, 0), pct_str, font=lfont)
+                        draw.text((rx + rw - (pbb[2] - pbb[0]), ry), pct_str, font=lfont, fill=(*bar_rgb, 255))
+
+                        track_y = ry + 52
+                        draw.rounded_rectangle(
+                            [rx, track_y, rx + rw, track_y + 58],
+                            radius=18,
+                            fill=(228, 213, 188, 255) if not is_dark else (48, 58, 54, 255),
+                            outline=(203, 182, 149, 255) if not is_dark else (90, 105, 98, 255),
+                            width=2,
+                        )
+                        fill_w = max(24, int(round((pct_val / max_pct) * rw * bar_prog)))
+                        draw.rounded_rectangle(
+                            [rx + 2, track_y + 2, min(rx + rw - 2, rx + fill_w), track_y + 56],
+                            radius=16,
+                            fill=(*bar_rgb, 255),
+                        )
+                        ry += 165
+
+                elif layout_kind in ("process_flow", "step_sequence") and beat.get("points"):
+                    points = beat["points"]
+                    active_i = int(beat.get("active_index", 0))
+                    tfont = get_font(30, bold=True)
+                    dfont = get_font(24, bold=False)
+                    ry = 264
+                    for idx, pt in enumerate(points):
+                        is_active = idx == active_i
+                        slide_x = int(round((1.0 - enter) * 40)) if is_active else 0
+                        box_fill = (
+                            (52, 69, 63, 245) if (is_dark and is_active)
+                            else (36, 46, 43, 210) if is_dark
+                            else (255, 248, 236, 248) if is_active
+                            else (242, 232, 212, 200)
+                        )
+                        outline = (240, 179, 110, 255) if is_active else (160, 150, 135, 80)
+                        card_h = 170
+                        draw.rounded_rectangle(
+                            [rx + slide_x, ry, rx + rw + slide_x, ry + card_h],
+                            radius=22,
+                            fill=box_fill,
+                            outline=outline,
+                            width=3 if is_active else 1,
+                        )
+                        pt_title_col = (246, 197, 133, 255) if (is_dark and is_active) else title_color
+                        draw.text((rx + 28 + slide_x, ry + 22), f"{idx + 1}. {pt['title']}", font=tfont, fill=pt_title_col)
+                        _draw_wrapped_text(
+                            draw,
+                            (rx + 28 + slide_x, ry + 70),
+                            str(pt["detail"]),
+                            dfont,
+                            muted_color,
+                            max_chars=52,
+                            line_gap=6,
+                        )
+                        ry += card_h + 22
+
+                else:
+                    kw_text = str(beat.get("keyword") or beat.get("sub_label") or "")
+                    note_text = str(beat.get("note") or "")
+                    kw_font = get_font(46, bold=True)
+                    n_font = get_font(30, bold=False)
+                    slide_x = int(round((1.0 - enter) * 45))
+                    next_y = _draw_wrapped_text(
                         draw,
-                        (rx + 32 + slide_x, card_y + 34),
-                        note_text,
-                        n_font,
-                        title_color,
-                        max_chars=44,
-                        line_gap=10,
+                        (rx + slide_x, 290),
+                        kw_text,
+                        kw_font,
+                        (246, 197, 133, 255) if is_dark else (181, 82, 51, 255),
+                        max_chars=28,
+                        line_gap=12,
                     )
+                    if note_text:
+                        card_y = next_y + 24
+                        card_fill = (44, 56, 52, 235) if is_dark else (255, 248, 236, 240)
+                        draw.rounded_rectangle(
+                            [rx + slide_x, card_y, rx + rw + slide_x, card_y + 220],
+                            radius=22,
+                            fill=card_fill,
+                            outline=(240, 179, 110, 170) if is_dark else (181, 82, 51, 180),
+                            width=3,
+                        )
+                        _draw_wrapped_text(
+                            draw,
+                            (rx + 32 + slide_x, card_y + 32),
+                            note_text,
+                            n_font,
+                            title_color,
+                            max_chars=44,
+                            line_gap=10,
+                        )
+
+            # Anti-spoiler punchline stamp badge
+            if isinstance(beat.get("stamp_badge"), dict):
+                _draw_stamp_badge(frame_img, beat["stamp_badge"], t_sec)
 
             # Pause-aware compact subtitle pill at bottom
             active_cue = None

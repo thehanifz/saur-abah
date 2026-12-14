@@ -97,6 +97,35 @@ def ensure_shared_assets() -> None:
         audio_dir / "bgm_warm_lofi.wav",
     )
 
+    # 4. Crisp paper flip SFX (0.35s)
+    _gen_wav(
+        [
+            "-f", "lavfi", "-i", "anoisesrc=color=white:amplitude=0.32:duration=0.35",
+            "-af", "bandpass=f=1450:width_type=h:w=900,afade=t=in:ss=0:d=0.04,afade=t=out:st=0.14:d=0.21",
+        ],
+        audio_dir / "paper_flip.wav",
+    )
+
+    # 5. Warm wood pop SFX (0.22s)
+    _gen_wav(
+        [
+            "-f", "lavfi", "-i", "sine=frequency=340:duration=0.22",
+            "-af", "asetrate=48000*1.12,aresample=48000,afade=t=in:ss=0:d=0.01,afade=t=out:st=0.05:d=0.17,volume=0.45",
+        ],
+        audio_dir / "pop_wood.wav",
+    )
+
+    # 6. Warm sparkle reveal SFX (0.6s gentle harmonic chime)
+    _gen_wav(
+        [
+            "-f", "lavfi", "-i", "sine=frequency=659.25:duration=0.6",
+            "-f", "lavfi", "-i", "sine=frequency=987.77:duration=0.6",
+            "-filter_complex",
+            "[0:a][1:a]amix=inputs=2:weights=0.5 0.5,afade=t=in:ss=0:d=0.03,afade=t=out:st=0.15:d=0.45,volume=0.35",
+        ],
+        audio_dir / "sparkle_warm.wav",
+    )
+
 
 if __name__ == "__main__":
     ensure_shared_assets()

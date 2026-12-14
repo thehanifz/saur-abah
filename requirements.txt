@@ -5,3 +5,4 @@ edge-tts>=7.0.0
 pillow>=10.4.0
 kaggle>=1.6.17
 six>=1.16.0
+pytest>=8.0.0

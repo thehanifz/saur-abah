@@ -22,6 +22,7 @@ function getActiveViseme(cues: VisemeCue[], localSec: number): VisemeCode {
 export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
   episode_title,
   camera,
+  camera_mode,
   segments,
 }) => {
   const frame = useCurrentFrame();
@@ -31,6 +32,28 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
   const activeSegment = segments.find(
     (s) => currentSec >= s.startSec && currentSec <= s.endSec
   );
+
+  // Speaker-locked framing: close-up 1.18x on active speaker; wide on gap > 0.6s or intro
+  const useSpeakerLock = camera === 'speaker_locked' || camera_mode !== 'fixed';
+  let effectiveCam: 'wide' | 'closeup_abah' | 'closeup_cucu' =
+    camera === 'speaker_locked' ? 'wide' : camera;
+
+  if (useSpeakerLock && segments.length > 0) {
+    if (activeSegment) {
+      effectiveCam =
+        activeSegment.speaker === 'abah' ? 'closeup_abah' : 'closeup_cucu';
+    } else {
+      // Check if we are in a short <= 0.6s gap inside the same speaker or brief beat
+      const prevSeg = [...segments].reverse().find((s) => s.endSec <= currentSec);
+      const nextSeg = segments.find((s) => s.startSec >= currentSec);
+      if (prevSeg && nextSeg && nextSeg.startSec - prevSeg.endSec <= 0.6) {
+        effectiveCam =
+          prevSeg.speaker === 'abah' ? 'closeup_abah' : 'closeup_cucu';
+      } else {
+        effectiveCam = 'wide';
+      }
+    }
+  }
 
   const abahViseme: VisemeCode =
     activeSegment?.speaker === 'abah'
@@ -42,12 +65,12 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
       ? getActiveViseme(activeSegment.visemes, currentSec - activeSegment.startSec)
       : 'X';
 
-  // Camera transforms for the 3 fixed podcast angles
+  // Camera transforms (1.18x subtle punch-in per skill_visual_director.md)
   let camTransform = 'translate(0px, 0px) scale(1)';
-  if (camera === 'closeup_abah') {
-    camTransform = 'translate(410px, 95px) scale(1.72)';
-  } else if (camera === 'closeup_cucu') {
-    camTransform = 'translate(-410px, 95px) scale(1.72)';
+  if (effectiveCam === 'closeup_abah') {
+    camTransform = 'translate(145px, 28px) scale(1.18)';
+  } else if (effectiveCam === 'closeup_cucu') {
+    camTransform = 'translate(-145px, 28px) scale(1.18)';
   }
 
   // Subtle ambient lamp flicker
