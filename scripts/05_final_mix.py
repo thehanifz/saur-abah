@@ -4,12 +4,15 @@
 from __future__ import annotations
 
 import argparse
+import os
 import time
 from pathlib import Path
 
 from pipeline_common import (
     ASSETS_SHARED_DIR,
+    get_runtime_profile,
     has_vaapi_device,
+    has_working_qsv_encoder,
     load_manifest,
     probe_duration_sec,
     run_guarded,
@@ -33,7 +36,7 @@ def main() -> None:
         scene_files.append(mp4)
 
     concat_txt = scenes_dir / "concat.txt"
-    concat_lines = [f"file '{p.resolve()}'" for p in scene_files]
+    concat_lines = [f"file '{p.resolve().as_posix()}'" for p in scene_files]
     concat_txt.write_text("\n".join(concat_lines) + "\n", encoding="utf-8")
 
     room_tone = ASSETS_SHARED_DIR / "audio" / "room_tone.wav"
@@ -58,7 +61,16 @@ def main() -> None:
         "[dlg_mix][rt][bgm_ducked]amix=inputs=3:duration=first:dropout_transition=0:normalize=0[aout]"
     )
 
+    profile = get_runtime_profile()
+    win_hw_pref = os.environ.get("WINDOWS_HW_ENCODER", "auto").strip().lower()
     use_vaapi = has_vaapi_device()
+    use_qsv = (
+        (not use_vaapi)
+        and os.name == "nt"
+        and win_hw_pref in ("auto", "qsv")
+        and has_working_qsv_encoder()
+    )
+
     if use_vaapi:
         encoder_label = "h264_vaapi"
         cmd = [
@@ -103,8 +115,56 @@ def main() -> None:
             "+faststart",
             str(out_mp4),
         ]
+    elif use_qsv:
+        encoder_label = "h264_qsv"
+        cmd = [
+            "ffmpeg",
+            "-y",
+            "-f",
+            "concat",
+            "-safe",
+            "0",
+            "-i",
+            str(concat_txt),
+            "-stream_loop",
+            "-1",
+            "-i",
+            str(room_tone),
+            "-stream_loop",
+            "-1",
+            "-i",
+            str(bgm),
+            "-filter_complex",
+            filter_complex,
+            "-map",
+            "0:v",
+            "-c:v",
+            "h264_qsv",
+            "-global_quality",
+            "20",
+            "-preset",
+            "faster",
+            "-pix_fmt",
+            "nv12",
+            "-map",
+            "[aout]",
+            "-c:a",
+            "aac",
+            "-ar",
+            "48000",
+            "-b:a",
+            "192k",
+            "-shortest",
+            "-movflags",
+            "+faststart",
+            str(out_mp4),
+        ]
     else:
-        encoder_label = "libx264_fallback"
+        encoder_label = (
+            "libx264_fallback"
+            if profile.mode == "lxc_constrained"
+            else f"libx264_t{profile.ffmpeg_threads}"
+        )
         cmd = [
             "ffmpeg",
             "-y",
@@ -129,7 +189,7 @@ def main() -> None:
             "-c:v",
             "libx264",
             "-threads",
-            "2",
+            str(profile.ffmpeg_threads),
             "-preset",
             "veryfast",
             "-crf",
@@ -151,8 +211,8 @@ def main() -> None:
         ]
 
     t0 = time.monotonic()
-    print(f"[MIX] Encoding final episode via {encoder_label}...")
-    run_guarded(cmd, min_mem_mb=2048)
+    print(f"[MIX] Encoding final episode via {encoder_label} (profile={profile.mode})...")
+    run_guarded(cmd, min_mem_mb=profile.min_mem_mb)
     elapsed = round(time.monotonic() - t0, 2)
     final_dur = round(probe_duration_sec(out_mp4), 2)
 

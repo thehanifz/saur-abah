@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+import ctypes
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
+import tempfile
+from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -164,13 +169,53 @@ def update_status(ep_dir: Path, stage_key: str, data: dict[str, Any]) -> None:
     tmp_path.replace(status_path)
 
 
+def _query_windows_memory_mb() -> tuple[int, int]:
+    """Return (available_mb, total_mb) via Win32 GlobalMemoryStatusEx."""
+
+    class _MEMORYSTATUSEX(ctypes.Structure):
+        _fields_ = [
+            ("dwLength", ctypes.c_ulong),
+            ("dwMemoryLoad", ctypes.c_ulong),
+            ("ullTotalPhys", ctypes.c_ulonglong),
+            ("ullAvailPhys", ctypes.c_ulonglong),
+            ("ullTotalPageFile", ctypes.c_ulonglong),
+            ("ullAvailPageFile", ctypes.c_ulonglong),
+            ("ullTotalVirtual", ctypes.c_ulonglong),
+            ("ullAvailVirtual", ctypes.c_ulonglong),
+            ("sullAvailExtendedVirtual", ctypes.c_ulonglong),
+        ]
+
+    stat = _MEMORYSTATUSEX()
+    stat.dwLength = ctypes.sizeof(_MEMORYSTATUSEX)
+    if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat)):
+        raise RuntimeError("Gagal membaca status memori Windows (GlobalMemoryStatusEx)")
+    avail_mb = int(stat.ullAvailPhys // (1024 * 1024))
+    total_mb = int(stat.ullTotalPhys // (1024 * 1024))
+    return avail_mb, total_mb
+
+
+def get_memory_stats_mb() -> tuple[int, int]:
+    """Return (available_mb, total_mb) cross-platform (Linux /proc/meminfo & Windows)."""
+    if os.name == "nt":
+        return _query_windows_memory_mb()
+
+    meminfo_path = Path("/proc/meminfo")
+    if meminfo_path.is_file():
+        meminfo = meminfo_path.read_text(encoding="utf-8")
+        avail_match = re.search(r"^MemAvailable:\s+(\d+)\s+kB", meminfo, re.MULTILINE)
+        total_match = re.search(r"^MemTotal:\s+(\d+)\s+kB", meminfo, re.MULTILINE)
+        if not avail_match:
+            raise RuntimeError("Gagal membaca MemAvailable dari /proc/meminfo")
+        avail_mb = int(avail_match.group(1)) // 1024
+        total_mb = (int(total_match.group(1)) // 1024) if total_match else avail_mb
+        return avail_mb, total_mb
+
+    raise RuntimeError(f"Platform tidak didukung untuk pembacaan memori: {platform.system()}")
+
+
 def check_available_memory_mb(min_mb: int = 2048) -> int:
-    """Read /proc/meminfo and fail fast if MemAvailable drops below min_mb."""
-    meminfo = Path("/proc/meminfo").read_text(encoding="utf-8")
-    match = re.search(r"^MemAvailable:\s+(\d+)\s+kB", meminfo, re.MULTILINE)
-    if not match:
-        raise RuntimeError("Gagal membaca MemAvailable dari /proc/meminfo")
-    avail_mb = int(match.group(1)) // 1024
+    """Check available RAM and fail fast if it drops below min_mb."""
+    avail_mb, _ = get_memory_stats_mb()
     if avail_mb < min_mb:
         raise MemoryError(
             f"GUARDRAIL ABORT: MemAvailable={avail_mb} MB < batas minimum {min_mb} MB"
@@ -178,48 +223,285 @@ def check_available_memory_mb(min_mb: int = 2048) -> int:
     return avail_mb
 
 
-def cleanup_render_tmp() -> None:
-    """Remove temporary Remotion and Chromium directories after each scene render."""
-    tmp_root = Path("/tmp")
-    for pattern in ("remotion-*", "chromium-*"):
-        for item in tmp_root.glob(pattern):
+def detect_is_container_or_lxc() -> bool:
+    """Detect whether we are running inside LXC/Docker/container on Linux."""
+    if os.name == "nt":
+        return False
+    if Path("/.dockerenv").exists():
+        return True
+    systemd_container = Path("/run/systemd/container")
+    if systemd_container.is_file():
+        try:
+            content = systemd_container.read_text(encoding="utf-8", errors="ignore").strip().lower()
+            if content:
+                return True
+        except OSError:
+            return True
+    for proc_file in (Path("/proc/1/environ"), Path("/proc/1/cgroup")):
+        if proc_file.is_file():
             try:
-                if item.is_dir():
-                    shutil.rmtree(item, ignore_errors=True)
-                else:
-                    item.unlink(missing_ok=True)
+                raw = proc_file.read_text(encoding="utf-8", errors="ignore").lower()
+                if any(tok in raw for tok in ("container=lxc", "/lxc/", "docker", "kubepods")):
+                    return True
             except OSError:
                 pass
+    return False
+
+
+@dataclass(frozen=True)
+class RuntimeProfile:
+    mode: Literal["lxc_constrained", "workstation"]
+    os_name: str
+    cpu_count: int
+    remotion_concurrency: int
+    ffmpeg_threads: int
+    node_max_old_space_mb: int
+    min_mem_mb: int
+    use_safe_run: bool
+    gl_renderer: str
+
+
+def _parse_optional_positive_int(env_key: str) -> int | None:
+    raw = os.environ.get(env_key, "").strip()
+    if not raw:
+        return None
+    val = int(raw)
+    if val < 1:
+        raise ValueError(f"{env_key} harus >= 1, dapat: {raw!r}")
+    return val
+
+
+def build_runtime_profile(
+    *,
+    system_name: str | None = None,
+    cpu_count: int | None = None,
+    is_container: bool | None = None,
+    avail_mem_mb: int | None = None,
+    total_mem_mb: int | None = None,
+) -> RuntimeProfile:
+    """Compute runtime resource profile (CasaOS LXC stays strictly constrained; workstation scales CPU)."""
+    os_sys = (system_name or platform.system()).lower()
+    is_windows = os_sys.startswith("win")
+    cpus = max(1, cpu_count if cpu_count is not None else (os.cpu_count() or 2))
+    container = detect_is_container_or_lxc() if is_container is None else is_container
+
+    if avail_mem_mb is None or total_mem_mb is None:
+        try:
+            q_avail, q_total = get_memory_stats_mb()
+        except Exception:
+            q_avail, q_total = 4096, 8192
+        avail_mb = q_avail if avail_mem_mb is None else avail_mem_mb
+        total_mb = q_total if total_mem_mb is None else total_mem_mb
+    else:
+        avail_mb = avail_mem_mb
+        total_mb = total_mem_mb
+
+    forced_profile = os.environ.get("ABAH_PROFILE", "auto").strip().lower()
+    if forced_profile == "lxc":
+        mode: Literal["lxc_constrained", "workstation"] = "lxc_constrained"
+    elif forced_profile == "workstation":
+        mode = "workstation"
+    else:
+        if is_windows:
+            mode = "workstation"
+        elif container or cpus <= 4:
+            mode = "lxc_constrained"
+        else:
+            mode = "workstation"
+
+    min_mem_default = 2048
+    min_mem_mb = _parse_optional_positive_int("MIN_MEM_MB") or min_mem_default
+    gl_renderer = os.environ.get("REMOTION_GL", "swangle").strip() or "swangle"
+
+    if mode == "lxc_constrained":
+        remotion_conc = _parse_optional_positive_int("REMOTION_CONCURRENCY") or 2
+        ff_threads = _parse_optional_positive_int("FFMPEG_THREADS") or 2
+        node_heap = _parse_optional_positive_int("NODE_MAX_OLD_SPACE_MB") or 3072
+        use_safe_run = (not is_windows) and SAFE_RUN_SH.is_file()
+        return RuntimeProfile(
+            mode="lxc_constrained",
+            os_name=os_sys,
+            cpu_count=cpus,
+            remotion_concurrency=remotion_conc,
+            ffmpeg_threads=ff_threads,
+            node_max_old_space_mb=node_heap,
+            min_mem_mb=min_mem_mb,
+            use_safe_run=use_safe_run,
+            gl_renderer=gl_renderer,
+        )
+
+    # Workstation mode: maximize CPU while keeping Remotion safe from RAM thrashing/OOM (~550 MB/worker)
+    ram_budget_workers = max(2, avail_mb // 550)
+    auto_conc = max(2, min(cpus, ram_budget_workers))
+    remotion_conc = _parse_optional_positive_int("REMOTION_CONCURRENCY") or auto_conc
+    ff_threads = _parse_optional_positive_int("FFMPEG_THREADS") or cpus
+    default_heap = 6144 if total_mb >= 12288 else (4096 if total_mb >= 8192 else 3072)
+    node_heap = _parse_optional_positive_int("NODE_MAX_OLD_SPACE_MB") or default_heap
+
+    return RuntimeProfile(
+        mode="workstation",
+        os_name=os_sys,
+        cpu_count=cpus,
+        remotion_concurrency=remotion_conc,
+        ffmpeg_threads=ff_threads,
+        node_max_old_space_mb=node_heap,
+        min_mem_mb=min_mem_mb,
+        use_safe_run=False,
+        gl_renderer=gl_renderer,
+    )
+
+
+def get_runtime_profile() -> RuntimeProfile:
+    """Return active runtime profile based on current host hardware/OS."""
+    return build_runtime_profile()
+
+
+def cleanup_render_tmp() -> None:
+    """Remove temporary Remotion and Chromium directories after each scene render."""
+    tmp_dirs = {Path(tempfile.gettempdir())}
+    if os.name != "nt":
+        tmp_dirs.add(Path("/tmp"))
+    for tmp_root in tmp_dirs:
+        if not tmp_root.is_dir():
+            continue
+        for pattern in ("remotion-*", "chromium-*"):
+            for item in tmp_root.glob(pattern):
+                try:
+                    if item.is_dir():
+                        shutil.rmtree(item, ignore_errors=True)
+                    else:
+                        item.unlink(missing_ok=True)
+                except OSError:
+                    pass
+
+
+def _resolve_executable_cmd(cmd: list[str]) -> list[str]:
+    if not cmd:
+        return cmd
+    exe = cmd[0]
+    if Path(exe).is_file():
+        return cmd
+    resolved = shutil.which(exe)
+    if resolved:
+        return [resolved, *cmd[1:]]
+    return cmd
 
 
 def run_guarded(
     cmd: list[str],
     *,
     cwd: Path | None = None,
-    min_mem_mb: int = 2048,
+    min_mem_mb: int | None = None,
     clean_tmp: bool = False,
 ) -> subprocess.CompletedProcess[str]:
-    """Execute a subprocess through scripts/safe_run.sh with hardware guardrails."""
-    check_available_memory_mb(min_mem_mb)
-    env = os.environ.copy()
-    env["MIN_MEM_MB"] = str(min_mem_mb)
-    env["CLEAN_REMOTION_TMP"] = "1" if clean_tmp else "0"
-    env.setdefault("NODE_OPTIONS", "--max-old-space-size=3072")
+    """Execute a subprocess using CasaOS safe_run.sh on LXC or native optimized runner on workstation."""
+    profile = get_runtime_profile()
+    effective_min_mem = profile.min_mem_mb if min_mem_mb is None else min_mem_mb
+    check_available_memory_mb(effective_min_mem)
 
-    full_cmd = [str(SAFE_RUN_SH), *cmd]
-    proc = subprocess.run(
-        full_cmd,
-        cwd=str(cwd) if cwd else None,
-        env=env,
-        text=True,
-        capture_output=True,
-    )
+    env = os.environ.copy()
+    env["MIN_MEM_MB"] = str(effective_min_mem)
+    env["CLEAN_REMOTION_TMP"] = "1" if clean_tmp else "0"
+    env.setdefault("NODE_OPTIONS", f"--max-old-space-size={profile.node_max_old_space_mb}")
+    env.setdefault("REMOTION_CONCURRENCY", str(profile.remotion_concurrency))
+
+    resolved_cmd = _resolve_executable_cmd(cmd)
+    full_cmd = [str(SAFE_RUN_SH), *resolved_cmd] if profile.use_safe_run else resolved_cmd
+
+    try:
+        proc = subprocess.run(
+            full_cmd,
+            cwd=str(cwd) if cwd else None,
+            env=env,
+            text=True,
+            capture_output=True,
+        )
+    finally:
+        if clean_tmp:
+            cleanup_render_tmp()
+
     if proc.returncode != 0:
         raise RuntimeError(
             f"Command gagal (exit={proc.returncode}): {' '.join(cmd)}\n"
             f"STDOUT:\n{proc.stdout[-1500:]}\nSTDERR:\n{proc.stderr[-1500:]}"
         )
     return proc
+
+
+def find_browser_executable() -> str | None:
+    """Locate Chrome/Chromium executable appropriate for the host OS.
+
+    On Windows, return None by default so Remotion uses its compatible
+    chrome-headless-shell (modern Chrome removed --headless=old used by Remotion 4.0.x).
+    On Linux LXC, keep /usr/bin/chromium.
+    """
+    env_browser = os.environ.get("REMOTION_BROWSER_EXECUTABLE", "").strip()
+    if env_browser:
+        return env_browser
+
+    if os.name == "nt":
+        return None
+
+    if Path("/usr/bin/chromium").is_file():
+        return "/usr/bin/chromium"
+    for name in ("chromium", "chromium-browser", "google-chrome"):
+        found = shutil.which(name)
+        if found:
+            return found
+    return None
+
+
+def resolve_remotion_cmd(remotion_dir: Path = REMOTION_DIR) -> list[str]:
+    """Resolve Remotion CLI invocation (prefer direct node CLI on Windows to preserve exit codes)."""
+    cli_js = remotion_dir / "node_modules" / "@remotion" / "cli" / "remotion-cli.js"
+    node_bin = shutil.which("node")
+    if os.name == "nt" and node_bin and cli_js.is_file():
+        return [node_bin, str(cli_js)]
+
+    pnpm = shutil.which("pnpm")
+    if pnpm:
+        return [pnpm, "exec", "remotion"]
+
+    if node_bin and cli_js.is_file():
+        return [node_bin, str(cli_js)]
+
+    bin_name = "remotion.cmd" if os.name == "nt" else "remotion"
+    local_bin = remotion_dir / "node_modules" / ".bin" / bin_name
+    if local_bin.is_file():
+        return [str(local_bin)]
+
+    npx = shutil.which("npx")
+    if npx:
+        return [npx, "--no-install", "remotion"]
+
+    raise FileNotFoundError(
+        "Remotion CLI tidak ditemukan (pnpm, remotion-studio/node_modules/.bin/remotion, maupun npx tidak ada)."
+    )
+
+
+def resolve_rhubarb_bin() -> str:
+    """Locate rhubarb-lip-sync binary from env, PATH, or local tools folder."""
+    env_bin = os.environ.get("RHUBARB_BIN", "").strip()
+    if env_bin and Path(env_bin).is_file():
+        return env_bin
+
+    found = shutil.which("rhubarb")
+    if found:
+        return found
+
+    exe_name = "rhubarb.exe" if os.name == "nt" else "rhubarb"
+    user_tools = Path.home() / "tools" / "rhubarb" / exe_name
+    if user_tools.is_file():
+        return str(user_tools)
+
+    repo_tools = ROOT_DIR / "tools" / "rhubarb" / exe_name
+    if repo_tools.is_file():
+        return str(repo_tools)
+
+    raise FileNotFoundError(
+        "Binary 'rhubarb' tidak ditemukan di PATH maupun ~/tools/rhubarb/. "
+        "Pasang rhubarb-lip-sync terlebih dahulu."
+    )
 
 
 def probe_duration_sec(media_path: Path) -> float:
@@ -243,4 +525,46 @@ def probe_duration_sec(media_path: Path) -> float:
 
 
 def has_vaapi_device() -> bool:
-    return Path("/dev/dri/renderD128").exists()
+    return os.name != "nt" and Path("/dev/dri/renderD128").exists()
+
+
+@lru_cache(maxsize=1)
+def has_working_qsv_encoder() -> bool:
+    """Check if Intel Quick Sync (h264_qsv) is available and initializes cleanly on this host."""
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        return False
+    try:
+        enc_list = subprocess.run(
+            [ffmpeg, "-hide_banner", "-encoders"],
+            text=True,
+            capture_output=True,
+            timeout=10,
+        )
+        if "h264_qsv" not in enc_list.stdout:
+            return False
+        # Verify QSV hardware initialization with a 2-frame synthetic encode
+        probe = subprocess.run(
+            [
+                ffmpeg,
+                "-y",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "color=c=black:s=256x256:d=0.1:r=30",
+                "-c:v",
+                "h264_qsv",
+                "-f",
+                "null",
+                "-",
+            ],
+            text=True,
+            capture_output=True,
+            timeout=15,
+        )
+        return probe.returncode == 0
+    except Exception:
+        return False

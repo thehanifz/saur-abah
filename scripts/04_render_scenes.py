@@ -15,7 +15,11 @@ from pipeline_common import (
     check_available_memory_mb,
     clean_subtitle_text,
     cleanup_render_tmp,
+    find_browser_executable,
+    get_runtime_profile,
     load_manifest,
+    resolve_remotion_cmd,
+    resolve_rhubarb_bin,
     run_guarded,
     update_status,
 )
@@ -60,7 +64,7 @@ def extract_visemes(ep_dir: Path, line_id: str, wav_path: Path, force: bool) -> 
     if not viseme_path.is_file() or force:
         run_guarded(
             [
-                "rhubarb",
+                resolve_rhubarb_bin(),
                 "-f",
                 "json",
                 "-r",
@@ -91,6 +95,15 @@ def main() -> None:
     scenes_out_dir.mkdir(parents=True, exist_ok=True)
     scene_media_dir = REMOTION_DIR / "public" / "scene_media"
 
+    profile = get_runtime_profile()
+    remotion_base_cmd = resolve_remotion_cmd(REMOTION_DIR)
+    browser_exe = find_browser_executable()
+    print(
+        f"[PROFILE] mode={profile.mode} | os={profile.os_name} | cpu={profile.cpu_count} | "
+        f"remotion_concurrency={profile.remotion_concurrency} | gl={profile.gl_renderer} | "
+        f"node_heap={profile.node_max_old_space_mb}MB | safe_run={profile.use_safe_run}"
+    )
+
     rendered_scenes: list[dict] = []
 
     for idx, scene in enumerate(manifest.scenes, start=1):
@@ -108,7 +121,7 @@ def main() -> None:
             rendered_scenes.append({"scene_id": scene.scene_id, "file": out_mp4.name, "skipped": True})
             continue
 
-        mem_before = check_available_memory_mb(2048)
+        mem_before = check_available_memory_mb(profile.min_mem_mb)
         t0 = time.monotonic()
 
         # Prepare isolated per-scene public media directory
@@ -187,27 +200,31 @@ def main() -> None:
             print(
                 f"[RENDER] {scene.scene_id} ({scene.type}, {duration_sec:.2f}s, MemAvail={mem_before} MB)..."
             )
+            render_cmd = [
+                *remotion_base_cmd,
+                "render",
+                "src/index.ts",
+                "EpisodeScene",
+                str(out_mp4),
+                f"--props={props_path}",
+                f"--concurrency={profile.remotion_concurrency}",
+                f"--gl={profile.gl_renderer}",
+            ]
+            if browser_exe:
+                render_cmd.append(f"--browser-executable={browser_exe}")
+
             run_guarded(
-                [
-                    "pnpm",
-                    "exec",
-                    "remotion",
-                    "render",
-                    "src/index.ts",
-                    "EpisodeScene",
-                    str(out_mp4),
-                    f"--props={props_path}",
-                    "--concurrency=2",
-                    "--gl=swangle",
-                    "--browser-executable=/usr/bin/chromium",
-                ],
+                render_cmd,
                 cwd=REMOTION_DIR,
-                min_mem_mb=2048,
+                min_mem_mb=profile.min_mem_mb,
                 clean_tmp=True,
             )
 
+            if not out_mp4.is_file() or out_mp4.stat().st_size == 0:
+                raise RuntimeError(f"Remotion selesai tanpa menghasilkan file valid: {out_mp4}")
+
             elapsed = round(time.monotonic() - t0, 2)
-            mem_after = check_available_memory_mb(1024)
+            mem_after = check_available_memory_mb(min(1024, profile.min_mem_mb))
             print(
                 f"[OK]     {out_mp4.name} selesai dalam {elapsed}s (MemAvail sesudah={mem_after} MB)"
             )

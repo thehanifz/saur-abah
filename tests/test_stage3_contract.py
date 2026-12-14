@@ -202,7 +202,7 @@ def test_stage3_http_roundtrip() -> None:
         env["KAGGLE_WORKER_TOKEN"] = expected_token
         proc = subprocess.run(
             [
-                str(ROOT_DIR / ".venv" / "bin" / "python"),
+                sys.executable,
                 str(SCRIPTS_DIR / "03_kaggle_burst.py"),
                 "--episode-id",
                 ep_id,
@@ -223,7 +223,7 @@ def test_stage3_http_roundtrip() -> None:
         # Re-run without --force to verify idempotency skip
         proc2 = subprocess.run(
             [
-                str(ROOT_DIR / ".venv" / "bin" / "python"),
+                sys.executable,
                 str(SCRIPTS_DIR / "03_kaggle_burst.py"),
                 "--episode-id",
                 ep_id,
