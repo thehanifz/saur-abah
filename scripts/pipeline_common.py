@@ -124,7 +124,7 @@ class SceneSpec(BaseModel):
 class EpisodeManifest(BaseModel):
     episode_id: str
     title: str = Field(min_length=1)
-    fps: int = Field(default=30, ge=24, le=60)
+    fps: int = Field(default=24, ge=24, le=60)
     resolution: tuple[int, int] = (1920, 1080)
     voice_profiles: dict[str, dict[str, str]] = Field(default_factory=dict)
     assets_to_generate: list[AssetSpec] = Field(default_factory=list)
@@ -568,3 +568,36 @@ def has_working_qsv_encoder() -> bool:
         return probe.returncode == 0
     except Exception:
         return False
+
+
+def resolve_font_path(bold: bool = False) -> str:
+    """Locate a TrueType UI/editorial font across Linux (DejaVu) and Windows."""
+    if os.name == "nt":
+        fonts_dir = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
+        candidates = (
+            ["segoeuib.ttf", "arialbd.ttf", "calibrib.ttf", "tahomabd.ttf"]
+            if bold
+            else ["segoeui.ttf", "arial.ttf", "calibri.ttf", "tahoma.ttf"]
+        )
+        for fname in candidates:
+            cand = fonts_dir / fname
+            if cand.is_file():
+                return str(cand)
+    else:
+        candidates = (
+            [
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+            ]
+            if bold
+            else [
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+            ]
+        )
+        for path in candidates:
+            if Path(path).is_file():
+                return path
+    raise FileNotFoundError(
+        f"Font TrueType ({'bold' if bold else 'regular'}) tidak ditemukan di sistem."
+    )

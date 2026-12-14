@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Stage 3 — Kaggle Burst Sync Client (submit, poll, verify SHA-256, safe extract)."""
+"""Stage 3 — Kaggle Burst Sync via Private Dataset + Batch Script Kernel (tanpa tunnel).
+
+Diadaptasi dari pola /mnt/nvme/asmr-tools:
+1. Kemas batch_meta.json + audio WAV ke folder stage dataset -> create/version ke Kaggle.
+2. Push batch script kernel (GPU T4 x2) -> tunggu COMPLETE (GPU otomatis mati setelah selesai).
+3. Unduh output bundle.zip + summary.json -> verifikasi SHA-256 -> ekstrak aman ke episodes/<ep_id>/.
+"""
 
 from __future__ import annotations
 
@@ -7,17 +13,48 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import shutil
+import subprocess
+import sys
 import time
 import zipfile
 from pathlib import Path
 
-import httpx
-
 from pipeline_common import (
+    ROOT_DIR,
     load_manifest,
     load_status,
     update_status,
 )
+
+KAGGLE_WORKER_DIR = ROOT_DIR / "kaggle-worker"
+DEFAULT_OWNER = "thehanifz"
+
+
+def find_kaggle_cli() -> str:
+    env_cli = os.environ.get("KAGGLE_CLI", "").strip()
+    if env_cli and Path(env_cli).is_file():
+        return env_cli
+    venv_cli = Path(sys.executable).resolve().parent / "kaggle"
+    if venv_cli.is_file():
+        return str(venv_cli)
+    found = shutil.which("kaggle")
+    if found:
+        return found
+    raise FileNotFoundError("Kaggle CLI tidak ditemukan; install paket 'kaggle' di .venv")
+
+
+def run_kaggle(args: list[str], timeout: int = 300) -> tuple[int, str, str]:
+    cli = find_kaggle_cli()
+    proc = subprocess.run(
+        [cli, *args],
+        text=True,
+        capture_output=True,
+        timeout=timeout,
+        env=os.environ.copy(),
+    )
+    return proc.returncode, proc.stdout or "", proc.stderr or ""
 
 
 def compute_sha256(path: Path) -> str:
@@ -38,9 +75,12 @@ def safe_extract_bundle(zip_path: Path, ep_dir: Path) -> list[str]:
             dest = (ep_resolved / member.filename).resolve()
             if dest != ep_resolved and ep_resolved not in dest.parents:
                 raise ValueError(f"Zip Slip terdeteksi pada entry: {member.filename}")
-            # Only allow assets/* or audio_rvc/*
             rel = dest.relative_to(ep_resolved).as_posix()
-            if not (rel.startswith("assets/") or rel.startswith("audio_rvc/")):
+            if not (
+                rel.startswith("assets/")
+                or rel.startswith("audio_rvc/")
+                or rel == "word_timings.json"
+            ):
                 raise ValueError(f"Path tidak diizinkan dalam bundle.zip: {rel}")
             dest.parent.mkdir(parents=True, exist_ok=True)
             with zf.open(member, "r") as src, dest.open("wb") as dst:
@@ -49,35 +89,71 @@ def safe_extract_bundle(zip_path: Path, ep_dir: Path) -> list[str]:
     return extracted
 
 
-def build_base_wavs_zip(
+def stage_dataset_dir(
     ep_dir: Path,
+    manifest_assets: list,
     timings: dict,
-    out_zip: Path,
+    dataset_slug: str,
+    *,
+    include_whisper: bool,
     include_rvc: bool,
-) -> list[dict]:
+) -> Path:
+    stage_dir = ep_dir / "kaggle_stage_in"
+    shutil.rmtree(stage_dir, ignore_errors=True)
+    stage_dir.mkdir(parents=True, exist_ok=True)
+
+    slug_tail = dataset_slug.split("/", 1)[-1]
+    ds_meta = {
+        "title": slug_tail.replace("-", " ").title(),
+        "id": dataset_slug,
+        "licenses": [{"name": "CC0-1.0"}],
+    }
+    (stage_dir / "dataset-metadata.json").write_text(
+        json.dumps(ds_meta, indent=2), encoding="utf-8"
+    )
+
+    whisper_tasks: list[dict] = []
     rvc_tasks: list[dict] = []
-    with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        if not include_rvc:
-            return rvc_tasks
-        seen_wavs: set[str] = set()
+    copied_wavs: set[str] = set()
+
+    if include_whisper or include_rvc:
         for scene_data in timings.get("scenes", {}).values():
             for line in scene_data.get("lines", []):
-                wav_rel = line["wav_file"]
-                wav_path = ep_dir / wav_rel
+                wav_path = ep_dir / line["wav_file"]
                 if not wav_path.is_file():
                     raise FileNotFoundError(f"WAV dasar tidak ditemukan: {wav_path}")
                 arcname = wav_path.name
-                if arcname not in seen_wavs:
-                    zf.write(wav_path, arcname=arcname)
-                    seen_wavs.add(arcname)
-                rvc_tasks.append(
-                    {
-                        "line_id": line["line_id"],
-                        "speaker": line["speaker"],
-                        "wav_name": arcname,
-                    }
-                )
-    return rvc_tasks
+                if arcname not in copied_wavs:
+                    shutil.copy2(wav_path, stage_dir / arcname)
+                    copied_wavs.add(arcname)
+                if include_whisper and line.get("play_audio", True):
+                    whisper_tasks.append(
+                        {"line_id": line["line_id"], "wav_name": arcname}
+                    )
+                if include_rvc:
+                    rvc_tasks.append(
+                        {
+                            "line_id": line["line_id"],
+                            "speaker": line["speaker"],
+                            "wav_name": arcname,
+                        }
+                    )
+
+    batch_meta = {
+        "episode_id": ep_dir.name,
+        "image_backend": os.environ.get("IMAGE_BACKEND", "sdxl"),
+        "whisper_model": os.environ.get("WHISPER_MODEL", "medium"),
+        "rvc_models_dir": os.environ.get("RVC_MODELS_DIR", "/kaggle/input/abah-rvc-models"),
+        "rvc_allow_passthrough": os.environ.get("RVC_ALLOW_PASSTHROUGH", "1") == "1",
+        "assets": [a.model_dump() for a in manifest_assets],
+        "whisper_tasks": whisper_tasks,
+        "rvc_tasks": rvc_tasks,
+    }
+    (stage_dir / "batch_meta.json").write_text(
+        json.dumps(batch_meta, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    return stage_dir
 
 
 def expected_outputs_present(
@@ -97,28 +173,111 @@ def expected_outputs_present(
     return True
 
 
+def _push_dataset_and_wait(stage_dir: Path, dataset_slug: str, ep_id: str) -> None:
+    rc, _, _ = run_kaggle(["datasets", "status", dataset_slug], timeout=60)
+    if rc == 0:
+        print(f"[KAGGLE] Update versi dataset {dataset_slug}...")
+        rc2, so, se = run_kaggle(
+            [
+                "datasets",
+                "version",
+                "-p",
+                str(stage_dir),
+                "-m",
+                f"batch {ep_id}",
+                "--dir-mode",
+                "zip",
+            ],
+            timeout=600,
+        )
+    else:
+        print(f"[KAGGLE] Buat dataset privat baru {dataset_slug}...")
+        rc2, so, se = run_kaggle(
+            ["datasets", "create", "-p", str(stage_dir), "--dir-mode", "zip"],
+            timeout=600,
+        )
+    if rc2 != 0:
+        raise RuntimeError(f"Upload dataset gagal:\n{so}\n{se}")
+
+    deadline = time.monotonic() + 300
+    while time.monotonic() < deadline:
+        rc_s, so_s, se_s = run_kaggle(["datasets", "status", dataset_slug], timeout=60)
+        if rc_s == 0 and "ready" in (so_s + se_s).lower():
+            print(f"[OK] Dataset {dataset_slug} ready")
+            return
+        time.sleep(5)
+    raise TimeoutError(f"Dataset {dataset_slug} tidak kunjung ready")
+
+
+def _push_kernel_and_wait(
+    ep_dir: Path,
+    dataset_slug: str,
+    kernel_slug: str,
+    poll_interval: float,
+    timeout_sec: float,
+) -> None:
+    push_dir = ep_dir / "kaggle_kernel_push"
+    shutil.rmtree(push_dir, ignore_errors=True)
+    push_dir.mkdir(parents=True, exist_ok=True)
+
+    shutil.copy2(KAGGLE_WORKER_DIR / "burst_kernel.py", push_dir / "burst_kernel.py")
+    kmeta = {
+        "id": kernel_slug,
+        "title": kernel_slug.split("/", 1)[-1].replace("-", " ").title(),
+        "code_file": "burst_kernel.py",
+        "language": "python",
+        "kernel_type": "script",
+        "is_private": True,
+        "enable_gpu": True,
+        "enable_internet": True,
+        "dataset_sources": [dataset_slug],
+        "competition_sources": [],
+        "kernel_sources": [],
+        "model_sources": [],
+    }
+    (push_dir / "kernel-metadata.json").write_text(json.dumps(kmeta, indent=2), encoding="utf-8")
+
+    rc, so, se = run_kaggle(["kernels", "push", "-p", str(push_dir)], timeout=180)
+    if rc != 0:
+        raise RuntimeError(f"kaggle kernels push gagal:\n{so}\n{se}")
+    print(f"[KAGGLE] Kernel {kernel_slug} di-push; memantau progres GPU...")
+
+    deadline = time.monotonic() + timeout_sec
+    last_st = None
+    while time.monotonic() < deadline:
+        rc_s, so_s, se_s = run_kaggle(["kernels", "status", kernel_slug], timeout=60)
+        m = re.search(r"KernelWorkerStatus\.(\w+)", so_s + se_s)
+        st = m.group(1) if m else "UNKNOWN"
+        if st != last_st:
+            print(f"[POLL] Kernel status: {st}")
+            last_st = st
+        if st == "COMPLETE":
+            return
+        if st in ("ERROR", "CANCELLED", "CANCEL_ACKED"):
+            raise RuntimeError(f"Kernel Kaggle berakhir dengan status {st}")
+        time.sleep(poll_interval)
+    raise TimeoutError(f"Kernel {kernel_slug} timeout setelah {timeout_sec}s")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Stage 3: Sync batch job with Kaggle Dual-T4")
+    parser = argparse.ArgumentParser(
+        description="Stage 3: Sync batch job with Kaggle Dataset + Batch Script Kernel"
+    )
     parser.add_argument("--episode-id", required=True)
-    parser.add_argument(
-        "--kaggle-url",
-        default=os.environ.get("KAGGLE_TUNNEL_URL", ""),
-        help="Base URL Cloudflare Tunnel Kaggle (atau env KAGGLE_TUNNEL_URL)",
-    )
-    parser.add_argument(
-        "--token",
-        default=os.environ.get("KAGGLE_WORKER_TOKEN", ""),
-        help="Bearer token worker (atau env KAGGLE_WORKER_TOKEN)",
-    )
-    parser.add_argument("--job-id", help="Resume polling/download job_id yang sudah ada")
-    parser.add_argument("--poll-interval", type=float, default=5.0)
-    parser.add_argument("--timeout-sec", type=float, default=1800.0)
     parser.add_argument("--force", action="store_true")
     parser.add_argument(
         "--force-rvc",
         action="store_true",
-        help="Paksa kirim audio ke Kaggle RVC meskipun memakai Gemini TTS",
+        help="Paksa konversi RVC di Kaggle meski Stage 2 memakai Gemini TTS",
     )
+    parser.add_argument(
+        "--force-whisper",
+        action="store_true",
+        help="Jalankan faster-whisper di Kaggle meski tidak ada prompt aset gambar",
+    )
+    parser.add_argument("--resume", action="store_true", help="Lanjut polling & unduh kernel aktif")
+    parser.add_argument("--poll-interval", type=float, default=15.0)
+    parser.add_argument("--timeout-sec", type=float, default=3600.0)
     args = parser.parse_args()
 
     ep_dir, manifest = load_manifest(args.episode_id)
@@ -128,8 +287,9 @@ def main() -> None:
     timings = json.loads(timings_path.read_text(encoding="utf-8"))
 
     needs_rvc = bool(timings.get("needs_rvc", False) or args.force_rvc)
+    has_assets = bool(manifest.assets_to_generate)
 
-    if not manifest.assets_to_generate and not needs_rvc:
+    if not has_assets and not needs_rvc and not args.force_whisper:
         print("[SKIP] Tidak ada aset visual maupun RVC (Gemini TTS aktif); sesi Kaggle tidak diperlukan.")
         update_status(
             ep_dir,
@@ -138,124 +298,87 @@ def main() -> None:
         )
         return
 
-    if not args.kaggle_url:
-        raise SystemExit("ERROR: --kaggle-url (atau env KAGGLE_TUNNEL_URL) wajib diisi.")
+    if not os.environ.get("KAGGLE_API_TOKEN", "").strip():
+        raise SystemExit("ERROR: KAGGLE_API_TOKEN belum diisi di .env atau environment.")
 
-    base_url = args.kaggle_url.rstrip("/")
+    owner = os.environ.get("KAGGLE_USERNAME", DEFAULT_OWNER).strip() or DEFAULT_OWNER
+    dataset_slug = os.environ.get("KAGGLE_DATASET", f"{owner}/saur-abah-burst-input").strip()
+    kernel_slug = os.environ.get("KAGGLE_KERNEL", f"{owner}/saur-abah-burst-worker").strip()
+
     status = load_status(ep_dir)
     stage_status = status.get("stages", {}).get("03_kaggle_burst", {})
 
     if (
         not args.force
-        and not args.job_id
+        and not args.resume
         and stage_status.get("status") == "done"
         and expected_outputs_present(ep_dir, manifest.assets_to_generate, timings, needs_rvc)
     ):
         print("[SKIP] Stage 03_kaggle_burst sudah selesai dan seluruh output tersedia.")
         return
 
-    headers = {}
-    if args.token:
-        headers["Authorization"] = f"Bearer {args.token}"
-
-    job_id = args.job_id or (
-        stage_status.get("job_id")
-        if not args.force and stage_status.get("status") in {"submitted", "running"}
-        else None
-    )
-
-    with httpx.Client(base_url=base_url, headers=headers, timeout=120.0) as client:
-        if not job_id:
-            upload_zip = ep_dir / "base_wavs_upload.zip"
-            try:
-                rvc_tasks = build_base_wavs_zip(ep_dir, timings, upload_zip, include_rvc=needs_rvc)
-                meta_payload = {
-                    "episode_id": manifest.episode_id,
-                    "assets": [a.model_dump() for a in manifest.assets_to_generate],
-                    "rvc_tasks": rvc_tasks,
-                }
-                print(
-                    f"[SUBMIT] Mengirim {len(meta_payload['assets'])} prompt aset + "
-                    f"{len(rvc_tasks)} WAV ke {base_url}..."
-                )
-                with upload_zip.open("rb") as f:
-                    resp = client.post(
-                        "/batch/submit",
-                        data={"metadata": json.dumps(meta_payload)},
-                        files={"base_wavs_zip": ("base_wavs.zip", f, "application/zip")},
-                    )
-                resp.raise_for_status()
-                job_id = resp.json()["job_id"]
-                update_status(
-                    ep_dir,
-                    "03_kaggle_burst",
-                    {"status": "submitted", "job_id": job_id},
-                )
-                print(f"[OK] job_id={job_id}")
-            finally:
-                upload_zip.unlink(missing_ok=True)
-        else:
-            print(f"[RESUME] Melanjutkan polling job_id={job_id}...")
-
-        deadline = time.monotonic() + args.timeout_sec
-        expected_sha256: str | None = None
-        while True:
-            if time.monotonic() > deadline:
-                raise TimeoutError(f"Timeout menunggu job {job_id} selesai.")
-
-            st_resp = client.get(f"/batch/status/{job_id}")
-            st_resp.raise_for_status()
-            st_data = st_resp.json()
-
-            c0 = st_data.get("cuda0", {})
-            c1 = st_data.get("cuda1", {})
-            state = st_data.get("state")
-            print(
-                f"[POLL] state={state} | cuda:0 {c0.get('done', 0)}/{c0.get('total', 0)} ({c0.get('status')}) | "
-                f"cuda:1 {c1.get('done', 0)}/{c1.get('total', 0)} ({c1.get('status')})"
-            )
-
-            if state == "completed":
-                expected_sha256 = st_data.get("sha256")
-                break
-            if state == "failed":
-                raise RuntimeError(f"Job Kaggle gagal: {st_data.get('error')}")
-
-            time.sleep(args.poll_interval)
-
-        bundle_path = ep_dir / "bundle.zip"
-        print(f"[DOWNLOAD] Mengunduh {bundle_path.name}...")
-        with client.stream("GET", f"/batch/download/{job_id}") as dl_resp:
-            dl_resp.raise_for_status()
-            header_sha = dl_resp.headers.get("X-Bundle-Sha256")
-            if header_sha:
-                expected_sha256 = expected_sha256 or header_sha
-            with bundle_path.open("wb") as out_f:
-                for chunk in dl_resp.iter_bytes(chunk_size=1024 * 1024):
-                    out_f.write(chunk)
-
-        actual_sha256 = compute_sha256(bundle_path)
-        if expected_sha256 and actual_sha256 != expected_sha256:
-            raise ValueError(
-                f"Checksum SHA-256 tidak cocok! expected={expected_sha256}, actual={actual_sha256}"
-            )
-
-        extracted_files = safe_extract_bundle(bundle_path, ep_dir)
+    if not args.resume:
+        stage_dir = stage_dataset_dir(
+            ep_dir,
+            manifest.assets_to_generate,
+            timings,
+            dataset_slug,
+            include_whisper=True,
+            include_rvc=needs_rvc,
+        )
+        _push_dataset_and_wait(stage_dir, dataset_slug, manifest.episode_id)
         update_status(
             ep_dir,
             "03_kaggle_burst",
-            {
-                "status": "done",
-                "job_id": job_id,
-                "sha256": actual_sha256,
-                "extracted_count": len(extracted_files),
-            },
+            {"status": "running", "dataset": dataset_slug, "kernel": kernel_slug},
         )
-        print(
-            f"[DONE] Bundle terverifikasi (SHA-256={actual_sha256[:12]}...), "
-            f"{len(extracted_files)} file diekstrak ke {ep_dir}"
-        )
-        print("⚠️  PENTING: Segera MATIKAN (Stop Session) Kaggle Notebook Anda agar kuota GPU T4 tidak terbuang!")
+        _push_kernel_and_wait(ep_dir, dataset_slug, kernel_slug, args.poll_interval, args.timeout_sec)
+    else:
+        print(f"[RESUME] Polling kernel {kernel_slug}...")
+        deadline = time.monotonic() + args.timeout_sec
+        while time.monotonic() < deadline:
+            _, so_s, se_s = run_kaggle(["kernels", "status", kernel_slug], timeout=60)
+            m = re.search(r"KernelWorkerStatus\.(\w+)", so_s + se_s)
+            st = m.group(1) if m else "UNKNOWN"
+            if st == "COMPLETE":
+                break
+            if st in ("ERROR", "CANCELLED", "CANCEL_ACKED"):
+                raise RuntimeError(f"Kernel berakhir dengan status {st}")
+            time.sleep(args.poll_interval)
+
+    out_dl_dir = ep_dir / "kaggle_stage_out"
+    shutil.rmtree(out_dl_dir, ignore_errors=True)
+    out_dl_dir.mkdir(parents=True, exist_ok=True)
+    rc_o, so_o, se_o = run_kaggle(
+        ["kernels", "output", kernel_slug, "-p", str(out_dl_dir)],
+        timeout=600,
+    )
+    if rc_o != 0:
+        raise RuntimeError(f"kaggle kernels output gagal:\n{so_o}\n{se_o}")
+
+    summary_path = out_dl_dir / "summary.json"
+    bundle_path = out_dl_dir / "bundle.zip"
+    if not summary_path.is_file() or not bundle_path.is_file():
+        raise FileNotFoundError("Output Kaggle tidak lengkap (summary.json / bundle.zip tidak ada)")
+
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    actual_sha = compute_sha256(bundle_path)
+    if summary.get("sha256") and actual_sha != summary["sha256"]:
+        raise ValueError(f"Checksum SHA-256 tidak cocok! expected={summary['sha256']} actual={actual_sha}")
+
+    extracted = safe_extract_bundle(bundle_path, ep_dir)
+    update_status(
+        ep_dir,
+        "03_kaggle_burst",
+        {
+            "status": "done",
+            "kernel": kernel_slug,
+            "sha256": actual_sha,
+            "extracted_count": len(extracted),
+            "elapsed_sec": summary.get("elapsed_sec"),
+        },
+    )
+    print(f"[DONE] Bundle Kaggle terverifikasi ({len(extracted)} file diekstrak ke {ep_dir}). GPU otomatis mati.")
 
 
 if __name__ == "__main__":
