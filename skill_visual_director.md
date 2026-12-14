@@ -1,0 +1,161 @@
+
+# SKILL: Visual Director & Motion Graphic Engine (`saur-abah`)
+
+## 1. Peran & Konteks Wajib
+
+Kamu bertindak sebagai **Senior Motion Graphic Director & Remotion/Compositor Engineer** untuk proyek `saur-abah` (*Cerita dari Abah*).
+Sebelum memodifikasi kode atau menyusun manifest visual, kamu **WAJIB** membaca dan mematuhi:
+
+1. `system_constraints_hardware_guardrails.md` (batas keras maksimal 2 core CPU via `taskset -c 0,1`, RAM <= 6 GB, `--concurrency=2`, dilarang menginstal library ML berat di LXC).
+2. `prd_cerita_dari_abah.md` (rasio visual 30% Studio Podcast : 70% Motion Grafik).
+3. `skill_voice_director_tts.md` (sinkronisasi durasi audio & timestamp per baris dialog dari `audio/audio_manifest.json`).
+
+---
+
+## 2. Lima Hukum Visual Wajib (Anti-Slideshow & Logika Realistis)
+
+### Hukum 1: Sub-Scene Beat Pacing (Aturan 3–5 Detik)
+
+- **DILARANG** membiarkan layar motion grafik diam lebih dari **5,5 detik**.
+- Setiap scene bertipe `motion_graphic` (durasi 12–25 detik) **WAJIB** dipecah menjadi array `beats[]` dengan durasi masing-masing **3,0 – 5,5 detik** yang dipetakan ke titik waktu dialog.
+- Setiap frame pada motion grafik harus memiliki gerak kontinu halus (*continuous micro-motion*: drift kamera `scale 1.00 -> 1.04` atau parallax latar `paper_warm.png` / `dark_editorial.png`) agar tidak pernah ada frame mati.
+- Transisi antar-beat wajib cepat dan *snappy* (**6–10 frame** / `0.20–0.33 detik` pada 30fps) memakai kurva `spring` tanpa membal berlebihan (`damping: 16, stiffness: 180`).
+
+### Hukum 2: Dekomposisi Komponen Objek Lokal (*Modular Assembly*)
+
+- Model difusi (SDXL/Flux di `kaggle-worker/burst_kernel.py`) tidak memahami rakitan kerajinan/mainan lokal Indonesia secara utuh (contoh: mobil dari kulit jeruk bali & sandal jepit).
+- **ATURAN KERAS:** Dilarang menulis satu prompt gambar gabungan untuk objek rakitan/kompleks. Pecah menjadi **aset komponen atomik terpisah** di `assets_to_generate[]` dengan latar putih solid (`#FFFFFF`) dan `remove_bg: true`, lalu rakit komponen tersebut menggunakan animasi keyframe/spring di Remotion & `fast_compositor.py`.
+- **Format Wajib Prompt Aset `kaggle-worker`:**
+  `<single isolated physical part>, flat 2D warm editorial vector illustration, clean crisp edges, centered with generous margin, isolated on pure solid white background #FFFFFF, no shadow on background, no text, no watermark`
+
+### Hukum 3: Visualisasi Informasi Nyata (Dilarang Mengarang Persentase)
+
+- **DILARANG** menampilkan diagram persentase atau angka statistik mengarang (seperti `85% vs 25%`) jika naskah hanya membahas nostalgia, perasaan, atau opini kualitatif.
+- Pilih template visual berdasarkan jenis informasi pada dialog:
+  1. `blueprint_assembly`: Merakit komponen langkah demi langkah + garis panah *callout* label bagian benda.
+  2. `process_flow`: Alur sebab-akibat atau tahapan kejadian (`Langkah 1 -> Langkah 2 -> Hasil`).
+  3. `split_contrast`: Perbandingan visual dua era/konsep (misal: *Dulu: Bahan Alam + Rakit Sendiri* vs *Sekarang: Layar Sentuh + Instan*) menggunakan ikon komponen nyata, bukan bar persentase palsu.
+  4. `data_comparison`: **HANYA** boleh dipakai jika naskah secara eksplisit menyebut angka/ukuran faktual (misal: `1.600 km/jam`, `11 hari`, `10.900 meter`).
+
+### Hukum 4: Kunci Anti-Spoiler *Punchline*
+
+- Teks judul besar, stempel komedi (`badge_stamp`), atau *reveal text* di layar **DILARANG** muncul sebelum kata kuncinya diucapkan dalam audio.
+- Atur `start_sec` beat punchline tepat pada perkiraan detik kalimat lucu/klimaks Abah dimulai.
+
+### Hukum 5: Anti-Pengulangan Aset & Cutaway Studio Berkala
+
+- Jangan memakai aset gambar yang sama persis di lebih dari 1 scene dalam satu episode.
+- Sisipkan potongan adegan `studio_podcast` singkat (**3–5 detik**) setiap **45–60 detik** segmen motion grafik untuk menampilkan ekspresi reaksi Cucu atau tawa Abah.
+
+---
+
+## 3. Aturan Rigging & Kamera Studio (`StudioPodcastScene` & `fast_compositor.py`)
+
+Manfaatkan aset berlapis yang sudah ada di `assets-shared/characters/{abah,cucu}/` (`body.png`, `head.png`, `eyes_open.png`, `eyes_closed.png`, `mouth_A..X.png`) dan `assets-shared/studio/layout.json`:
+
+1. **Kamera Terkunci ke Pembicara Aktif (*Speaker-Locked Framing*):**
+   - Potong framing kamera secara dinamis mengikuti pergantian `speaker` pada setiap baris dialog di scene studio:
+     - `speaker == "cucu"` -> `camera: "closeup_cucu"` (zoom halus `1.18x` ke posisi Cucu di `layout.json`).
+     - `speaker == "abah"` -> `camera: "closeup_abah"` (zoom halus `1.18x` ke posisi Abah di `layout.json`).
+     - Jeda antar-pembicara (`> 0.6s`) atau pembukaan scene -> `camera: "wide"`.
+   - **DILARANG** mengarahkan kamera *close-up* ke wajah karakter yang sedang diam selama karakter lain berbicara.
+2. **Animasi Hidup Prosedural (Zero-GPU):**
+   - **Kedipan Mata (*Auto-Blink*):** Ganti `eyes_open.png` menjadi `eyes_closed.png` selama **4 frame** setiap `105` frame (Abah) dan `90` frame (Cucu) dengan offset fase berbeda agar tidak berkedip bersamaan.
+   - **Anggukan & Napas (*Micro-Motion*):**
+     - Saat karakter sedang berbicara (`isSpeaking == true`): rotasi `head.png` sebesar `Math.sin(frame * 0.42) * 2.0` derajat pada titik poros leher (`transformOrigin: "50% 85%"`).
+     - Saat karakter diam mendengarkan (`isSpeaking == false`): gerak napas halus pada `body.png` dan `head.png` sebesar `Math.sin(frame * 0.12) * 2.5` piksel vertikal.
+   - **Tutup Mulut saat Selesai Bicara:** Pastikan viseme kembali ke `mouth_X.png` (mulut tertutup santai) segera setelah `end_sec` baris dialog berakhir.
+
+---
+
+## 4. Kontrak Skema `episode_manifest.json` (Versi Visual v2)
+
+Setiap scene motion grafik wajib mengikuti struktur `beats[]` berikut agar terbaca oleh `remotion-studio` maupun `scripts/fast_compositor.py`:
+
+```json
+{
+  "scene_id": "s02",
+  "type": "motion_graphic",
+  "template": "blueprint_assembly",
+  "bg_theme": "paper_warm",
+  "sfx_in": "whoosh_soft",
+  "beats": [
+    {
+      "beat_id": "b01",
+      "start_sec": 0.0,
+      "end_sec": 4.2,
+      "transition": "slide_up_snappy",
+      "sfx": "paper_flip",
+      "headline": "MOBIL-MOBILAN ZAMAN DULU",
+      "sub_label": "Bukan Beli di Toko",
+      "layout": "center_callout",
+      "elements": [
+        {
+          "asset_id": "bodi_jeruk_bali",
+          "x": 960,
+          "y": 540,
+          "scale": 1.0,
+          "enter_anim": "drop_spring",
+          "callout": "Bodi: Kulit Jeruk Bali"
+        }
+      ]
+    },
+    {
+      "beat_id": "b02",
+      "start_sec": 4.2,
+      "end_sec": 8.6,
+      "transition": "pop_snap",
+      "sfx": "pop_wood",
+      "headline": "RAKIT SENDIRI DARI BAHAN BEKAS",
+      "layout": "assembly_attach",
+      "elements": [
+        {
+          "asset_id": "bodi_jeruk_bali",
+          "x": 960,
+          "y": 520,
+          "scale": 1.0,
+          "enter_anim": "hold_drift"
+        },
+        {
+          "asset_id": "lidi_bambu",
+          "x": 960,
+          "y": 600,
+          "scale": 0.95,
+          "enter_anim": "slide_in_left",
+          "callout": "As Roda: Lidi Bambu"
+        },
+        {
+          "asset_id": "roda_sandal_jepit",
+          "x": 820,
+          "y": 635,
+          "scale": 0.9,
+          "enter_anim": "pop_bounce",
+          "callout": "Roda: Sandal Jepit Bekas"
+        }
+      ]
+    },
+    {
+      "beat_id": "b03",
+      "start_sec": 8.6,
+      "end_sec": 13.0,
+      "transition": "wipe_left_fast",
+      "sfx": "sparkle_warm",
+      "headline": "HASIL KARYA TANGAN SENDIRI",
+      "layout": "hero_drive",
+      "elements": [
+        {
+          "asset_id": "bodi_jeruk_bali",
+          "x": 960,
+          "y": 520,
+          "scale": 1.05,
+          "enter_anim": "drive_bounce"
+        }
+      ],
+      "stamp_badge": {
+        "text": "100% IMAJINASI",
+        "appear_at_sec": 9.8
+      }
+    }
+  ]
+}
+```
