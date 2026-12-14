@@ -1,66 +1,17 @@
-# Kaggle Dual-T4 Worker — Panduan Jalankan di Kaggle Notebook
+# Kaggle Dual-T4 Burst Worker (Dataset + Batch Script Kernel)
 
-Worker ini dirancang khusus untuk Kaggle GPU **T4 x2 (Turing SM 7.5, 2×16 GB VRAM)**:
-- `cuda:0`: Generasi aset 2D (`SDXL fp16` default, atau `Flux.1-schnell NF4` dengan `IMAGE_BACKEND=flux_nf4`) + `rembg`, dengan `torch.cuda.empty_cache()` tiap 10 aset.
-- `cuda:1`: Voice conversion RVC (`is_half=True`).
-- **Tanpa** `torch.bfloat16` maupun `flash-attn`.
+Diadaptasi dari pola `/mnt/nvme/asmr-tools`: **tidak memakai browser manual dan tidak memakai Cloudflare Tunnel**.
 
----
-
-## 1. Persiapan Notebook di Kaggle
-1. Pilih **Accelerator: GPU T4 x2** dan aktifkan **Internet On**.
-2. Jika memakai RVC custom, pasang dataset model (`.pth` dan `.index` bernama `abah.pth`, `abah.index`, `cucu.pth`, `cucu.index`) di `/kaggle/input/abah-rvc-models/`.
-   - Jika dataset RVC belum ada, worker default mengaktifkan `RVC_ALLOW_PASSTHROUGH=1` agar audio dasar tetap lolos tanpa crash.
-
----
-
-## 2. Jalankan Sel di Kaggle Notebook
-
-### Sel 1 — Install Dependensi & Cloudflare Tunnel (`cloudflared`)
-```bash
-!pip install -q fastapi uvicorn python-multipart pydantic diffusers transformers accelerate bitsandbytes safetensors rembg[gpu] pillow scipy soundfile rvc-python
-!curl -sL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /usr/local/bin/cloudflared && chmod +x /usr/local/bin/cloudflared
-```
-
-### Sel 2 — Salin `server.py` & Jalankan FastAPI + Cloudflare Tunnel
-```python
-import os, subprocess, time, re
-
-os.environ["KAGGLE_WORKER_TOKEN"] = "ganti-dengan-token-rahasia-anda"
-os.environ["IMAGE_BACKEND"] = "sdxl"  # atau "flux_nf4"
-os.environ["RVC_MODELS_DIR"] = "/kaggle/input/abah-rvc-models"
-os.environ["RVC_ALLOW_PASSTHROUGH"] = "1"
-
-# Jalankan uvicorn di background
-api_proc = subprocess.Popen(
-    ["uvicorn", "server:app", "--host", "127.0.0.1", "--port", "8000"],
-    stdout=open("/tmp/uvicorn.log", "w"),
-    stderr=subprocess.STDOUT,
-)
-
-# Buka Quick Tunnel cloudflared
-cf_proc = subprocess.Popen(
-    ["cloudflared", "tunnel", "--url", "http://127.0.0.1:8000"],
-    stdout=subprocess.PIPE,
-    stderr=subprocess.STDOUT,
-    text=True,
-)
-
-for line in cf_proc.stdout:
-    m = re.search(r"https://[a-zA-Z0-9-]+\.trycloudflare\.com", line)
-    if m:
-        print("KAGGLE_TUNNEL_URL =", m.group(0))
-        break
-```
-
----
-
-## 3. Jalankan Client dari LXC CasaOS
-Di terminal LXC (`/mnt/nvme/saur-abah`):
-```bash
-export KAGGLE_WORKER_TOKEN="ganti-dengan-token-rahasia-anda"
-.venv/bin/python scripts/03_kaggle_burst.py \
-  --episode-id ep001_waktu_cepat \
-  --kaggle-url https://xxxx.trycloudflare.com
-```
-Setelah selesai mengunduh dan memverifikasi SHA-256 `bundle.zip`, skrip akan menampilkan reminder agar sesi Kaggle segera dimatikan untuk menghemat kuota GPU.
+## Cara Kerja
+1. Isi `KAGGLE_API_TOKEN=KGAT_...` dan `KAGGLE_USERNAME=thehanifz` di `.env`.
+2. Jalankan di LXC:
+   ```bash
+   .venv/bin/python scripts/03_kaggle_burst.py --episode-id ep001_waktu_cepat
+   ```
+3. Skrip otomatis:
+   - Upload `batch_meta.json` + WAV audio ke Private Dataset Kaggle (`thehanifz/saur-abah-burst-input`).
+   - Push & eksekusi Batch Script Kernel (`thehanifz/saur-abah-burst-worker`, `enable_gpu: true`):
+     - `GPU 0` (`CUDA_VISIBLE_DEVICES=0`): `SDXL fp16` (atau `Flux NF4`) + `rembg`, `torch.cuda.empty_cache()` tiap 10 aset.
+     - `GPU 1` (`CUDA_VISIBLE_DEVICES=1`): `faster-whisper` (`float16`) untuk word-level timestamps akurat (+ RVC opsional bila Stage 2 fallback ke Edge TTS).
+   - Kernel otomatis mati setelah selesai menulis `bundle.zip` + `summary.json` (hemat kuota mingguan).
+   - LXC memantau status kernel, mengunduh hasil via `kaggle kernels output`, memverifikasi SHA-256, lalu mengekstrak `assets/*.png`, `word_timings.json`, (dan `audio_rvc/*.wav`) ke `episodes/<ep_id>/`.

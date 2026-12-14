@@ -1,7 +1,3 @@
-fastapi>=0.115.0
-uvicorn>=0.32.0
-python-multipart>=0.0.12
-pydantic>=2.9.0
 diffusers>=0.31.0
 transformers>=4.46.0
 accelerate>=1.0.0
@@ -9,6 +5,5 @@ bitsandbytes>=0.44.0
 safetensors>=0.4.5
 rembg[gpu]>=2.0.59
 pillow>=10.4.0
-scipy>=1.13.0
-soundfile>=0.12.1
+faster-whisper>=1.1.0
 rvc-python>=0.1.5

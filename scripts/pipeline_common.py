@@ -119,7 +119,7 @@ class SceneSpec(BaseModel):
 class EpisodeManifest(BaseModel):
     episode_id: str
     title: str = Field(min_length=1)
-    fps: int = Field(default=30, ge=24, le=60)
+    fps: int = Field(default=24, ge=24, le=60)
     resolution: tuple[int, int] = (1920, 1080)
     voice_profiles: dict[str, dict[str, str]] = Field(default_factory=dict)
     assets_to_generate: list[AssetSpec] = Field(default_factory=list)

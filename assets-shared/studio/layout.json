@@ -1,0 +1,35 @@
+{
+  "canvas": [
+    1920,
+    1080
+  ],
+  "characters": {
+    "abah": {
+      "center_x": 560,
+      "center_y": 548,
+      "scale": 1.05
+    },
+    "cucu": {
+      "center_x": 1360,
+      "center_y": 548,
+      "scale": 1.05
+    }
+  },
+  "cameras": {
+    "wide": {
+      "cx": 960,
+      "cy": 540,
+      "zoom": 1.0
+    },
+    "closeup_abah": {
+      "cx": 580,
+      "cy": 500,
+      "zoom": 1.62
+    },
+    "closeup_cucu": {
+      "cx": 1340,
+      "cy": 500,
+      "zoom": 1.62
+    }
+  }
+}
