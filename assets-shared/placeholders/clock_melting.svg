@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="clockFace" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#fff8ea"/>
+      <stop offset="100%" stop-color="#e8d2ad"/>
+    </radialGradient>
+  </defs>
+  <circle cx="200" cy="185" r="138" fill="#8b4d2b"/>
+  <circle cx="200" cy="185" r="118" fill="url(#clockFace)"/>
+  <!-- Melting drip bottom -->
+  <path d="M 110 278 Q 130 355 152 308 Q 178 380 205 316 Q 236 372 256 300 Q 280 342 292 276 Z" fill="#8b4d2b"/>
+  <path d="M 140 282 Q 160 335 178 292 Q 204 345 224 290 Z" fill="#f1dfb8"/>
+  <!-- Clock ticks -->
+  <g stroke="#4a2c1a" stroke-width="6" stroke-linecap="round">
+    <line x1="200" y1="84" x2="200" y2="104"/>
+    <line x1="200" y1="266" x2="200" y2="286"/>
+    <line x1="99" y1="185" x2="119" y2="185"/>
+    <line x1="281" y1="185" x2="301" y2="185"/>
+  </g>
+  <!-- Hands -->
+  <line x1="200" y1="185" x2="200" y2="116" stroke="#2c1910" stroke-width="9" stroke-linecap="round"/>
+  <line x1="200" y1="185" x2="258" y2="210" stroke="#b55233" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="200" cy="185" r="11" fill="#2c1910"/>
+</svg>

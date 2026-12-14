@@ -1,0 +1,9 @@
+.env
+.venv/
+episodes/
+assets-shared/audio/*.wav
+remotion-studio/node_modules/
+remotion-studio/public/scene_media/
+__pycache__/
+*.pyc
+.DS_Store
