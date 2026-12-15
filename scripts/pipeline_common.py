@@ -25,7 +25,7 @@ REMOTION_DIR = ROOT_DIR / "remotion-studio"
 SAFE_RUN_SH = ROOT_DIR / "scripts" / "safe_run.sh"
 
 SAFE_ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$")
-_TAG_RE = re.compile(r"<[^>]+>")
+_TAG_RE = re.compile(r"<[^>]+>|\[[^\]]+\]")
 _BROKEN_HYPHEN_RE = re.compile(r"(?<=\w)\s+-(?=\w)|(?<=\w)-\s+(?=\w)")
 
 STUDIO_EMPHASIS_EMOTIONS = frozenset(
@@ -150,6 +150,7 @@ class BeatElement(BaseModel):
     enter_anim: str = "drop_spring"
     callout: str | None = None
     label: str | None = None
+    widget: str | None = None
     sync_keyword: str | None = None
     appear_at_sec: float | None = Field(default=None, ge=0.0)
 
@@ -159,6 +160,21 @@ class BeatElement(BaseModel):
         if v is not None:
             return validate_safe_id(v, "asset_id")
         return v
+
+
+class ActionFxSpec(BaseModel):
+    type: Literal[
+        "draw_circle",
+        "cross_out",
+        "signal_cut",
+        "rain_drops",
+        "coin_drop",
+        "highlight_arrow",
+    ]
+    sync_keyword: str | None = None
+    trigger_sec: float | None = Field(default=None, ge=0.0)
+    label: str | None = None
+    highlight_day: int | None = None
 
 
 class StampBadge(BaseModel):
@@ -178,8 +194,10 @@ class VisualBeat(BaseModel):
     sub_label: str | None = None
     keyword: str | None = None
     note: str | None = None
+    card_points: list[str] = Field(default_factory=list)
     layout: str = "center_callout"
     theme: str | None = None
+    pip_speaker: bool = False
     asset_id: str | None = None
     motion: str = "zoom_in"
     sync_keyword: str | None = None
@@ -189,6 +207,7 @@ class VisualBeat(BaseModel):
     contrast_left: dict[str, Any] | None = None
     contrast_right: dict[str, Any] | None = None
     active_index: int = 0
+    action_fx: ActionFxSpec | None = None
     stamp_badge: StampBadge | None = None
 
     @field_validator("sfx")
@@ -214,7 +233,7 @@ class SceneSpec(BaseModel):
     camera: Literal["wide", "closeup_abah", "closeup_cucu", "speaker_locked"] = "wide"
     camera_mode: Literal["speaker_locked", "fixed"] = "speaker_locked"
     template: str | None = None
-    bg_theme: Literal["paper_warm", "dark_editorial"] = "paper_warm"
+    bg_theme: Literal["paper_warm", "dark_editorial", "sage_nostalgia", "sunset_sepia"] = "paper_warm"
     sfx_in: str | None = None
     visual_props: dict[str, Any] = Field(default_factory=dict)
     beats: list[VisualBeat] = Field(default_factory=list)

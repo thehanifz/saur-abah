@@ -1,13 +1,13 @@
 # PRD: Cerita dari Abah — Hybrid AI Podcast Motion Graphic Pipeline
 
 ## 1. Ringkasan Produk
-Sistem produksi semi-otomatis untuk membuat video YouTube long-form (12–18 menit, 1080p 30fps, rasio 16:9) dengan konsep podcast animasi 2D bergaya obrolan hangat antara dua karakter tetap:
-- **Abah (60-an):** Narasumber tenang, hangat, jenaka, ahli menyederhanakan konsep rumit dengan analogi keseharian.
-- **Raka / Cucu (20-an):** Co-host skeptis, kritis, mewakili pertanyaan audiens.
+Sistem produksi semi-otomatis untuk membuat video YouTube long-form (**14–16 scene @ 50–60 detik**, 1080p 24fps, rasio 16:9, mengikuti standar Muse di `pengaturan_generate_naskah_dan_voice.md`) dengan konsep podcast animasi 2D bergaya obrolan hangat di **Saung** antara dua karakter tetap:
+- **Abah (70-an):** Narasumber tenang, hangat, jenaka, memanggil cucunya **"Jang"**, memakai sentuhan bahasa Sunda-Indonesia yang hangat (~20–25% kosakata/partikel Sunda akrab seperti *mah, teh, atuh, da, pisan, wae, geuning*), sambil menjaga penjelasan inti tetap dalam Bahasa Indonesia yang mudah dipahami penonton nasional. Voice: **Algenib** (Temperature `1.0`, aturan *Satu suara satu style*).
+- **Cucu / Jang (20-an):** Co-host skeptis, kritis, mewakili pertanyaan audiens, memanggil kakeknya **"Bah" / "Abah"**, bergaya anak muda Bandung ringan (~10% partikel Sunda dalam 75–85% Bahasa Indonesia santai). Voice: **Puck** (Temperature `1.0`, aturan *Satu suara satu style*).
 
 ### Rasio Visual Wajib (Anti-Monoton & Aman Monetisasi)
-- **30% Adegan Studio Podcast (~4,5 menit):** 3 sudut kamera tetap (`wide`, `closeup_abah`, `closeup_cucu`), animasi mulut 2D via Rhubarb Lip Sync, kedipan mata prosedural, gerak kepala/tangan halus, atmosfer lampu hangat.
-- **70% Cutaway Motion Grafik (~10,5 menit):** Visualisasi penjelasan (diagram, peta bergerak, perbandingan skala, teks kinetik, aset ilustrasi 2D *cutout* dengan animasi keyframe). Pergantian elemen visual setiap 5–8 detik; kembali ke studio setiap 1,5–2 menit.
+- **30% Adegan Studio Podcast (`studio-saung-flat.jpg`):** 3 sudut kamera tetap (`wide`, `closeup_abah`, `closeup_cucu`), karakter duduk 3/4 dengan animasi mulut 2D via Rhubarb Lip Sync, kedipan mata prosedural, gerak kepala & gestur tangan saat bicara, serta pencahayaan lampu saung hangat.
+- **70% Cutaway Motion Grafik:** Visualisasi penjelasan berbasis *Visual Beats* (**10–12 beats/scene @ 4–5 detik**) berisi teks kinetik, perbandingan kontras, aset ilustrasi 2D *cutout* dengan animasi keyframe, dan subtitle anti-spoiler singkat yang tersinkron kata via `faster-whisper`.
 
 ---
 
@@ -78,11 +78,15 @@ Pipeline harus idempoten (bisa dilanjutkan dari tahap terakhir jika terputus via
       "scene_id": "s01",
       "type": "studio_podcast",
       "camera": "wide",
+      "visual_props": {
+        "studio_bg": "studio-saung-flat.jpg"
+      },
       "dialogues": [
         {
           "line_id": "d001",
           "speaker": "cucu",
-          "text": "Bah, perasaan baru kemarin awal tahun, tahu-tahu udah mau habis lagi.",
+          "tts_text": "[curious] Bah, perasaan baru kemarin awal tahun, tahu-tahu udah mau habis lagi.",
+          "display_text": "Bah, perasaan baru kemarin awal tahun, tahu-tahu udah mau habis lagi.",
           "emotion": "curious",
           "pause_after_ms": 350
         }
@@ -105,7 +109,8 @@ Pipeline harus idempoten (bisa dilanjutkan dari tahap terakhir jika terputus via
         {
           "line_id": "d002",
           "speaker": "abah",
-          "text": "Nah, itu ada hitungannya di otak kita, Ka...",
+          "tts_text": "Nah, éta téh ada hitungannya di otak kita, Jang...",
+          "display_text": "Nah, eta teh ada hitungannya di otak kita, Jang...",
           "emotion": "warm",
           "pause_after_ms": 400
         }

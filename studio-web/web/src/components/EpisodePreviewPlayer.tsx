@@ -37,6 +37,7 @@ interface EpisodePreviewPlayerProps {
   onChangeViewMode: (mode: 'live' | 'video') => void;
   hasVideo: boolean;
   refreshNonce: number;
+  expanded?: boolean;
 }
 
 export const EpisodePreviewPlayer: React.FC<EpisodePreviewPlayerProps> = ({
@@ -49,6 +50,7 @@ export const EpisodePreviewPlayer: React.FC<EpisodePreviewPlayerProps> = ({
   onChangeViewMode,
   hasVideo,
   refreshNonce,
+  expanded = false,
 }) => {
   const fps = scenes[0]?.fps || 24;
   const compW =
@@ -116,7 +118,9 @@ export const EpisodePreviewPlayer: React.FC<EpisodePreviewPlayerProps> = ({
       </div>
 
       <div className="player-stage-wrap">
-        <div className={`player-frame-bounded ${isVertical ? 'vertical' : 'landscape'}`}>
+        <div
+          className={`player-frame-bounded ${isVertical ? 'vertical' : 'landscape'} ${expanded ? 'expanded' : ''}`}
+        >
           {viewMode === 'video' && hasVideo ? (
             <video
               key={`mp4-${episodeId}-${refreshNonce}`}

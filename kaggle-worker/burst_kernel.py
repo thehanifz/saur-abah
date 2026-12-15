@@ -64,15 +64,31 @@ else:
     pipe.enable_attention_slicing()
 
 rembg_sess = new_session("u2net")
+STYLE_SUFFIX = (
+    "flat 2D warm editorial vector illustration, bold saturated colors, "
+    "thick clean outlines, centered with generous margin, "
+    "isolated on pure solid white background #FFFFFF, "
+    "no shadow on background, no text, no watermark"
+)
+
+
+def _compose_asset_prompt(raw_prompt: str) -> str:
+    clean = str(raw_prompt or "").strip().rstrip(", ")
+    low = clean.lower()
+    if "#ffffff" in low or "white background" in low:
+        return clean
+    return f"{clean}, {STYLE_SUFFIX}" if clean else STYLE_SUFFIX
+
 
 t0 = time.time()
 for idx, task in enumerate(assets, start=1):
+    final_prompt = _compose_asset_prompt(task.get("prompt", ""))
     with torch.inference_mode():
         if backend == "flux_nf4":
-            img = pipe(prompt=task["prompt"], num_inference_steps=4, guidance_scale=0.0, width=768, height=768).images[0]
+            img = pipe(prompt=final_prompt, num_inference_steps=4, guidance_scale=0.0, width=768, height=768).images[0]
         else:
             img = pipe(
-                prompt=task["prompt"],
+                prompt=final_prompt,
                 negative_prompt="text, watermark, signature, blurry, 3d render, photo",
                 num_inference_steps=25,
                 guidance_scale=6.5,

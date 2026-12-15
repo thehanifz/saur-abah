@@ -21,6 +21,11 @@ interface AcpChatPanelProps {
   resetNonce: number;
   onEpisodeUpdated: () => void;
   onDraftUpdated: (draft: Record<string, any> | null) => void;
+  onCollapse?: () => void;
+}
+
+function isNormalAcpExit(msg: string): boolean {
+  return /\bcode\s*=\s*0\b/i.test(msg);
 }
 
 const MODE_TABS: Array<{ id: AcpTaskMode; label: string }> = [
@@ -37,6 +42,7 @@ export const AcpChatPanel: React.FC<AcpChatPanelProps> = ({
   resetNonce,
   onEpisodeUpdated,
   onDraftUpdated,
+  onCollapse,
 }) => {
   const sessionKey = isDraft ? 'draft_new' : `ep_${episodeId || 'default'}`;
   const lockedSceneId = activeSceneId === 'all' ? 's01' : activeSceneId;
@@ -59,7 +65,7 @@ export const AcpChatPanel: React.FC<AcpChatPanelProps> = ({
   useEffect(() => {
     if (activeStep === 1) setMode('script');
     else if (activeStep === 3) setMode('visual');
-    else if (activeStep === 4) setMode('scene_revision');
+    else if (activeStep === 2 || activeStep === 4 || activeStep === 5) setMode('scene_revision');
   }, [activeStep]);
 
   useEffect(() => {
@@ -128,7 +134,10 @@ export const AcpChatPanel: React.FC<AcpChatPanelProps> = ({
             onEpisodeUpdated();
           }
         } else if (payload.type === 'error') {
-          setErrorMsg(String(payload.data?.error || 'Gagal berkomunikasi dengan Co-Director AI.'));
+          const errText = String(payload.data?.error || 'Gagal berkomunikasi dengan Co-Director AI.');
+          if (!isNormalAcpExit(errText)) {
+            setErrorMsg(errText);
+          }
         }
       } catch {
         // ignore malformed event
@@ -192,7 +201,10 @@ export const AcpChatPanel: React.FC<AcpChatPanelProps> = ({
         onEpisodeUpdated();
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : String(err));
+      const errText = err instanceof Error ? err.message : String(err);
+      if (!isNormalAcpExit(errText)) {
+        setErrorMsg(errText);
+      }
     } finally {
       setBusy(false);
       setStreamText('');
@@ -254,8 +266,18 @@ export const AcpChatPanel: React.FC<AcpChatPanelProps> = ({
             }
             onClick={() => setAllowPipelineExec((v) => !v)}
           >
-            {allowPipelineExec && !isDraft ? '🔓 Boleh Jalankan Render' : '🔒 Hanya Draf'}
+            {allowPipelineExec && !isDraft ? '🔓 Boleh Eksekusi' : '🔒 Hanya Draf'}
           </button>
+          {onCollapse && (
+            <button
+              type="button"
+              className="btn-icon"
+              title="Ciutkan Panel Co-Director AI"
+              onClick={onCollapse}
+            >
+              »
+            </button>
+          )}
         </div>
       </div>
 
@@ -285,7 +307,7 @@ export const AcpChatPanel: React.FC<AcpChatPanelProps> = ({
                 }
               >
                 <option value="short_90s">90 Detik Short (4 Scene)</option>
-                <option value="long_13m_20scenes">13 Menit Long-Form (20 Scene)</option>
+                <option value="long_13m_20scenes">14–16 Menit Long-Form (14–16 Scene · Muse)</option>
               </select>
             </div>
             <div>
@@ -347,42 +369,112 @@ export const AcpChatPanel: React.FC<AcpChatPanelProps> = ({
               Terkunci ke Scene: <strong>{lockedSceneId}</strong>
             </div>
             <div className="quick-prompts">
-              <button
-                type="button"
-                className="btn-chip"
-                disabled={busy}
-                onClick={() =>
-                  void sendPrompt(
-                    `Perbaiki pelafalan teks suara dan ejaan baku teks layar khusus di scene ${lockedSceneId}.`
-                  )
-                }
-              >
-                Rapikan Pelafalan
-              </button>
-              <button
-                type="button"
-                className="btn-chip"
-                disabled={busy}
-                onClick={() =>
-                  void sendPrompt(
-                    `Sesuaikan kata kunci gambar dan aset visual khusus pada scene ${lockedSceneId} agar sinkron dengan suara.`
-                  )
-                }
-              >
-                Sinkron Visual
-              </button>
-              <button
-                type="button"
-                className="btn-chip"
-                disabled={busy}
-                onClick={() =>
-                  void sendPrompt(
-                    `Seimbangkan ritme durasi beat 3–5 detik khusus di scene ${lockedSceneId} lalu jalankan validasi naskah.`
-                  )
-                }
-              >
-                Atur Tempo Beat
-              </button>
+              {activeStep === 2 ? (
+                <>
+                  <button
+                    type="button"
+                    className="btn-chip"
+                    disabled={busy}
+                    onClick={() =>
+                      void sendPrompt(
+                        `Perbaiki pelafalan tts_text (tambahkan aksen 'é' taling yang tepat, tanpa mengubah display_text) dan panggilan 'Jang' khusus di scene ${lockedSceneId}.`
+                      )
+                    }
+                  >
+                    Rapikan Aksen é &amp; TTS
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-chip"
+                    disabled={busy}
+                    onClick={() =>
+                      void sendPrompt(
+                        `Tambahkan tag vokal ekspresif (<laugh>, <sigh>, <gasp>) dan emotion_style yang natural untuk Google AI Studio khusus pada scene ${lockedSceneId}.`
+                      )
+                    }
+                  >
+                    Tambah Ekspresi Vokal
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-chip"
+                    disabled={busy}
+                    onClick={() =>
+                      void sendPrompt(
+                        `Sesuaikan nuansa bahasa Sunda-Indonesia (~20% Abah, ~10% Cucu) tetap ramah penonton nasional khusus di scene ${lockedSceneId}.`
+                      )
+                    }
+                  >
+                    Cek Bahasa Sunda-Indo
+                  </button>
+                </>
+              ) : activeStep === 5 ? (
+                <>
+                  <button
+                    type="button"
+                    className="btn-chip"
+                    disabled={busy}
+                    onClick={() =>
+                      void sendPrompt(
+                        `Tinjau kesiapan transisi & penutup dialog scene ${lockedSceneId} sebelum Final Mix.`
+                      )
+                    }
+                  >
+                    Cek Sebelum Final Mix
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-chip"
+                    disabled={busy}
+                    onClick={() =>
+                      void sendPrompt(
+                        `Jalankan pemeriksaan akhir manifest & aset episode ini tanpa mengubah dialog.`
+                      )
+                    }
+                  >
+                    Audit Manifest Akhir
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="btn-chip"
+                    disabled={busy}
+                    onClick={() =>
+                      void sendPrompt(
+                        `Perbaiki pelafalan teks suara dan ejaan baku teks layar khusus di scene ${lockedSceneId}.`
+                      )
+                    }
+                  >
+                    Rapikan Pelafalan
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-chip"
+                    disabled={busy}
+                    onClick={() =>
+                      void sendPrompt(
+                        `Sesuaikan kata kunci gambar dan aset visual khusus pada scene ${lockedSceneId} agar sinkron dengan suara.`
+                      )
+                    }
+                  >
+                    Sinkron Visual
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-chip"
+                    disabled={busy}
+                    onClick={() =>
+                      void sendPrompt(
+                        `Seimbangkan ritme durasi beat 3–5 detik khusus di scene ${lockedSceneId} lalu jalankan validasi naskah.`
+                      )
+                    }
+                  >
+                    Atur Tempo Beat
+                  </button>
+                </>
+              )}
             </div>
           </div>
         )}

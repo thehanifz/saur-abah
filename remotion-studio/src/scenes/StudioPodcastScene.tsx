@@ -8,6 +8,7 @@ import {
 } from 'remotion';
 import { CharacterRig } from '../components/CharacterRig';
 import { resolveMediaSrc } from '../media';
+import { getActiveSubtitleText } from '../subtitles';
 import type { SceneDialogueSegment, SceneRenderProps, VisemeCode, VisemeCue } from '../types';
 
 const EMPHASIS_EMOTIONS = new Set([
@@ -47,7 +48,13 @@ function getTargetCameraAt(
   return 'wide';
 }
 
-function getCameraCoords(cam: ResolvedCam, isVertical: boolean): [number, number, number] {
+function getCameraCoords(cam: ResolvedCam, isVertical: boolean, studioBg = false): [number, number, number] {
+  if (studioBg && !isVertical) {
+    // Full focus on the speaker: zoom in and center them in frame
+    if (cam === 'closeup_abah') return [969, -78, 1.9];
+    if (cam === 'closeup_cucu') return [-969, -78, 1.9];
+    return [0, 0, 1.0];
+  }
   if (isVertical) {
     if (cam === 'closeup_abah') return [390, 20, 1.08];
     if (cam === 'closeup_cucu') return [-390, 20, 1.08];
@@ -71,10 +78,13 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
   episode_title,
   camera,
   camera_mode,
+  visual_props,
+  durationSec,
   segments,
 }) => {
+  const studioBg = visual_props?.studio_bg;
   const frame = useCurrentFrame();
-  const { fps, width, height } = useVideoConfig();
+  const { fps, width, height, durationInFrames } = useVideoConfig();
   const isVertical = width < height;
   const currentSec = frame / fps;
 
@@ -93,7 +103,7 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
   };
 
   const transitionFrames = 9;
-  let curCoords = getCameraCoords(effectiveDefaultPreset(0), isVertical);
+  let curCoords = getCameraCoords(effectiveDefaultPreset(0), isVertical, Boolean(studioBg));
   let fromCoords = curCoords;
   let toCoords = curCoords;
   let activePreset = effectiveDefaultPreset(0);
@@ -102,7 +112,7 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
     const preset = effectiveDefaultPreset(fi / fps);
     if (preset !== activePreset) {
       fromCoords = curCoords;
-      toCoords = getCameraCoords(preset, isVertical);
+      toCoords = getCameraCoords(preset, isVertical, Boolean(studioBg));
       activePreset = preset;
       transFrame = 0;
     }
@@ -137,20 +147,31 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
   return (
     <AbsoluteFill style={{ backgroundColor: '#1d1410', overflow: 'hidden' }}>
       {/* Audio tracks */}
-      {segments
-        .filter((seg) => seg.playAudio !== false && Boolean(seg.audioPublicPath))
-        .map((seg) => {
-          const fromFrame = Math.max(0, Math.round(seg.startSec * fps));
-          const durFrames = Math.max(
-            1,
-            Math.round((seg.endSec - seg.startSec) * fps)
-          );
-          return (
-            <Sequence key={seg.line_id} from={fromFrame} durationInFrames={durFrames}>
-              <Audio src={resolveMediaSrc(seg.audioPublicPath)} />
-            </Sequence>
-          );
-        })}
+      {(() => {
+        const isSharedSceneAudio =
+          segments.length > 1 &&
+          segments.every((s, i) => (i === 0 ? s.playAudio !== false : s.playAudio === false));
+        const sharedDurFrames = Math.max(
+          1,
+          Math.round((durationSec || segments[segments.length - 1]?.endSec || durationInFrames / fps) * fps)
+        );
+        return segments
+          .filter((seg) => seg.playAudio !== false && Boolean(seg.audioPublicPath))
+          .map((seg) => {
+            const fromFrame = Math.max(0, Math.round(seg.startSec * fps));
+            const durFrames = isSharedSceneAudio
+              ? sharedDurFrames
+              : Math.max(1, Math.round((seg.endSec - seg.startSec) * fps));
+            return (
+              <Sequence key={seg.line_id} from={fromFrame} durationInFrames={durFrames}>
+                <Audio
+                  src={resolveMediaSrc(seg.audioPublicPath)}
+                  startFrom={Math.max(0, Math.round((seg.audioOffsetSec ?? 0) * fps))}
+                />
+              </Sequence>
+            );
+          });
+      })()}
 
       {/* Camera stage */}
       <div
@@ -166,6 +187,7 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
           width="100%"
           height="100%"
           preserveAspectRatio={isVertical ? 'xMidYMid slice' : 'xMidYMid meet'}
+          style={{ overflow: 'visible' }}
         >
           <defs>
             <radialGradient id="warmLamp" cx="50%" cy="18%" r="65%">
@@ -183,6 +205,10 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
             </linearGradient>
           </defs>
 
+          {studioBg ? (
+            <image href={resolveMediaSrc(studioBg)} x={-140} y={-79} width={2200} height={1238} preserveAspectRatio="xMidYMid slice" />
+          ) : null}
+          {!studioBg && (<>
           {/* Back wall */}
           <rect width="1920" height="1080" fill="url(#wallGrad)" />
 
@@ -248,8 +274,15 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
           <path d="M 905 110 L 930 72 L 990 72 L 1015 110 Z" fill="#2b211c" />
           <ellipse cx="960" cy="112" rx="30" ry="9" fill="#ffe1a8" />
 
+          </>)}
+          {studioBg && (
+            <g fill="#1a0f08" opacity={0.32}>
+              <ellipse cx={450} cy={918} rx={225} ry={36} />
+              <ellipse cx={1470} cy={918} rx={225} ry={36} />
+            </g>
+          )}
           {/* Characters */}
-          <g transform="translate(560, 560)">
+          <g transform={studioBg ? "translate(450, 560)" : "translate(560, 560)"}>
             <CharacterRig
               speaker="abah"
               viseme={abahViseme}
@@ -257,11 +290,13 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
               fps={fps}
               isSpeaking={activeSegment?.speaker === 'abah'}
               emotion={activeSegment?.emotion}
-              scale={1.32}
+              scale={studioBg ? 1.18 : 1.32}
+              seated={Boolean(studioBg)}
+              facing={studioBg ? 'right' : undefined}
             />
           </g>
 
-          <g transform="translate(1360, 560)">
+          <g transform={studioBg ? "translate(1470, 560)" : "translate(1360, 560)"}>
             <CharacterRig
               speaker="cucu"
               viseme={cucuViseme}
@@ -269,10 +304,14 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
               fps={fps}
               isSpeaking={activeSegment?.speaker === 'cucu'}
               emotion={activeSegment?.emotion}
-              scale={1.32}
+              scale={studioBg ? 1.18 : 1.32}
+              seated={Boolean(studioBg)}
+              facing={studioBg ? 'left' : undefined}
             />
           </g>
 
+          {studioBg && <rect width="1920" height="1080" fill="url(#warmLamp)" pointerEvents="none" />}
+          {!studioBg && (<>
           {/* Podcast table */}
           <rect x={140} y={785} width={1640} height={36} rx={10} fill="url(#deskGrad)" />
           <rect x={170} y={821} width={1580} height={260} fill="#2b1a10" />
@@ -298,6 +337,7 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
             <rect x={0} y={0} width={36} height={35} rx={6} fill="#c47449" />
             <path d="M 36 8 C 48 8, 48 27, 36 27" stroke="#c47449" strokeWidth={5} fill="none" />
           </g>
+          </>)}
         </svg>
       </div>
 
@@ -320,29 +360,33 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
         {episode_title}
       </div>
 
-      {/* Active dialogue subtitle */}
-      {activeSegment && (
-        <div
-          style={{
-            position: 'absolute',
-            bottom: isVertical ? 140 : 44,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            maxWidth: isVertical ? '88%' : 1380,
-            backgroundColor: 'rgba(18, 12, 9, 0.84)',
-            border: '1px solid rgba(246, 213, 159, 0.25)',
-            borderRadius: 16,
-            padding: '16px 28px',
-            color: '#faf4ea',
-            fontFamily: 'sans-serif',
-            fontSize: isVertical ? 34 : 30,
-            lineHeight: 1.35,
-            textAlign: 'center',
-          }}
-        >
-          {activeSegment.displayText ?? activeSegment.text}
-        </div>
-      )}
+      {/* Active dialogue subtitle (short anti-spoiler phrase synced to word timings) */}
+      {(() => {
+        const subText = getActiveSubtitleText(activeSegment, currentSec);
+        if (!subText) return null;
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: isVertical ? 140 : 44,
+              left: '50%',
+              transform: 'translateX(-50%)',
+              maxWidth: isVertical ? '88%' : 1380,
+              backgroundColor: 'rgba(18, 12, 9, 0.84)',
+              border: '1px solid rgba(246, 213, 159, 0.25)',
+              borderRadius: 16,
+              padding: '16px 28px',
+              color: '#faf4ea',
+              fontFamily: 'sans-serif',
+              fontSize: isVertical ? 34 : 30,
+              lineHeight: 1.35,
+              textAlign: 'center',
+            }}
+          >
+            {subText}
+          </div>
+        );
+      })()}
     </AbsoluteFill>
   );
 };

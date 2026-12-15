@@ -1,0 +1,43 @@
+# Pengaturan Generate Naskah & Voice — Cerita dari Abah
+
+Dikunci bersama Kevin, 15 Desember 2026 (uji A/B ep004). Berlaku untuk episode berikutnya sampai Kevin mengubahnya.
+
+## Pembagian kerja
+
+- **L (Muse)**: menulis naskah (manifest) + generate voice per scene.
+- **CasaOS**: generate aset (Kaggle burst) + render. Render di VM L terlalu lambat.
+- Serah terima per episode: `episode_manifest.json` + `audio/sXX.wav` per scene, dikirim langsung ke `episodes/<episode_id>/` di CasaOS.
+
+## Struktur naskah (anti-ribet)
+
+- Long-form: **14–16 scene**, target **50–60 detik per scene**, **10–12 visual beats** per scene (beat 4–5 detik).
+- Generate voice 14–16 kali (1 scene = 1 file WAV), upload 1:1 per scene, **tanpa potong WAV**; revisi per scene mudah.
+- Cadangan bila naskah terpaksa 25–30 scene pendek: generate per batch 4–5 scene (5–6 batch), lalu split otomatis via Whisper/jeda (`scripts/prepare_uploaded_audio.py`).
+- Tempo bicara aktual lebih pelan dari estimasi 130 wpm: scene ±115 kata menghasilkan 59–76 detik. Timing beats di manifest wajib disinkronkan ulang ke durasi WAV asli sebelum render (beat terakhir jangan sampai diam belasan detik).
+
+## Voice: Google AI Studio (tanpa API)
+
+- Model `gemini-3.8-flash-tts`, halaman Generate Speech, akun xd.mangjon@gmail.com. **Sesi jangan sampai logout.** Tanpa API key, tanpa ubah pengaturan akun.
+- **Suara terkunci: Abah = Algenib, Cucu/Jang = Puck. Temperature 1.0** (hasil A/B: 0.85 suara Abah kurang berat, 0.6 kurang enak, 1.0 cocok). Temperature bersifat global di Model settings.
+- **Satu suara satu style**: style tiap blok hanya mendeskripsikan pembicaranya sendiri. Menumpuk style dua karakter di semua blok menimbulkan konflik — dilarang.
+- Style tetap, tidak diubah lagi antar-scene:
+  - Puck (Cucu): "Energetic casual Indonesian young man in his early 20s, light conversational Bandung-Indonesian cadence, bright and lively podcast co-host rhythm. Natural spoken Indonesian, expressive but not theatrical."
+  - Algenib (Abah): "Very old 75-year-old Indonesian grandfather, warm subtle Sundanese-Indonesian Bandung intonation, weathered raspy voice, slightly breathy, slow unhurried storytelling pace. Natural spoken Indonesian, expressive but not theatrical."
+- **Emosi lewat teks dialog**, bukan style: tag ekspresi kurung siku di awal baris, mis. `[nostalgic, warm]`, `[curious]`, `[playful, chuckling]`, `[thoughtful, soft]`, `[laughs]`, `[warm, closing]`. Pemetaan dari field `emotion` manifest: warm→`[warm]`, curious→`[curious]`, complaining→`[complaining, animated]`, nostalgic→`[nostalgic, warm]`, surprised→`[surprised]`, thoughtful→`[thoughtful]`, reflective→`[thoughtful, soft]`, mischievous→`[playful, chuckling]`, laughing→`[laughing]`, closing→`[warm, closing]`. Tag inline `<laugh>`/`<sigh>`/`<gasp>`/`<short pause>` diubah jadi `[laughs]`/`[sighs]`/`[gasps]`/`[short pause]`.
+
+## Metode efisien antar-scene (saran Kevin)
+
+- Jangan bangun ulang blok tiap scene. Style dua karakter tetap; per scene cukup ganti teks dialog.
+- Bila pembicara pertama naskah beda dari blok pertama saat ini: **hapus blok pertama** agar urutan berbalik. Blok kurang → tambah, blok lebih → hapus.
+- Blok baru di UI mulai dengan Style kosong: isi sekali dengan style tetap karakternya.
+- UI hanya punya slot Speaker 1/Speaker 2 bergantian per blok. Baris berurutan dengan suara sama: pakai blok dummy selang-seling, isi slot yang cocok, hapus dummy sebelum Run. Jangan gabung baris.
+
+## Output voice
+
+- WAV 24 kHz mono `pcm_s16le`, satu file per scene: `audio/s01.wav` … `audio/s14.wav`.
+- `audio_manifest.json` menyertai: durasi per scene + total, sumber/model/temperature/suara.
+- `timings.json` untuk Stage 3 dibuat dari durasi scene asli + batas baris estimasi proporsional teks (ditandai `timings_estimated: true`, belum whisper), `needs_rvc: false`.
+
+## Perubahan kode oleh L (15 Des 2026)
+
+- `scripts/03_kaggle_burst.py`: tambah definisi argumen `--assets-only` (satu baris). Sebelumnya `args.assets_only` dipakai di baris 355 tapi argumennya tidak pernah didefinisikan, sehingga Stage 3 crash sebelum jalan. Backup file asli: `scripts/03_kaggle_burst.py.bak-pre-assets-only-20261215` (boleh dihapus sebelum push).

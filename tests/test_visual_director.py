@@ -400,3 +400,81 @@ def test_prepare_uploaded_audio_rebuilds_partial_and_complete_timings(tmp_path: 
     assert (ep_dir / "audio" / "audio_manifest.json").is_file()
 
 
+def test_align_scene_lines_from_whisper_and_viseme_slice() -> None:
+    align_mod = _load_mod("align_scene_whisper", "align_scene_whisper.py")
+    lines = [
+        {"line_id": "d001", "speaker": "cucu", "tts_text": "Bah, kemarin janjian jam tujuh.", "display_text": "Bah, kemarin janjian jam tujuh."},
+        {"line_id": "d002", "speaker": "abah", "tts_text": "Wah, jam tujuh mah malam atuh, Jang.", "display_text": "Wah, jam tujuh mah malam atuh, Jang."},
+    ]
+    wh_words = [
+        {"word": "Bah,", "startSec": 0.2, "endSec": 0.6},
+        {"word": "kemarin", "startSec": 0.65, "endSec": 1.1},
+        {"word": "janjian", "startSec": 1.15, "endSec": 1.6},
+        {"word": "jam", "startSec": 1.65, "endSec": 1.9},
+        {"word": "tujuh.", "startSec": 1.95, "endSec": 2.4},
+        {"word": "Wah,", "startSec": 3.0, "endSec": 3.4},
+        {"word": "jam", "startSec": 3.45, "endSec": 3.8},
+        {"word": "tujuh", "startSec": 3.85, "endSec": 4.2},
+        {"word": "mah", "startSec": 4.25, "endSec": 4.5},
+        {"word": "malam", "startSec": 4.55, "endSec": 4.9},
+        {"word": "atuh,", "startSec": 4.95, "endSec": 5.3},
+        {"word": "Jang.", "startSec": 5.35, "endSec": 5.8},
+    ]
+    out_lines, out_words = align_mod.align_scene_lines_from_whisper(lines, wh_words, 6.2)
+    assert out_lines[0]["play_audio"] is True
+    assert out_lines[1]["play_audio"] is False
+    # Midpoint cut between d001 (end=2.4) and d002 (start=3.0) = 2.7
+    assert math.isclose(out_lines[0]["end_sec"], 2.7, rel_tol=1e-3)
+    assert math.isclose(out_lines[1]["start_sec"], 2.7, rel_tol=1e-3)
+    assert math.isclose(out_lines[1]["end_sec"], 6.2, rel_tol=1e-3)
+    assert out_words["d002"][0]["word"] == "Wah,"
+    assert math.isclose(out_words["d002"][0]["startSec"], 0.3, rel_tol=1e-3)
+
+    cues = [
+        {"start": 0.0, "end": 2.5, "value": "A"},
+        {"start": 2.5, "end": 3.5, "value": "C"},
+        {"start": 3.5, "end": 5.0, "value": "X"},
+    ]
+    sliced = render_mod.slice_visemes_for_window(cues, 2.7, 6.2)
+    assert sliced[0] == {"start": 0.0, "end": 0.8, "value": "C"}
+    assert sliced[1] == {"start": 0.8, "end": 2.3, "value": "X"}
+
+    drifted_beats = [
+        {"beat_id": "b01", "line_id": "d001", "start_sec": 0.0, "end_sec": 4.8},
+        {"beat_id": "b02", "line_id": "d001", "start_sec": 4.8, "end_sec": 9.6},
+        {"beat_id": "b03", "line_id": "d002", "start_sec": 9.6, "end_sec": 14.4},
+    ]
+    segs_long = [
+        {"line_id": "d001", "startSec": 0.0, "endSec": 12.0},
+        {"line_id": "d002", "startSec": 12.0, "endSec": 22.0},
+    ]
+    realigned = render_mod._realign_beats_to_segments(drifted_beats, segs_long)
+    assert math.isclose(realigned[0]["end_sec"], 6.0, rel_tol=1e-3)
+    assert math.isclose(realigned[1]["end_sec"], 12.0, rel_tol=1e-3)
+    assert math.isclose(realigned[2]["start_sec"], 12.0, rel_tol=1e-3)
+    assert math.isclose(realigned[2]["end_sec"], 22.0, rel_tol=1e-3)
+
+
+def test_muse_standard_tts_and_bracket_subtitle_cleanup() -> None:
+    audio_mod = importlib.import_module("02_audio_base")
+    assert audio_mod.DEFAULT_TEMPERATURE == 1.0
+
+    # Satu suara satu style: tidak menumpuk emotion_style pada Style
+    abah_style = audio_mod.build_line_style(
+        "Abah",
+        {"emotion": "nostalgic", "emotion_style": "ignored extra"},
+        audio_mod.DEFAULT_VOICE_PROFILES,
+    )
+    assert abah_style == audio_mod.DEFAULT_VOICE_PROFILES["Abah"]["base_style"]
+
+    # Emosi & reaksi vokal dikonversi ke tag kurung siku Muse
+    formatted = audio_mod.format_muse_tts_text(
+        {"emotion": "mischievous", "tts_text": "<laugh> Zaman dulu mah <short pause> seru!"}
+    )
+    assert formatted == "[playful, chuckling] [laughs] Zaman dulu mah [short pause] seru!"
+
+    # Subtitle & word cleanup wajib membuang tag kurung siku maupun <...>
+    assert clean_subtitle_text(formatted) == "Zaman dulu mah seru!"
+
+
+

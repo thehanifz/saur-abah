@@ -221,14 +221,14 @@ def validate_visual_director_rules(manifest: EpisodeManifest) -> list[str]:
     """
     issues: list[str] = []
 
-    # Hukum 2: Prompt atomik pada assets_to_generate
+    # Hukum 2: Prompt atomik pada assets_to_generate (STYLE_SUFFIX ditangani statis di Kaggle kernel)
     for asset in manifest.assets_to_generate:
-        low_p = asset.prompt.lower()
+        prompt_clean = asset.prompt.strip()
         if not asset.remove_bg:
             issues.append(f"[Hukum 2] Aset '{asset.asset_id}' wajib remove_bg=True.")
-        if "#ffffff" not in low_p and "white background" not in low_p:
+        if len(prompt_clean) < 8:
             issues.append(
-                f"[Hukum 2] Prompt aset '{asset.asset_id}' harus menyertakan latar putih solid (#FFFFFF)."
+                f"[Hukum 2] Prompt aset '{asset.asset_id}' terlalu singkat; jelaskan objek fisiknya secara spesifik."
             )
 
     # Hukum 1, 3, 4, 5 per scene
@@ -241,12 +241,19 @@ def validate_visual_director_rules(manifest: EpisodeManifest) -> list[str]:
             continue
 
         consecutive_motion += 1
+        if consecutive_motion > 3:
+            issues.append(
+                f"[Hukum 5] Terlalu banyak scene motion_graphic berturut-turut hingga '{scene.scene_id}' (> 3 scene); wajib sisipkan cutaway studio_podcast."
+            )
         beats = scene.beats if scene.beats else scene.visual_props.get("beats", [])
         if not beats:
             issues.append(
                 f"[Hukum 1] Scene '{scene.scene_id}' (motion_graphic) belum dipecah ke beats[] (aturan 3-5 detik)."
             )
             continue
+
+        scene_unique_assets: set[str] = set()
+        has_studio_cutback = False
 
         for b_idx, beat in enumerate(beats, start=1):
             b_dict = beat.model_dump() if hasattr(beat, "model_dump") else dict(beat)
@@ -281,13 +288,24 @@ def validate_visual_director_rules(manifest: EpisodeManifest) -> list[str]:
                     )
 
             # Collect asset usage for Hukum 5 (exempt hook teaser scenes borrowing mid-story assets)
+            if b_dict.get("layout") == "studio_cutback":
+                has_studio_cutback = True
             if scene.scene_role != "hook":
                 if b_dict.get("asset_id"):
                     asset_to_scenes.setdefault(b_dict["asset_id"], set()).add(scene.scene_id)
+                    scene_unique_assets.add(b_dict["asset_id"])
                 for el in b_dict.get("elements") or []:
                     aid = el.get("asset_id")
                     if aid:
                         asset_to_scenes.setdefault(aid, set()).add(scene.scene_id)
+                        scene_unique_assets.add(aid)
+
+        if len(beats) >= 8 and len(scene_unique_assets) < 2 and not has_studio_cutback:
+            issues.append(
+                f"[Hukum 5] Scene '{scene.scene_id}' memiliki {len(beats)} beat tetapi hanya memakai {len(scene_unique_assets)} aset; tambahkan variasi aset unik agar tidak monoton."
+            )
+        if has_studio_cutback:
+            consecutive_motion = 0
 
         if scene.scene_role != "hook" and scene.visual_props.get("asset_id"):
             asset_to_scenes.setdefault(scene.visual_props["asset_id"], set()).add(scene.scene_id)

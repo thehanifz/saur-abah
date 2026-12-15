@@ -25,8 +25,12 @@ Sebelum memodifikasi kode atau menyusun manifest visual, kamu **WAJIB** membaca 
 
 - Model difusi (SDXL/Flux di `kaggle-worker/burst_kernel.py`) tidak memahami rakitan kerajinan/mainan lokal Indonesia secara utuh (contoh: mobil dari kulit jeruk bali & sandal jepit).
 - **ATURAN KERAS:** Dilarang menulis satu prompt gambar gabungan untuk objek rakitan/kompleks. Pecah menjadi **aset komponen atomik terpisah** di `assets_to_generate[]` dengan latar putih solid (`#FFFFFF`) dan `remove_bg: true`, lalu rakit komponen tersebut menggunakan animasi keyframe/spring di Remotion & `fast_compositor.py`.
-- **Format Wajib Prompt Aset `kaggle-worker`:**
-  `<single isolated physical part>, flat 2D warm editorial vector illustration, clean crisp edges, centered with generous margin, isolated on pure solid white background #FFFFFF, no shadow on background, no text, no watermark`
+- **Format Prompt Aset `kaggle-worker` (Cukup Inti Objek Visual):**
+  `STYLE_SUFFIX` (gaya vektor flat 2D & latar putih solid `#FFFFFF`) kini disimpan **statis di `kaggle-worker/burst_kernel.py`**. Pada `assets_to_generate[]`, cukup tulis deskripsi fisik objek tunggal yang konkret dan jelas dalam Bahasa Inggris (misal: `"stone entrance steps and modest arched doorway of a village mosque"`). Kernel otomatis menggabungkannya dengan style standar.
+- **Ekstraksi Benda & Aksi Wajib (*Noun & Action Coverage*):**
+  - Setiap benda konkret atau adegan penting yang disebut eksplisit dalam dialog **WAJIB dibuatkan `asset_id` unik** (target minimal **3–4 aset unik per scene `motion_graphic`** durasi >= 45s). **DILARANG** mengganti benda spesifik dengan objek lain yang tidak nyambung.
+  - Aksi visual langsung (*dilingkari, dicoret, putus, hujan, koin masuk, panah penunjuk*) wajib dianimasikan di `VisualBeatsScene.tsx` lewat `beats[].action_fx` (`draw_circle`, `cross_out`, `signal_cut`, `rain_drops`, `coin_drop`, `highlight_arrow`) + `sync_keyword` agar sinkron dengan `word_timings.json`.
+  - Untuk objek berbasis angka/teks presisi seperti **Kalender Dinding** (`kalender_dinding_kertas` / `widget: "calendar_dec_2026"`), gunakan komponen vektor SVG presisi Remotion agar tanggalnya tajam terbaca & lingkaran merah jatuh tepat pada tanggalnya.
 
 ### Hukum 3: Visualisasi Informasi Nyata (Dilarang Mengarang Persentase)
 
@@ -42,7 +46,13 @@ Sebelum memodifikasi kode atau menyusun manifest visual, kamu **WAJIB** membaca 
 - Teks judul besar, stempel komedi (`badge_stamp`), atau *reveal text* di layar **DILARANG** muncul sebelum kata kuncinya diucapkan dalam audio.
 - Atur `start_sec` beat punchline tepat pada perkiraan detik kalimat lucu/klimaks Abah dimulai.
 
-### Hukum 5: Anti-Pengulangan Aset & Cutaway Studio Berkala
+### Hukum 5: Anti-Pengulangan Aset, Variasi Latar Kaya & Cutaway Studio Berkala
+
+- **Cutaway Studio Berkala (Wajib):** DILARANG menumpuk >3 scene `motion_graphic` berturut-turut tanpa kembali ke `studio_podcast` (Saung `studio-saung-flat.jpg`). Idealnya tiap 2–3 scene visual kembali ke obrolan Saung penuh, dan sisipkan `layout: "studio_cutback"` atau `pip_speaker: true` pada momen tanya-jawab/punchline di tengah scene `motion_graphic`.
+- **Variasi Latar & Layout Kaya (Anti-Slideshow Polos):**
+  - Variasikan `bg_theme` / `beats[].theme` antara `paper_warm`, `sage_nostalgia`, `sunset_sepia`, dan `dark_editorial` (dilengkapi grid editorial, garis margin/siluet horison, bokeh lembut, dan rail progres di `VisualBeatsScene.tsx`).
+  - Dilarang memakai `layout: "center_callout"` dengan 1 aset untuk seluruh beat. Kombinasikan `editorial_card` (aset + `card_points[]`), `split_contrast` (`contrast_left` vs `contrast_right`), `multi_element` (2–3 aset berpasangan), dan `studio_cutback`.
+  - Tulis `headline` yang utuh dan informatif (`2–5` kata bermakna), **dilarang** memotong kalimat acak per-N-kata.
 
 - Jangan memakai aset gambar yang sama persis di lebih dari 1 scene dalam satu episode.
 - Sisipkan potongan adegan `studio_podcast` singkat (**3–5 detik**) setiap **45–60 detik** segmen motion grafik untuk menampilkan ekspresi reaksi Cucu atau tawa Abah.

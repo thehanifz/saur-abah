@@ -623,6 +623,11 @@ export function createStudioApp(): express.Express {
     }
   });
 
+  const remotionPublicDir = path.join(SAUR_ABAH_ROOT, 'remotion-studio', 'public');
+  if (fs.existsSync(remotionPublicDir)) {
+    app.use(express.static(remotionPublicDir, { index: false }));
+  }
+
   if (fs.existsSync(DIST_WEB_DIR)) {
     app.use(express.static(DIST_WEB_DIR, { index: false }));
     app.get('/{*splat}', (req, res, next) => {

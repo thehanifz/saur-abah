@@ -15,15 +15,80 @@ interface StageAudioPanelProps {
   onGoNextStep: () => void;
 }
 
-function getVoiceHint(speaker: string): string {
-  return speaker === 'cucu' ? 'Cucu (Voice: Puck)' : 'Abah (Voice: Algenib)';
+const DEFAULT_BASE_STYLES: Record<'abah' | 'cucu', { label: string; voice: string; speakerNum: number; baseStyle: string }> = {
+  abah: {
+    label: 'Abah',
+    voice: 'Algenib',
+    speakerNum: 1,
+    baseStyle:
+      'Very old 75-year-old Indonesian grandfather, warm subtle Sundanese-Indonesian Bandung intonation, weathered raspy voice, slightly breathy, slow unhurried storytelling pace. Natural spoken Indonesian, expressive but not theatrical.',
+  },
+  cucu: {
+    label: 'Cucu',
+    voice: 'Puck',
+    speakerNum: 2,
+    baseStyle:
+      'Energetic casual Indonesian young man in his early 20s, light conversational Bandung-Indonesian cadence, bright and lively podcast co-host rhythm. Natural spoken Indonesian, expressive but not theatrical.',
+  },
+};
+
+const EMOTION_TAG_MAP: Record<string, string> = {
+  warm: '[warm]',
+  curious: '[curious]',
+  complaining: '[complaining, animated]',
+  nostalgic: '[nostalgic, warm]',
+  surprised: '[surprised]',
+  thoughtful: '[thoughtful]',
+  reflective: '[thoughtful, soft]',
+  mischievous: '[playful, chuckling]',
+  laughing: '[laughing]',
+  closing: '[warm, closing]',
+};
+
+function resolveVoiceProfiles(manifest: Record<string, unknown> | undefined) {
+  const raw = (manifest?.voice_profiles || {}) as Record<string, { voice?: string; base_style?: string }>;
+  const abahCustom = raw.Abah || raw.abah;
+  const cucuCustom = raw.Cucu || raw.cucu;
+  return {
+    abah: {
+      ...DEFAULT_BASE_STYLES.abah,
+      voice: abahCustom?.voice?.trim() || DEFAULT_BASE_STYLES.abah.voice,
+      baseStyle: abahCustom?.base_style?.trim() || DEFAULT_BASE_STYLES.abah.baseStyle,
+    },
+    cucu: {
+      ...DEFAULT_BASE_STYLES.cucu,
+      voice: cucuCustom?.voice?.trim() || DEFAULT_BASE_STYLES.cucu.voice,
+      baseStyle: cucuCustom?.base_style?.trim() || DEFAULT_BASE_STYLES.cucu.baseStyle,
+    },
+  };
 }
 
-function formatLineForCopy(seg: SceneDialogueSegment, includeStyle: boolean): string {
-  const txt = String(seg.ttsText || seg.displayText || seg.text || '').trim();
-  if (!includeStyle) return txt;
-  const styleDesc = [seg.emotion, seg.emotionStyle].filter(Boolean).join(' — ');
-  return `${getVoiceHint(seg.speaker)}${styleDesc ? ` [${styleDesc}]` : ''}:\n${txt}`;
+function buildBlockStyleText(
+  seg: SceneDialogueSegment,
+  profiles: ReturnType<typeof resolveVoiceProfiles>
+): string {
+  // Standar Muse: satu suara satu style tetap tanpa menumpuk emotion di kolom Style
+  const spkKey = seg.speaker === 'cucu' ? 'cucu' : 'abah';
+  return profiles[spkKey].baseStyle;
+}
+
+function buildVerbatimSpeechText(seg: SceneDialogueSegment): string {
+  let text = String(seg.ttsText || seg.displayText || seg.text || '').trim();
+  if (!text) return '';
+  const hasLeadingBracket = text.startsWith('[');
+  text = text
+    .replace(/<\s*laugh\s*>/gi, '[laughs]')
+    .replace(/<\s*sigh\s*>/gi, '[sighs]')
+    .replace(/<\s*gasp\s*>/gi, '[gasps]')
+    .replace(/<\s*short\s+pause\s*>/gi, '[short pause]');
+  if (!hasLeadingBracket) {
+    const emo = (seg.emotion || '').trim().toLowerCase();
+    const mapped = EMOTION_TAG_MAP[emo] || (emo && emo !== 'neutral' ? `[${emo}]` : '');
+    if (mapped) {
+      text = `${mapped} ${text}`;
+    }
+  }
+  return text;
 }
 
 async function copyTextSafe(text: string): Promise<boolean> {
@@ -66,45 +131,81 @@ export const StageAudioPanel: React.FC<StageAudioPanelProps> = ({
   const scenes = previewData?.scenes || [];
   const liveLogs = pipelineState?.logs || [];
 
-  const [copyWithStyle, setCopyWithStyle] = useState(true);
-  const [showCopyBox, setShowCopyBox] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedFlags, setCopiedFlags] = useState<Record<string, { style?: boolean; text?: boolean }>>({});
+  const [recentCopyTag, setRecentCopyTag] = useState<string | null>(null);
+  const [gemini25Copied, setGemini25Copied] = useState(false);
+  const [showFallbackBox, setShowFallbackBox] = useState(false);
+  const [fallbackText, setFallbackText] = useState('');
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [dragTargetKey, setDragTargetKey] = useState<string | null>(null);
   const [uploadFeedback, setUploadFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
   const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
-  const { readyCount, totalCount } = useMemo(() => {
+  const profiles = useMemo(
+    () => resolveVoiceProfiles(previewData?.manifest),
+    [previewData?.manifest]
+  );
+
+  const { readyCount, totalCount, blockNumberMap } = useMemo(() => {
     let total = 0;
     let ready = 0;
+    const numMap = new Map<string, number>();
+    let seq = 0;
     for (const sc of scenes) {
       for (const seg of sc.segments) {
+        seq += 1;
         total += 1;
+        numMap.set(`${sc.scene_id}:${seg.line_id}`, seq);
         if (seg.audioPublicPath) ready += 1;
       }
     }
-    return { readyCount: ready, totalCount: total };
+    return { readyCount: ready, totalCount: total, blockNumberMap: numMap };
   }, [scenes]);
 
-  const fullEpisodeScriptText = useMemo(() => {
-    return scenes
-      .map((sc) => {
-        const lines = sc.segments.map((seg) => formatLineForCopy(seg, copyWithStyle)).join('\n\n');
-        return `=== Scene ${sc.scene_id} ===\n${lines}`;
-      })
-      .join('\n\n');
-  }, [scenes, copyWithStyle]);
+  const gemini25BackupScript = useMemo(() => {
+    const header = [
+      `Arahan Suara: Abah (${profiles.abah.voice}: ${profiles.abah.baseStyle}); Cucu (${profiles.cucu.voice}: ${profiles.cucu.baseStyle}).`,
+      'Bacakan dialog Bahasa Indonesia berikut secara natural sesuai nama pembicara:',
+      '',
+    ].join('\n');
+    const body = scenes
+      .flatMap((sc) =>
+        sc.segments.map((seg) => {
+          const spkName = seg.speaker === 'cucu' ? 'Cucu' : 'Abah';
+          return `${spkName}: ${buildVerbatimSpeechText(seg)}`;
+        })
+      )
+      .join('\n');
+    return `${header}${body}`;
+  }, [scenes, profiles]);
 
-  const handleCopy = async (idKey: string, text: string) => {
-    const ok = await copyTextSafe(text);
-    setCopiedId(ok ? idKey : null);
+  const handleCopyBlockField = async (lineKey: string, field: 'style' | 'text', content: string) => {
+    const ok = await copyTextSafe(content);
     if (!ok) {
-      setShowCopyBox(true);
-    } else {
-      window.setTimeout(() => {
-        setCopiedId((cur) => (cur === idKey ? null : cur));
-      }, 1800);
+      setFallbackText(content);
+      setShowFallbackBox(true);
+      return;
     }
+    setCopiedFlags((prev) => ({
+      ...prev,
+      [lineKey]: { ...prev[lineKey], [field]: true },
+    }));
+    const tag = `${lineKey}:${field}`;
+    setRecentCopyTag(tag);
+    window.setTimeout(() => {
+      setRecentCopyTag((cur) => (cur === tag ? null : cur));
+    }, 1500);
+  };
+
+  const handleCopyGemini25Backup = async () => {
+    const ok = await copyTextSafe(gemini25BackupScript);
+    if (!ok) {
+      setFallbackText(gemini25BackupScript);
+      setShowFallbackBox(true);
+      return;
+    }
+    setGemini25Copied(true);
+    window.setTimeout(() => setGemini25Copied(false), 1800);
   };
 
   const uploadAudioFile = async (sceneId: string, lineId: string, file: File) => {
@@ -148,12 +249,13 @@ export const StageAudioPanel: React.FC<StageAudioPanelProps> = ({
   };
 
   const canProceed = Boolean(previewData?.hasTimings || (totalCount > 0 && readyCount === totalCount));
+  const hasAnyCopiedMark = Object.keys(copiedFlags).length > 0;
 
   return (
     <div className="stage-center-panel">
       <div className="stage-panel-head">
         <div>
-          <div className="panel-heading">Tahap 2 · Produksi &amp; Tempel Suara (Google AI Studio)</div>
+          <div className="panel-heading">Tahap 2 · Produksi &amp; Tempel Suara (Gemini 3.8 Flash TTS)</div>
           <div className="muted-note">
             Suara terpasang: <strong>{readyCount}/{totalCount}</strong> baris · Total durasi:{' '}
             {previewData?.totalDurationSec ?? 0} detik
@@ -164,17 +266,10 @@ export const StageAudioPanel: React.FC<StageAudioPanelProps> = ({
             type="button"
             className="btn btn-secondary"
             disabled={scenes.length === 0}
-            onClick={() => void handleCopy('all', fullEpisodeScriptText)}
+            title="Backup format skrip 1 kotak jika memakai model Gemini 2.5"
+            onClick={() => void handleCopyGemini25Backup()}
           >
-            {copiedId === 'all' ? '✓ Naskah Tersalin' : 'Salin Semua Naskah'}
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            disabled={scenes.length === 0}
-            onClick={() => setShowCopyBox((v) => !v)}
-          >
-            {showCopyBox ? 'Tutup Kotak Copy' : 'Kotak Copy Manual'}
+            {gemini25Copied ? '✓ Format Gemini 2.5 Tersalin' : 'Salin Format 1 Kotak (Khusus Gemini 2.5)'}
           </button>
           <button
             type="button"
@@ -195,35 +290,50 @@ export const StageAudioPanel: React.FC<StageAudioPanelProps> = ({
         </div>
       </div>
 
-      {/* Compact Copy Helper Options */}
-      <div className="audio-copy-bar">
-        <label className="checkbox-row" style={{ margin: 0 }}>
-          <input
-            type="checkbox"
-            checked={copyWithStyle}
-            onChange={(e) => setCopyWithStyle(e.target.checked)}
-          />
-          <span>Sertakan info Voice (`Abah=Algenib`, `Cucu=Puck`) &amp; gaya emosi saat menyalin</span>
-        </label>
-        <span className="muted-note">Tip: tarik &amp; lepas file `.wav`/`.mp3` langsung ke baris target</span>
-      </div>
-
-      {showCopyBox && (
-        <div className="inspector-card" style={{ flexShrink: 0 }}>
-          <div className="card-meta-row">
-            <span className="beat-tag">Naskah Siap Tempel ke Google AI Studio</span>
+      {/* 1. Panel Atas: Setup Sekali di Panel Kanan Google AI Studio */}
+      <div className="ai-studio-setup-card">
+        <div className="card-meta-row">
+          <span className="beat-tag">Setup Sekali di Panel Kanan AI Studio</span>
+          {hasAnyCopiedMark && (
             <button
               type="button"
-              className="btn-step"
-              onClick={() => void handleCopy('box', fullEpisodeScriptText)}
+              className="btn-step subtle"
+              onClick={() => setCopiedFlags({})}
             >
-              {copiedId === 'box' ? '✓ Tersalin!' : 'Salin Teks'}
+              Reset Tanda Copy
+            </button>
+          )}
+        </div>
+        <div className="ai-studio-setup-grid">
+          <div className="setup-chip">
+            <strong>Speaker 1:</strong> Abah (Voice: <code>{profiles.abah.voice}</code>)
+          </div>
+          <div className="setup-chip">
+            <strong>Speaker 2:</strong> Cucu (Voice: <code>{profiles.cucu.voice}</code>)
+          </div>
+          <div className="setup-chip">
+            <strong>Filler words:</strong> OFF &nbsp;|&nbsp; <strong>Temperature:</strong> 1.0
+          </div>
+        </div>
+        <div className="muted-note">
+          Standar Muse (<strong>Satu suara satu style</strong>): isi kolom <em>Style</em> sekali saja
+          per karakter lewat <strong>Copy Style</strong>, lalu tempel <strong>Copy Teks</strong> (sudah
+          berisi tag <code>[emosi]</code>) ke kolom <em>Text</em> dan drop file WAV per scene/blok.
+        </div>
+      </div>
+
+      {showFallbackBox && (
+        <div className="inspector-card" style={{ flexShrink: 0 }}>
+          <div className="card-meta-row">
+            <span className="beat-tag">Salin Manual (Tekan Ctrl+C)</span>
+            <button type="button" className="btn-step" onClick={() => setShowFallbackBox(false)}>
+              Tutup
             </button>
           </div>
           <textarea
-            rows={5}
+            rows={4}
             readOnly
-            value={fullEpisodeScriptText}
+            value={fallbackText}
             onFocus={(e) => e.currentTarget.select()}
             style={{ width: '100%', fontFamily: 'ui-monospace, monospace', fontSize: 11 }}
           />
@@ -234,16 +344,13 @@ export const StageAudioPanel: React.FC<StageAudioPanelProps> = ({
         <div className={uploadFeedback.ok ? 'ok-banner' : 'error-banner'}>{uploadFeedback.msg}</div>
       )}
 
+      {/* 2. Daftar Blok Dialog Bernomor Urut (1..N) */}
       <div className="stage-scroll-list">
         {scenes.length === 0 ? (
           <div className="muted-note">Pilih atau buat episode di langkah 1 terlebih dahulu.</div>
         ) : (
           scenes.map((sc) => {
             const active = selectedSceneId === sc.scene_id;
-            const sceneText = sc.segments
-              .map((seg) => formatLineForCopy(seg, copyWithStyle))
-              .join('\n\n');
-
             return (
               <div
                 key={sc.scene_id}
@@ -255,32 +362,26 @@ export const StageAudioPanel: React.FC<StageAudioPanelProps> = ({
                     {sc.scene_id} · {sc.type === 'studio_podcast' ? 'Studio' : 'Motion'} (
                     {sc.durationSec.toFixed(1)}d)
                   </span>
-                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                    <button
-                      type="button"
-                      className="btn-step"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        void handleCopy(`sc_${sc.scene_id}`, sceneText);
-                      }}
-                    >
-                      {copiedId === `sc_${sc.scene_id}` ? '✓ Tersalin' : 'Copy Scene'}
-                    </button>
-                    <span className="muted-note">{sc.segments.length} baris</span>
-                  </div>
+                  <span className="muted-note">{sc.segments.length} speech block</span>
                 </div>
 
                 <div className="audio-lines-list">
                   {sc.segments.map((seg) => {
                     const lineKey = `${sc.scene_id}:${seg.line_id}`;
+                    const blockNum = blockNumberMap.get(lineKey) || 1;
+                    const isCucu = seg.speaker === 'cucu';
+                    const spkCfg = isCucu ? profiles.cucu : profiles.abah;
+                    const styleText = buildBlockStyleText(seg, profiles);
+                    const speechText = buildVerbatimSpeechText(seg);
+                    const flags = copiedFlags[lineKey] || {};
+                    const bothCopied = Boolean(flags.style && flags.text);
                     const isUploadingThis = uploadingKey === lineKey;
                     const isDragThis = dragTargetKey === lineKey;
-                    const ttsBody = String(seg.ttsText || seg.displayText || seg.text || '');
 
                     return (
                       <div
                         key={seg.line_id}
-                        className={`audio-line-item audio-drop-item ${isDragThis ? 'drag-over' : ''}`}
+                        className={`audio-line-item audio-drop-item ${isDragThis ? 'drag-over' : ''} ${bothCopied ? 'copied-pair' : ''}`}
                         onDragOver={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
@@ -304,37 +405,49 @@ export const StageAudioPanel: React.FC<StageAudioPanelProps> = ({
                       >
                         <div className="audio-line-main">
                           <div className="card-meta-row">
-                            <span
-                              className={`speaker-tag ${seg.speaker === 'abah' ? 'abah' : 'cucu'}`}
-                            >
-                              {getVoiceHint(seg.speaker)} · {seg.line_id}
+                            <span className={`speaker-tag ${isCucu ? 'cucu' : 'abah'}`}>
+                              Blok {blockNum} · Speaker {spkCfg.speakerNum} - {spkCfg.label} ({spkCfg.voice})
                             </span>
-                            <span className="muted-note">
-                              {seg.emotion}
-                              {seg.emotionStyle ? ` — ${seg.emotionStyle}` : ''}
-                            </span>
+                            <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+                              {bothCopied && (
+                                <span className="block-copied-pill">✓ Style &amp; Teks Tersalin</span>
+                              )}
+                              <span className="muted-note">{seg.line_id}</span>
+                            </div>
                           </div>
-                          <div className="audio-line-text">{ttsBody}</div>
+                          <div className="audio-style-preview">
+                            <strong>Style:</strong> {styleText}
+                          </div>
+                          <div className="audio-line-text">
+                            <strong>Text:</strong> {speechText}
+                          </div>
                         </div>
 
                         <div className="audio-line-controls" onClick={(e) => e.stopPropagation()}>
                           <button
                             type="button"
-                            className="btn-step"
-                            title="Salin teks ucapan (tts_text) untuk Google AI Studio"
-                            onClick={() => void handleCopy(`${lineKey}:txt`, ttsBody)}
+                            className={`btn-step ${flags.style ? 'copied-done' : ''}`}
+                            title="Salin style tetap karakter (Satu suara satu style)"
+                            onClick={() => void handleCopyBlockField(lineKey, 'style', styleText)}
                           >
-                            {copiedId === `${lineKey}:txt` ? '✓ Tersalin' : 'Copy Teks'}
+                            {recentCopyTag === `${lineKey}:style`
+                              ? '✓ Style Tersalin'
+                              : flags.style
+                                ? '✓ Copy Style'
+                                : 'Copy Style'}
                           </button>
+
                           <button
                             type="button"
-                            className="btn-step subtle"
-                            title="Salin teks + info speaker & gaya"
-                            onClick={() =>
-                              void handleCopy(`${lineKey}:full`, formatLineForCopy(seg, true))
-                            }
+                            className={`btn-step ${flags.text ? 'copied-done' : ''}`}
+                            title="Salin teks ucapan + tag [emosi] tanpa nomor/nama speaker untuk kolom Text"
+                            onClick={() => void handleCopyBlockField(lineKey, 'text', speechText)}
                           >
-                            {copiedId === `${lineKey}:full` ? '✓ Tersalin' : 'Copy + Gaya'}
+                            {recentCopyTag === `${lineKey}:text`
+                              ? '✓ Teks Tersalin'
+                              : flags.text
+                                ? '✓ Copy Teks'
+                                : 'Copy Teks'}
                           </button>
 
                           <input
@@ -367,7 +480,7 @@ export const StageAudioPanel: React.FC<StageAudioPanelProps> = ({
                             <audio
                               controls
                               preload="none"
-                              src={`${seg.audioPublicPath}?v=${refreshNonce}`}
+                              src={`${seg.audioPublicPath}?v=${refreshNonce}${seg.audioOffsetSec ? `#t=${seg.audioOffsetSec},${seg.audioOffsetSec + (seg.endSec - seg.startSec)}` : ""}`}
                               className="mini-audio"
                             />
                           ) : (

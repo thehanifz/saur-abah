@@ -6,38 +6,47 @@ Dokumen ini adalah panduan kerja wajib bagi `agy` CLI untuk dua tugas utama pada
 
 ---
 
-## 1. Profil Suara Permanen (Locked)
+## 1. Profil Suara Permanen (Locked — Standar Muse)
 
-Jangan ubah pasangan suara dasar ini agar identitas karakter konsisten di seluruh episode:
+Jangan ubah pasangan suara dasar ini agar identitas karakter konsisten di seluruh episode (sesuai `pengaturan_generate_naskah_dan_voice.md`):
 
 * **Model:** `gemini-3.8-flash-tts`
-* **Temperature:** `0.85` (seimbang antara ekspresif dan stabilitas suara tua)
+* **Temperature:** `1.0` (hasil uji A/B: 0.85 suara Abah kurang berat, 1.0 paling pas)
 * **Filler words:** `OFF` (hindari gumaman berbahasa Inggris)
+* **Aturan "Satu suara satu style":** Style tiap blok **tetap** dan hanya mendeskripsikan pembicaranya sendiri (jangan menumpuk deskripsi dua karakter dan jangan mencampur emosi ke Style).
 * **Speaker `Abah` (Usia 70-an):**
   * **Voice ID:** `Algenib`
-  * **Base Style:** `very old 75-year-old Indonesian grandfather, weathered raspy voice, slightly breathy, slow unhurried warm storytelling pace`
+  * **Base Style:** `Very old 75-year-old Indonesian grandfather, warm subtle Sundanese-Indonesian Bandung intonation, weathered raspy voice, slightly breathy, slow unhurried storytelling pace. Natural spoken Indonesian, expressive but not theatrical.`
 * **Speaker `Cucu` (Usia 20-an):**
   * **Voice ID:** `Puck`
-  * **Base Style:** `energetic casual Indonesian young man in his early 20s, bright conversational podcast co-host rhythm`
+  * **Base Style:** `Energetic casual Indonesian young man in his early 20s, light conversational Bandung-Indonesian cadence, bright and lively podcast co-host rhythm. Natural spoken Indonesian, expressive but not theatrical.`
 
 ---
 
 ## 2. Aturan Penulisan Naskah Ekspresif (Wajib Dipatuhi `agy`)
 
-1. **Pisahkan Teks dari Arahan Gaya:**
-   * Field `text` hanya boleh berisi **transkrip ucapan mentah** + tag reaksi vokal.
-   * **DILARANG** menulis nama pembicara (`Abah:`) atau arahan emosi (`(sambil tertawa)`) di dalam `text`. Semua arahan nada/emosi wajib masuk ke `emotion_style` atau `emotion`.
-2. **Gunakan Bahasa Lisan Indonesia:**
-   * Tulis untuk telinga, bukan untuk mata: gunakan *enggak*, *kayak*, *gimana*, *lho*, *kan*, *nih*, *sih*, *hape* (bukan *HP*).
-   * Eja angka dan satuan secara fonetik: tulis *"seribu enam ratus kilometer per jam"*, bukan *"1.600 km/jam"*.
-3. **Kontrol Ekspresi di Dalam Teks:**
-   * Reaksi vokal: `<laugh>`, `<sigh>`, `<gasp>`, `<short pause>`.
+1. **Panggilan Karakter (WAJIB KONSISTEN):**
+   * **Abah memanggil Cucu** dengan panggilan **`Jang`** (dilarang memakai panggilan *"Ka"* atau *"Raka"* pada dialog Abah).
+   * **Cucu memanggil Abah** dengan **`Bah`** atau **`Abah`**.
+2. **Gaya Bahasa Sunda-Indonesia (Ramah Penonton Nasional):**
+   * Komposisi wajib: **75–85% Bahasa Indonesia lisan santai + 15–25% kosakata/partikel Sunda akrab** (*mah*, *teh*, *atuh*, *da*, *pisan*, *wae*, *ari*, *geuning*, *sok*, *nya*, *ulah salah*, *euy*).
+   * **Abah** memakai sentuhan Sunda yang lebih hangat (**~20–25%**), sedangkan **Cucu** lebih ringan bergaya anak muda Bandung (**~10%**).
+   * Inti penjelasan fakta/sains/cerita tetap menggunakan **Bahasa Indonesia yang mudah dipahami penonton se-Indonesia**.
+3. **Emosi Lewat Teks Dialog (`[...]`), Bukan Kolom Style:**
+   * Field `tts_text` berisi **tag ekspresi kurung siku** + **transkrip ucapan mentah**.
+   * **Pemetaan `emotion` → tag kurung siku:** `warm`→`[warm]`, `curious`→`[curious]`, `complaining`→`[complaining, animated]`, `nostalgic`→`[nostalgic, warm]`, `surprised`→`[surprised]`, `thoughtful`→`[thoughtful]`, `reflective`→`[thoughtful, soft]`, `mischievous`→`[playful, chuckling]`, `laughing`→`[laughing]`, `closing`→`[warm, closing]`.
+   * **DILARANG** menulis nama pembicara (`Abah:`) atau instruksi meta (`(sambil tertawa)`) di dalam `tts_text`.
+4. **Aturan Fonetik `tts_text` vs `display_text`:**
+   * **Di field `tts_text`:** Gunakan tanda aksen **`é`** untuk vokal taling (*téh*, *waé*, *éta*, *capé*, *ké*, *béré*), ejaan lisan (*enggak*, *kayak*, *gimana*, *lho*, *hape*), serta eja angka/satuan secara fonetik (*"seribu enam ratus kilometer per jam"*).
+   * **Di field `display_text`:** Tulis bersih **tanpa tag `[...]` / `<...>` dan tanpa aksen `é`** (*teh*, *wae*, *eta*, *cape*), ejaan baku layar rapi (*Wi-Fi*, tanda hubung rapat tanpa spasi) untuk subtitle dan teks layar.
+5. **Kontrol Ekspresi di Dalam Teks:**
+   * Reaksi vokal (format standar Muse kurung siku): `[laughs]`, `[sighs]`, `[gasps]`, `[short pause]`.
    * Sahutan latar serentak (*backchanneling*): gunakan tanda pipa `|...|`, contoh: `Kita BIKIN sendiri dari kulit jeruk Bali, |hah?| rodanya pakai sandal jepit bekas.`
    * Penekanan kata: gunakan huruf **KAPITAL** pada 1–2 kata kunci (`BIKIN`, `JADI`, `CEPAT`).
    * Jeda napas/berpikir: gunakan elipsis (`...`), terutama pada dialog Abah agar ritmenya terasa tenang dan tua.
-4. **Pecah Scene (Batas Token & RAM):**
-   * Setiap scene idealnya berdurasi **30–60 detik** (maksimal ~150–250 kata, dan mutlak di bawah 1.000 kata) agar aman dari batas output 16.384 token API sekaligus sesuai guardrail RAM render Remotion.
-   * Jika emosi pembicara berubah drastis di tengah giliran, pecah menjadi 2 objek `dialogue` berurutan dengan pembicara yang sama tapi `emotion_style` berbeda.
+6. **Struktur Scene & Audio (Anti-Ribet):**
+   * Long-form target **14–16 scene** @ **50–60 detik/scene** (`1 scene = 1 file WAV` utuh `audio/s01.wav..sXX.wav` tanpa potong manual, lalu diselaraskan memakai `faster-whisper` Kaggle jika perlu).
+   * Scene studio (`studio_podcast`) memakai `"visual_props": {"studio_bg": "studio-saung-flat.jpg"}` agar pratinjau Web Studio identik dengan hasil render final Remotion.
 
 ---
 
@@ -59,13 +68,15 @@ Jangan ubah pasangan suara dasar ini agar identitas karakter konsisten di seluru
           "line_id": "d001",
           "speaker": "cucu",
           "emotion_style": "slightly complaining, animated",
-          "text": "Bah, liat deh keponakan aku di depan. Dari tadi pagi duduk doang, jempolnya doang yang gerak-gerak main hape! <sigh> Beda banget ya sama zaman Abah dulu?"
+          "tts_text": "Bah, liat téh keponakan aku di depan. Dari tadi pagi duduk waé, jempolnya doang yang gerak-gerak main hape! <sigh> Beda pisan ya sama zaman Abah dulu?",
+          "display_text": "Bah, liat teh keponakan aku di depan. Dari tadi pagi duduk wae, jempolnya doang yang gerak-gerak main hape! Beda pisan ya sama zaman Abah dulu?"
         },
         {
           "line_id": "d002",
           "speaker": "abah",
           "emotion_style": "gently chuckling, amused",
-          "text": "<laugh> Wah, beda jauh banget, Ka! Kalau zaman Abah dulu, yang capek itu bukan jempol... tapi kaki sama lutut. Pulang-pulang pasti udah bau matahari!"
+          "tts_text": "<laugh> Wah, beda jauh atuh, Jang! Kalau zaman Abah dulu mah, yang capé téh bukan jempol... tapi kaki sama lutut. Pulang-pulang geuning udah bau matahari!",
+          "display_text": "Wah, beda jauh atuh, Jang! Kalau zaman Abah dulu mah, yang cape teh bukan jempol... tapi kaki sama lutut. Pulang-pulang geuning udah bau matahari!"
         }
       ]
     }
@@ -108,7 +119,7 @@ from typing import Any
 from google import genai
 
 DEFAULT_MODEL = "gemini-3.8-flash-tts"
-DEFAULT_TEMPERATURE = 0.85
+DEFAULT_TEMPERATURE = 1.0
 TARGET_SAMPLE_RATE = 24000
 TARGET_CHANNELS = 1
 TARGET_SAMPLE_WIDTH = 2  # 16-bit PCM
@@ -117,30 +128,32 @@ DEFAULT_VOICE_PROFILES: dict[str, dict[str, str]] = {
     "Abah": {
         "voice": "Algenib",
         "base_style": (
-            "very old 75-year-old Indonesian grandfather, weathered raspy voice, "
-            "slightly breathy, slow unhurried warm storytelling pace"
+            "Very old 75-year-old Indonesian grandfather, warm subtle Sundanese-Indonesian "
+            "Bandung intonation, weathered raspy voice, slightly breathy, slow unhurried storytelling pace. "
+            "Natural spoken Indonesian, expressive but not theatrical."
         ),
     },
     "Cucu": {
         "voice": "Puck",
         "base_style": (
-            "energetic casual Indonesian young man in his early 20s, "
-            "bright conversational podcast co-host rhythm"
+            "Energetic casual Indonesian young man in his early 20s, light conversational "
+            "Bandung-Indonesian cadence, bright and lively podcast co-host rhythm. "
+            "Natural spoken Indonesian, expressive but not theatrical."
         ),
     },
 }
 
-EMOTION_PRESETS: dict[str, str] = {
-    "warm": "warm, affectionate, gentle smile in voice",
-    "curious": "curious, playful, genuinely intrigued",
-    "complaining": "slightly complaining, expressive, animated",
-    "nostalgic": "nostalgic, proud, fond memories",
-    "surprised": "genuinely surprised, amused, leaning in",
-    "thoughtful": "calm, thoughtful, gentle wisdom",
-    "reflective": "reflective, softer tone, agreeing",
-    "mischievous": "warm, mischievous, building up to a joke, soft chuckle",
-    "laughing": "laughing warmly, relaxed and cheerful",
-    "closing": "warm, affectionate, playful closing",
+EMOTION_TAG_MAP: dict[str, str] = {
+    "warm": "[warm]",
+    "curious": "[curious]",
+    "complaining": "[complaining, animated]",
+    "nostalgic": "[nostalgic, warm]",
+    "surprised": "[surprised]",
+    "thoughtful": "[thoughtful]",
+    "reflective": "[thoughtful, soft]",
+    "mischievous": "[playful, chuckling]",
+    "laughing": "[laughing]",
+    "closing": "[warm, closing]",
 }
 
 
@@ -159,17 +172,9 @@ def build_line_style(
     line: dict[str, Any],
     profiles: dict[str, dict[str, str]],
 ) -> str:
-    """Gabungkan base_style permanen karakter dengan emosi spesifik baris dialog."""
-    base_style = profiles[speaker]["base_style"]
-    custom_style = (line.get("emotion_style") or "").strip()
-    short_emotion = (line.get("emotion") or "").strip().lower()
-
-    if custom_style:
-        return f"{base_style}, {custom_style}"
-    if short_emotion:
-        mapped = EMOTION_PRESETS.get(short_emotion, short_emotion)
-        return f"{base_style}, {mapped}"
-    return base_style
+    """Satu suara satu style: kembalikan base_style tetap pembicara."""
+    del line
+    return profiles[speaker]["base_style"]
 
 
 def build_scene_payload(

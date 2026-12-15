@@ -169,8 +169,8 @@ test('3-mode ACP prompts lock context accurately, support 9:16/Hook, & draft app
     episodeId: 'ep_demo_long',
     form: { durationMode: 'long_13m_20scenes', tone: 'Hangat' },
   });
-  assert.ok(pScript.includes('20 scene s01..s20'));
-  assert.ok(pScript.includes('Cold-Open Hook'));
+  assert.ok(pScript.includes('14-16 scene'));
+  assert.ok(pScript.includes('studio-saung-flat.jpg'));
   assert.ok(pScript.includes('JANGAN membuat detail `beats[]`'));
 
   const pShort = buildModeTaskSection({

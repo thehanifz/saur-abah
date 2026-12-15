@@ -28,6 +28,7 @@ export interface SceneDialogueSegment {
   startSec: number;
   endSec: number;
   audioPublicPath: string;
+  audioOffsetSec?: number;
   playAudio?: boolean;
   visemes: VisemeCue[];
   words: WordTiming[];
@@ -53,8 +54,17 @@ export interface BeatElement {
   enter_anim?: string;
   callout?: string;
   label?: string;
+  widget?: string;
   sync_keyword?: string;
   appear_at_sec?: number;
+}
+
+export interface ActionFxSpec {
+  type: 'draw_circle' | 'cross_out' | 'signal_cut' | 'rain_drops' | 'coin_drop' | 'highlight_arrow';
+  sync_keyword?: string;
+  trigger_sec?: number;
+  label?: string;
+  highlight_day?: number;
 }
 
 export interface StampBadge {
@@ -82,8 +92,10 @@ export interface VisualBeat {
   sub_label?: string;
   keyword?: string;
   note?: string;
+  card_points?: string[];
   layout?: string;
   theme?: string;
+  pip_speaker?: boolean;
   asset_id?: string;
   assetPublicPath?: string;
   motion?: string;
@@ -94,6 +106,7 @@ export interface VisualBeat {
   contrast_left?: ContrastColumn;
   contrast_right?: ContrastColumn;
   active_index?: number;
+  action_fx?: ActionFxSpec | null;
   stamp_badge?: StampBadge | null;
 }
 
@@ -106,6 +119,7 @@ export interface MotionVisualProps {
   points?: DiagramPoint[];
   highlight_note?: string;
   beats?: VisualBeat[];
+  studio_bg?: string;
 }
 
 export interface SceneRenderProps extends Record<string, unknown> {
@@ -118,7 +132,7 @@ export interface SceneRenderProps extends Record<string, unknown> {
   hook_source_scene_id?: string | null;
   camera: CameraAngle;
   camera_mode?: 'speaker_locked' | 'fixed';
-  bg_theme?: 'paper_warm' | 'dark_editorial';
+  bg_theme?: 'paper_warm' | 'dark_editorial' | 'sage_nostalgia' | 'sunset_sepia';
   template?: string;
   durationSec: number;
   sfxInPublicPath?: string;

@@ -21,6 +21,7 @@ import time
 import zipfile
 from pathlib import Path
 
+from align_scene_whisper import realign_episode_from_scene_whisper
 from pipeline_common import (
     ROOT_DIR,
     clean_subtitle_text,
@@ -122,8 +123,12 @@ def stage_dataset_dir(
     copied_wavs: set[str] = set()
 
     if include_whisper or include_rvc:
-        for scene_data in timings.get("scenes", {}).values():
-            for line in scene_data.get("lines", []):
+        for scene_id, scene_data in timings.get("scenes", {}).items():
+            lines = scene_data.get("lines", [])
+            unique_wavs = {str(l.get("wav_file") or "") for l in lines if l.get("wav_file")}
+            shared_scene_wav = len(lines) > 1 and len(unique_wavs) == 1
+
+            for idx_l, line in enumerate(lines):
                 wav_path = ep_dir / line["wav_file"]
                 if not wav_path.is_file():
                     raise FileNotFoundError(f"WAV dasar tidak ditemukan: {wav_path}")
@@ -131,15 +136,26 @@ def stage_dataset_dir(
                 if arcname not in copied_wavs:
                     shutil.copy2(wav_path, stage_dir / arcname)
                     copied_wavs.add(arcname)
-                if include_whisper and line.get("play_audio", True):
-                    whisper_tasks.append(
-                        {
-                            "line_id": line["line_id"],
-                            "wav_name": arcname,
-                            "text": clean_subtitle_text(get_tts_text(line)),
-                        }
-                    )
-                if include_rvc:
+                if include_whisper:
+                    if shared_scene_wav:
+                        if idx_l == 0:
+                            joined_txt = " ".join(clean_subtitle_text(get_tts_text(x)) for x in lines)
+                            whisper_tasks.append(
+                                {
+                                    "line_id": f"__scene_{scene_id}",
+                                    "wav_name": arcname,
+                                    "text": joined_txt,
+                                }
+                            )
+                    elif line.get("play_audio", True):
+                        whisper_tasks.append(
+                            {
+                                "line_id": line["line_id"],
+                                "wav_name": arcname,
+                                "text": clean_subtitle_text(get_tts_text(line)),
+                            }
+                        )
+                if include_rvc and (not shared_scene_wav or idx_l == 0):
                     rvc_tasks.append(
                         {
                             "line_id": line["line_id"],
@@ -224,6 +240,7 @@ def _push_kernel_and_wait(
     kernel_slug: str,
     poll_interval: float,
     timeout_sec: float,
+    max_queue_sec: float = 1800.0,
 ) -> None:
     push_dir = ep_dir / "kaggle_kernel_push"
     shutil.rmtree(push_dir, ignore_errors=True)
@@ -253,6 +270,10 @@ def _push_kernel_and_wait(
 
     deadline = time.monotonic() + timeout_sec
     last_st = None
+    queued_since: float | None = None
+    queue_resets = 0
+    max_queue_resets = 3
+
     while time.monotonic() < deadline:
         rc_s, so_s, se_s = run_kaggle(["kernels", "status", kernel_slug], timeout=60)
         m = re.search(r"KernelWorkerStatus\.(\w+)", so_s + se_s)
@@ -262,6 +283,31 @@ def _push_kernel_and_wait(
             last_st = st
         if st == "COMPLETE":
             return
+        if st == "QUEUED":
+            now = time.monotonic()
+            if queued_since is None:
+                queued_since = now
+            elif max_queue_sec > 0 and (now - queued_since) >= max_queue_sec:
+                if queue_resets >= max_queue_resets:
+                    raise TimeoutError(
+                        f"Kernel {kernel_slug} tetap QUEUED > {max_queue_sec:.0f}s setelah {queue_resets}x reset."
+                    )
+                queue_resets += 1
+                print(
+                    f"[QUEUE-RESET {queue_resets}/{max_queue_resets}] Kernel QUEUED > "
+                    f"{max_queue_sec:.0f}s; menghapus semua sesi & memulai ulang..."
+                )
+                run_kaggle(["kernels", "delete", "-y", kernel_slug], timeout=120)
+                time.sleep(5)
+                rc_r, so_r, se_r = run_kaggle(["kernels", "push", "-p", str(push_dir)], timeout=180)
+                if rc_r != 0:
+                    raise RuntimeError(f"Push ulang kernel gagal:\n{so_r}\n{se_r}")
+                queued_since = None
+                last_st = None
+                deadline = time.monotonic() + timeout_sec
+                continue
+        else:
+            queued_since = None
         if st in ("ERROR", "CANCELLED", "CANCEL_ACKED"):
             err_dir = ep_dir / "kaggle_err_log"
             shutil.rmtree(err_dir, ignore_errors=True)
@@ -291,9 +337,13 @@ def main() -> None:
         action="store_true",
         help="Jalankan faster-whisper di Kaggle meski tidak ada prompt aset gambar",
     )
+    parser.add_argument("--assets-only", action="store_true", help="Hanya generate aset gambar, tanpa whisper/RVC")
+    parser.add_argument("--whisper-only", action="store_true", help="Hanya jalankan faster-whisper (skip generate gambar)")
+    parser.add_argument("--force-assets", action="store_true", help="Paksa timpa ulang seluruh PNG aset meski sudah ada")
     parser.add_argument("--resume", action="store_true", help="Lanjut polling & unduh kernel aktif")
     parser.add_argument("--poll-interval", type=float, default=15.0)
-    parser.add_argument("--timeout-sec", type=float, default=3600.0)
+    parser.add_argument("--max-queue-sec", type=float, default=1800.0, help="Batas QUEUED sebelum reset semua sesi & restart (default 30 menit = 1800s)")
+    parser.add_argument("--timeout-sec", type=float, default=7200.0)
     args = parser.parse_args()
 
     ep_dir, manifest = load_manifest(args.episode_id)
@@ -334,8 +384,11 @@ def main() -> None:
         return
 
     if not args.resume:
-        pending_assets = manifest.assets_to_generate
-        if not args.force:
+        if args.whisper_only:
+            pending_assets = []
+        elif args.force_assets:
+            pending_assets = manifest.assets_to_generate
+        else:
             assets_dir = ep_dir / "assets"
             missing = []
             for spec in manifest.assets_to_generate:
@@ -361,7 +414,14 @@ def main() -> None:
             "03_kaggle_burst",
             {"status": "running", "dataset": dataset_slug, "kernel": kernel_slug},
         )
-        _push_kernel_and_wait(ep_dir, dataset_slug, kernel_slug, args.poll_interval, args.timeout_sec)
+        _push_kernel_and_wait(
+            ep_dir,
+            dataset_slug,
+            kernel_slug,
+            args.poll_interval,
+            args.timeout_sec,
+            max_queue_sec=args.max_queue_sec,
+        )
     else:
         print(f"[RESUME] Polling kernel {kernel_slug}...")
         deadline = time.monotonic() + args.timeout_sec
@@ -396,6 +456,15 @@ def main() -> None:
         raise ValueError(f"Checksum SHA-256 tidak cocok! expected={summary['sha256']} actual={actual_sha}")
 
     extracted = safe_extract_bundle(bundle_path, ep_dir)
+    wt_path = ep_dir / "word_timings.json"
+    if wt_path.is_file():
+        wt_data = json.loads(wt_path.read_text(encoding="utf-8"))
+        if any(str(k).startswith("__scene_") for k in wt_data.keys()):
+            align_summary = realign_episode_from_scene_whisper(ep_dir, wt_data, manifest)
+            print(
+                f"[ALIGN] Penyelarasan Whisper selesai: {align_summary['aligned_scenes']} scene, "
+                f"{align_summary['word_timings_lines']} baris ({align_summary['total_duration_sec']}s)."
+            )
     update_status(
         ep_dir,
         "03_kaggle_burst",

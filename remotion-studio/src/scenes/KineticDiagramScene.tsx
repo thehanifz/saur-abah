@@ -75,7 +75,7 @@ export const KineticDiagramScene: React.FC<SceneRenderProps> = ({
           );
           return (
             <Sequence key={seg.line_id} from={fromFrame} durationInFrames={durFrames}>
-              <Audio src={resolveMediaSrc(seg.audioPublicPath)} />
+              <Audio src={resolveMediaSrc(seg.audioPublicPath)} startFrom={Math.max(0, Math.round((seg.audioOffsetSec ?? 0) * fps))} />
             </Sequence>
           );
         })}

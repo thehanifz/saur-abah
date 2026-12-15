@@ -58,7 +58,7 @@ export interface EpisodeSummary {
 
 function cleanText(raw: string): string {
   return String(raw || '')
-    .replace(/<[^>]+>/g, ' ')
+    .replace(/<[^>]+>|\[[^\]]+\]/g, ' ')
     .replace(/\|/g, '')
     .replace(/\s+/g, ' ')
     .trim()
@@ -300,6 +300,7 @@ export function buildEpisodePreviewData(episodeId: string): {
         startSec,
         endSec,
         audioPublicPath: audioUrl,
+        audioOffsetSec: Number(lineInfo?.audio_offset_sec ?? 0),
         playAudio: lineInfo?.play_audio !== false && Boolean(audioUrl),
         visemes,
         words,
@@ -321,7 +322,64 @@ export function buildEpisodePreviewData(episodeId: string): {
           ? visualProps.beats
           : [];
 
-    const beats = rawBeats.map((b, idx, all) => {
+    // Re-anchor beats onto actual segment bounds when manifest grid drifted from timings.json
+    const alignedRawBeats = rawBeats.map((b) => ({ ...b }));
+    if (alignedRawBeats.length > 0 && segments.length > 0) {
+      const segById = new Map(segments.map((s) => [String(s.line_id), s]));
+      const sceneDur = Math.max(...segments.map((s) => Number(s.endSec || 0)));
+      const lastBeatEnd = Math.max(...alignedRawBeats.map((b) => Number(b.end_sec || 0)));
+      let hasMismatch = sceneDur > 0 && lastBeatEnd < sceneDur - 2.0;
+      let matchedCount = 0;
+      for (const b of alignedRawBeats) {
+        const lid = String(b.line_id || '');
+        const seg = segById.get(lid);
+        if (seg) {
+          matchedCount += 1;
+          const mid = 0.5 * (Number(b.start_sec || 0) + Number(b.end_sec || 0));
+          if (mid < Number(seg.startSec) - 0.5 || mid > Number(seg.endSec) + 0.5) {
+            hasMismatch = true;
+          }
+        }
+      }
+      if (matchedCount > 0 && hasMismatch) {
+        let i = 0;
+        const n = alignedRawBeats.length;
+        while (i < n) {
+          const lid = String(alignedRawBeats[i].line_id || '');
+          let j = i + 1;
+          while (j < n && String(alignedRawBeats[j].line_id || '') === lid) j += 1;
+          const seg = segById.get(lid);
+          if (seg) {
+            const gStart = i > 0 ? Number(seg.startSec) : 0;
+            const gEnd = j === n ? sceneDur : Number(seg.endSec);
+            const span = Math.max(0.5, gEnd - gStart);
+            const cnt = j - i;
+            const step = span / cnt;
+            for (let k = 0; k < cnt; k += 1) {
+              alignedRawBeats[i + k].start_sec = Number((gStart + k * step).toFixed(3));
+              alignedRawBeats[i + k].end_sec = Number(
+                (k === cnt - 1 ? gEnd : gStart + (k + 1) * step).toFixed(3)
+              );
+            }
+          }
+          i = j;
+        }
+        alignedRawBeats[0].start_sec = 0;
+        for (let k = 1; k < n; k += 1) {
+          alignedRawBeats[k].start_sec = alignedRawBeats[k - 1].end_sec;
+          if (Number(alignedRawBeats[k].end_sec) <= Number(alignedRawBeats[k].start_sec)) {
+            alignedRawBeats[k].end_sec = Number(
+              (Number(alignedRawBeats[k].start_sec) + 2.0).toFixed(3)
+            );
+          }
+        }
+        alignedRawBeats[n - 1].end_sec = Number(
+          Math.max(sceneDur, Number(alignedRawBeats[n - 1].start_sec) + 0.5).toFixed(3)
+        );
+      }
+    }
+
+    const beats = alignedRawBeats.map((b, idx, all) => {
       const bc = { ...b };
       if (bc.asset_id) bc.assetPublicPath = resolveEpisodeAssetUrl(safeEp, bc.asset_id);
       if (bc.sfx) bc.sfxPublicPath = resolveSharedSfxUrl(bc.sfx);
@@ -349,6 +407,21 @@ export function buildEpisodePreviewData(episodeId: string): {
         }
         return elc;
       });
+      if (bc.action_fx && typeof bc.action_fx === 'object') {
+        const fxc = { ...bc.action_fx };
+        if (fxc.trigger_sec == null) {
+          if (fxc.sync_keyword) {
+            const fxKwT = findKeywordTime(fxc.sync_keyword, segments, bc.line_id);
+            if (fxKwT !== null && fxKwT < bEnd - 0.2) {
+              fxc.trigger_sec = Number(Math.max(bc.start_sec, fxKwT).toFixed(3));
+            }
+          }
+          if (fxc.trigger_sec == null) {
+            fxc.trigger_sec = Number((bc.start_sec + 0.35).toFixed(3));
+          }
+        }
+        bc.action_fx = fxc;
+      }
       for (const side of ['contrast_left', 'contrast_right']) {
         if (bc[side] && typeof bc[side] === 'object') {
           const col = { ...bc[side] };
@@ -974,8 +1047,8 @@ export function createEpisodeScaffold(episodeId: string, title: string): Record<
             line_id: 'd002',
             speaker: 'abah',
             emotion: 'punchline',
-            tts_text: '<laugh> Wah, apa tuh Ka? Sini Abah siapin kopinya dulu.',
-            display_text: 'Wah, apa tuh Ka? Sini Abah siapin kopinya dulu.',
+            tts_text: '<laugh> Wah, apa tuh, Jang? Sini Abah siapin kopinya dulu.',
+            display_text: 'Wah, apa tuh, Jang? Sini Abah siapin kopinya dulu.',
             pause_after_ms: 400,
           },
         ],
@@ -1116,7 +1189,7 @@ class PipelineRunner {
         stage: '04_render_scenes',
         pct: 85,
         script: '04_render_scenes.py',
-        args: ['--episode-id', episodeId, '--engine', 'fast', '--force'],
+        args: ['--episode-id', episodeId, '--engine', 'remotion', '--force'],
       },
       mix: {
         stage: '05_final_mix',
@@ -1146,7 +1219,7 @@ class PipelineRunner {
           stage: `04_render_scenes (${safeScene})`,
           pct: 100,
           script: '04_render_scenes.py',
-          args: ['--episode-id', episodeId, '--engine', 'fast', '--scene', safeScene, '--force'],
+          args: ['--episode-id', episodeId, '--engine', 'remotion', '--scene', safeScene, '--force'],
         },
       ];
     }
@@ -1163,7 +1236,7 @@ class PipelineRunner {
           stage: `04_render_scenes (${safeScene})`,
           pct: 100,
           script: '04_render_scenes.py',
-          args: ['--episode-id', episodeId, '--engine', 'fast', '--scene', safeScene, '--force'],
+          args: ['--episode-id', episodeId, '--engine', 'remotion', '--scene', safeScene, '--force'],
         },
       ];
     }
@@ -1183,9 +1256,11 @@ class PipelineRunner {
     }
 
     return new Promise((resolve, reject) => {
+      const remotionGl =
+        process.env.REMOTION_GL || (fs.existsSync('/dev/dri/renderD128') ? 'egl' : 'swangle');
       const child = spawn(SAFE_RUN_SH, [pyBin, '-u', scriptPath, ...scriptArgs], {
         cwd: path.dirname(SCRIPTS_DIR),
-        env: { ...process.env, PYTHONUNBUFFERED: '1' },
+        env: { ...process.env, PYTHONUNBUFFERED: '1', REMOTION_GL: remotionGl },
         stdio: ['ignore', 'pipe', 'pipe'],
       });
       this.activeChild = child;

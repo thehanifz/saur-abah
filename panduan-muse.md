@@ -1,0 +1,72 @@
+# Panduan Wajib AI Partner (`Cerita dari Abah` / `saur-abah`)
+
+Dokumen ringkas ini WAJIB dibaca dan dipatuhi oleh setiap AI partner sebelum menyentuh kode, naskah, aset, maupun mengeksekusi pipeline di `/mnt/nvme/saur-abah`.
+
+---
+
+## 1. 6 Dokumen & Skill Wajib Dibaca Lebih Dulu
+
+1. [system_constraints_hardware_guardrails.md](system_constraints_hardware_guardrails.md) — Batas keras CPU (2 core), RAM (<= 6 GB), dan arsitektur GPU Kaggle Dual-T4.
+2. [prd_cerita_dari_abah.md](prd_cerita_dari_abah.md) — Arsitektur 5 Stage, rasio 30% Studio Saung : 70% Motion Graphic, dan kontrak episode.
+3. [pengaturan_generate_naskah_dan_voice.md](pengaturan_generate_naskah_dan_voice.md) — Standar Muse (14–16 scene @ 50–60s, `1 WAV/scene`, `Temperature 1.0`, *Satu suara satu style*, tag `[emosi]`).
+4. [skill_voice_director_tts.md](skill_voice_director_tts.md) — Kontrak dialog (`Abah` memanggil `Jang`, `Cucu` memanggil `Bah`/`Abah`, 75–85% Indonesia + 15–25% Sunda, `tts_text` aksen `é` vs `display_text` bersih).
+5. [skill_visual_director.md](skill_visual_director.md) — 5 Hukum Visual (`beats[]` 2.0–5.5s, *Noun & Action Coverage*, `action_fx`, anti-spoiler, variasi latar & cutaway Saung berkala).
+6. [.agents/skills/kaggle-burst-operations/SKILL.md](.agents/skills/kaggle-burst-operations/SKILL.md) — Runbook Kaggle Dual-T4 (`QUEUED > 30 menit`, path `.venv/bin/kaggle` tanpa `.resolve()`, invarian `float16`).
+
+---
+
+## 2. Yang WAJIB / Boleh Dilakukan
+
+### A. Pipeline & Hardware
+* Selalu jalankan skrip Python/build Web Studio melalui wrapper guardrail:
+  `./scripts/safe_run.sh .venv/bin/python scripts/<script>.py ...`
+* Gunakan `--engine remotion` untuk Stage 4 agar **Pratinjau Web Studio dan MP4 final 100% identik** (otomatis memakai `REMOTION_GL=egl` bila `/dev/dri/renderD128` tersedia).
+* Sebelum Stage 3/4, validasi manifest dengan:
+  `.venv/bin/python scripts/01_manifest.py --episode-id <ep_id> --strict-visual`
+* Bila membuat perubahan kode/UI/server, jalankan tes lengkap (`pytest tests/`, `pnpm --dir studio-web run typecheck`, `pnpm --dir studio-web test`, `pnpm --dir remotion-studio exec tsc --noEmit`), build lewat `./scripts/safe_run.sh pnpm --dir studio-web run build`, lalu restart **hanya** `pm2 restart saur-abah-studio`.
+
+### B. Naskah & Suara (Standar Muse)
+* Long-form target **14–16 scene** (`50–60 detik/scene`), **1 file WAV utuh per scene** (`audio/s01.wav..sXX.wav`), tanpa potong WAV manual; sinkronkan baris dialog & `words` menggunakan `faster-whisper` Kaggle (`scripts/align_scene_whisper.py`).
+* Voice terkunci: `Abah` = `Algenib`, `Cucu/Jang` = `Puck`, model `gemini-3.8-flash-tts`, **Temperature `1.0`**, **Filler words `OFF`**.
+* **Satu suara satu style**: kolom Style tiap karakter memakai style tetap saja (jangan menumpuk dua karakter atau mencampur emosi). Emosi & reaksi vokal ditulis di `tts_text` pakai kurung siku (`[warm]`, `[nostalgic, warm]`, `[laughs]`, `[sighs]`, `[gasps]`, `[short pause]`) plus aksen `é` (`téh`, `waé`, `éta`, `capé`). `display_text` wajib bersih tanpa tag `[...]` maupun aksen `é`.
+
+### C. Visual & Generate Aset
+* Scene `studio_podcast` wajib memakai `"visual_props": {"studio_bg": "studio-saung-flat.jpg"}` dan kamera `speaker_locked`. Jangan menumpuk `> 3` scene `motion_graphic` tanpa kembali ke `studio_podcast` penuh atau menyisipkan `studio_cutback` / `pip_speaker: true`.
+* **Noun & Action Coverage:** Setiap kata benda/adegan konkret yang terucap di dialog wajib punya `asset_id` unik di `assets_to_generate[]` (min. 3–4 aset unik per scene motion >=45s, **tanpa mengulang aset lintas scene**).
+* **Prompt Aset Ringkas:** `STYLE_SUFFIX` & latar putih solid `#FFFFFF` sudah tersimpan **statis di [kaggle-worker/burst_kernel.py](kaggle-worker/burst_kernel.py)**. Di `assets_to_generate[]`, cukup tulis deskripsi fisik objek tunggal berbahasa Inggris secara spesifik.
+* **Aksi & Grafik Presisi Lokal:** Jangan mengandalkan gambar statis kedap-kedip untuk aksi atau teks padat (mis. kalender). Gunakan `beats[].action_fx` (`draw_circle`, `cross_out`, `signal_cut`, `rain_drops`, `coin_drop`, `highlight_arrow`) yang tersinkron `sync_keyword` ke `word_timings.json`, serta `widget: "calendar_dec_2026"` untuk kalender vektor presisi di Remotion.
+* Setelah mengunduh PNG dari Kaggle, selalu audit rasio alpha & periksa hasilnya secara visual. Jika `rembg` gagal pada objek kaca/putih atau gambar berteks acak, ganti dengan render vektor SVG→PNG transparan lokal via Chromium headless atau komposit aset lokal yang sudah ada.
+
+### D. Operasi Kaggle
+* Untuk aset saja tanpa memutar ulang Whisper, gunakan flag `--assets-only`.
+* Aturan reset anti-macet: `03_kaggle_burst.py` otomatis menghentikan/menghapus seluruh sesi (`kaggle kernels delete -y <kernel>`) dan memulai ulang bila `QUEUED > 30 menit` (`--max-queue-sec 1800`).
+
+---
+
+## 3. Yang DILARANG Keras Dilakukan
+
+* **DILARANG** menginstal library AI/ML berat di LXC lokal (`torch`, `diffusers`, `transformers`, `onnxruntime-gpu`, `whisper` lokal).
+* **DILARANG** merender video panjang (12–18 menit) dalam satu panggilan Remotion utuh atau membuka `--concurrency > 2`; render wajib per scene (maks. `85s`) dan cache `/tmp/remotion-*` wajib dibersihkan.
+* **DILARANG** memakai `torch.bfloat16`, `flash-attn`, atau mengirim argumen tuple `providers` ke `rembg.new_session("u2net")` di `kaggle-worker/burst_kernel.py`.
+* **DILARANG** membaca, mencetak ke log/chat, atau meng-commit isi `.env` maupun token API (`GEMINI_API_KEY`, `KAGGLE_API_TOKEN`, `KAGGLE_WORKER_TOKEN`).
+* **DILARANG** menyentuh, menghentikan, atau mengubah container Docker maupun proses PM2 lain di luar proyek `saur-abah`.
+* **DILARANG** memakai `ApiCancelKernelSessionRequest` untuk membatalkan Kaggle yang macet — wajib pakai `kaggle kernels delete -y <owner>/<slug>`.
+* **DILARANG** memotong `headline` beat secara acak per-N-kata, mengarang bar persentase palsu (`[Hukum 3]`), memunculkan `stamp_badge` sebelum punchline (`[Hukum 4]`), atau mengganti benda konkret yang disebut dialog dengan objek tidak nyambung.
+
+---
+
+## 4. Template Prompt Siap Pakai untuk AI Lain
+
+```text
+Baca 6 file panduan wajib di repo /mnt/nvme/saur-abah terlebih dahulu:
+1. panduan-muse.md
+2. system_constraints_hardware_guardrails.md
+3. pengaturan_generate_naskah_dan_voice.md
+4. skill_voice_director_tts.md
+5. skill_visual_director.md
+6. .agents/skills/kaggle-burst-operations/SKILL.md
+
+Patuhi seluruh batasan hardware (safe_run.sh, 2 core, no local ML libs), standar suara Muse (Temperature 1.0, Satu suara satu style, tag [emosi]), dan 5 Hukum Visual (noun/action coverage, action_fx, max 30m QUEUED reset). Jangan sentuh layanan di luar saur-abah atau bocorkan .env.
+
+Tugas Anda sekarang: <tulis tugas di sini>
+```

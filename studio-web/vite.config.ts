@@ -8,6 +8,7 @@ const port = Number(process.env.STUDIO_PORT || process.env.PORT || 4200);
 
 export default defineConfig({
   root: path.resolve(__dirname, 'web'),
+  publicDir: path.resolve(__dirname, '..', 'remotion-studio', 'public'),
   plugins: [react()],
   resolve: {
     dedupe: ['react', 'react-dom', 'remotion'],

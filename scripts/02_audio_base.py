@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Stage 2 — Expressive Base Audio Generator (Gemini 3.8 Flash TTS + Edge TTS fallback).
 
-Mengikuti skill_voice_director_tts.md:
-- Default model: gemini-3.8-flash-tts (temperature 0.85)
+Mengikuti standar Muse (pengaturan_generate_naskah_dan_voice.md) & skill_voice_director_tts.md:
+- Default model: gemini-3.8-flash-tts (temperature 1.0)
 - Speaker permanen: Abah (Algenib), Cucu (Puck)
-- Studio multi-speaker disintesis per baris agar lip-sync & subtitle per pembicara akurat
-- Cutaway mono-speaker disintesis 1 request per scene (hemat quota, prosodi natural)
+- Satu suara satu style: kolom style tetap per karakter, tag [emosi] ditaruh di teks dialog
 - Fallback otomatis ke Edge TTS (dan mengaktifkan needs_rvc=True) jika Google API gagal
 """
 
@@ -18,6 +17,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import sys
 import time
 import wave
@@ -39,7 +39,7 @@ from pipeline_common import (
 )
 
 DEFAULT_MODEL = "gemini-3.8-flash-tts"
-DEFAULT_TEMPERATURE = 0.85
+DEFAULT_TEMPERATURE = 1.0
 TARGET_SAMPLE_RATE = 24000
 TARGET_CHANNELS = 1
 TARGET_SAMPLE_WIDTH = 2  # 16-bit PCM
@@ -48,31 +48,40 @@ DEFAULT_VOICE_PROFILES: dict[str, dict[str, str]] = {
     "Abah": {
         "voice": "Algenib",
         "base_style": (
-            "very old 75-year-old Indonesian grandfather, weathered raspy voice, "
-            "slightly breathy, slow unhurried warm storytelling pace"
+            "Very old 75-year-old Indonesian grandfather, warm subtle Sundanese-Indonesian "
+            "Bandung intonation, weathered raspy voice, slightly breathy, slow unhurried storytelling pace. "
+            "Natural spoken Indonesian, expressive but not theatrical."
         ),
     },
     "Cucu": {
         "voice": "Puck",
         "base_style": (
-            "energetic casual Indonesian young man in his early 20s, "
-            "bright conversational podcast co-host rhythm"
+            "Energetic casual Indonesian young man in his early 20s, light conversational "
+            "Bandung-Indonesian cadence, bright and lively podcast co-host rhythm. "
+            "Natural spoken Indonesian, expressive but not theatrical."
         ),
     },
 }
 
-EMOTION_PRESETS: dict[str, str] = {
-    "warm": "warm, affectionate, gentle smile in voice",
-    "curious": "curious, playful, genuinely intrigued",
-    "complaining": "slightly complaining, expressive, animated",
-    "nostalgic": "nostalgic, proud, fond memories",
-    "surprised": "genuinely surprised, amused, leaning in",
-    "thoughtful": "calm, thoughtful, gentle wisdom",
-    "reflective": "reflective, softer tone, agreeing",
-    "mischievous": "warm, mischievous, building up to a joke, soft chuckle",
-    "laughing": "laughing warmly, relaxed and cheerful",
-    "closing": "warm, affectionate, playful closing",
+EMOTION_TAG_MAP: dict[str, str] = {
+    "warm": "[warm]",
+    "curious": "[curious]",
+    "complaining": "[complaining, animated]",
+    "nostalgic": "[nostalgic, warm]",
+    "surprised": "[surprised]",
+    "thoughtful": "[thoughtful]",
+    "reflective": "[thoughtful, soft]",
+    "mischievous": "[playful, chuckling]",
+    "laughing": "[laughing]",
+    "closing": "[warm, closing]",
 }
+
+_INLINE_TAG_SUBS = (
+    (re.compile(r"<\s*laugh\s*>", re.I), "[laughs]"),
+    (re.compile(r"<\s*sigh\s*>", re.I), "[sighs]"),
+    (re.compile(r"<\s*gasp\s*>", re.I), "[gasps]"),
+    (re.compile(r"<\s*short\s+pause\s*>", re.I), "[short pause]"),
+)
 
 EDGE_VOICE_PROFILES = {
     "abah": {"voice": "id-ID-ArdiNeural", "rate": "-6%", "pitch": "-10Hz"},
@@ -94,16 +103,27 @@ def build_line_style(
     line_dict: dict[str, Any],
     profiles: dict[str, dict[str, str]],
 ) -> str:
-    base_style = profiles[speaker]["base_style"]
-    custom_style = (line_dict.get("emotion_style") or "").strip()
-    short_emotion = (line_dict.get("emotion") or "").strip().lower()
+    """Satu suara satu style: kembalikan style tetap pembicara tanpa mencampur emotion."""
+    del line_dict
+    return profiles[speaker]["base_style"]
 
-    if custom_style:
-        return f"{base_style}, {custom_style}"
-    if short_emotion and short_emotion != "neutral":
-        mapped = EMOTION_PRESETS.get(short_emotion, short_emotion)
-        return f"{base_style}, {mapped}"
-    return base_style
+
+def format_muse_tts_text(line_dict: dict[str, Any]) -> str:
+    """Normalisasi tag vokal ke kurung siku & sisipkan [emosi] di awal baris bila belum ada."""
+    text = get_tts_text(line_dict)
+    if not text:
+        return ""
+    has_leading_bracket = text.lstrip().startswith("[")
+    for pat, repl in _INLINE_TAG_SUBS:
+        text = pat.sub(repl, text)
+    if not has_leading_bracket:
+        short_emotion = (line_dict.get("emotion") or "").strip().lower()
+        tag = EMOTION_TAG_MAP.get(short_emotion)
+        if not tag and short_emotion and short_emotion != "neutral":
+            tag = f"[{short_emotion}]"
+        if tag:
+            text = f"{tag} {text}"
+    return text
 
 
 def build_content_blocks(
@@ -112,7 +132,7 @@ def build_content_blocks(
 ) -> list[dict[str, Any]]:
     content_blocks: list[dict[str, Any]] = []
     for line in lines:
-        text = get_tts_text(line)
+        text = format_muse_tts_text(line)
         if not text:
             continue
         speaker = normalize_speaker(line["speaker"])

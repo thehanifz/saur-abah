@@ -108,6 +108,32 @@ def test_dataset_staging_and_sha256() -> None:
         assert len(batch_meta["whisper_tasks"]) == 1
         assert len(batch_meta["rvc_tasks"]) == 0
         assert len(kaggle_burst.compute_sha256(stage_dir / "batch_meta.json")) == 64
+
+        # Shared whole-scene WAV across multiple dialogue lines emits 1 __scene_s01 Whisper task
+        scene_wav = ep_dir / "audio" / "s01.wav"
+        scene_wav.write_bytes(b"RIFF0000WAVEfmt ")
+        shared_timings = {
+            "scenes": {
+                "s01": {
+                    "lines": [
+                        {"line_id": "d001", "speaker": "cucu", "wav_file": "audio/s01.wav", "play_audio": True, "tts_text": "Halo Bah"},
+                        {"line_id": "d002", "speaker": "abah", "wav_file": "audio/s01.wav", "play_audio": True, "tts_text": "Halo Jang"},
+                    ]
+                }
+            }
+        }
+        stage_dir_shared = kaggle_burst.stage_dataset_dir(
+            ep_dir,
+            [],
+            shared_timings,
+            "thehanifz/saur-abah-burst-input",
+            include_whisper=True,
+            include_rvc=False,
+        )
+        bm_shared = json.loads((stage_dir_shared / "batch_meta.json").read_text(encoding="utf-8"))
+        assert len(bm_shared["whisper_tasks"]) == 1
+        assert bm_shared["whisper_tasks"][0]["line_id"] == "__scene_s01"
+        assert "Halo Bah Halo Jang" in bm_shared["whisper_tasks"][0]["text"]
     print("[PASS] Dataset staging (assets + faster-whisper, skip RVC)")
 
 
@@ -153,9 +179,44 @@ def test_pause_aware_subtitles() -> None:
     print("[PASS] Pause-aware short subtitle splitting (Rhubarb & faster-whisper)")
 
 
+def test_kaggle_queue_auto_reset_after_threshold() -> None:
+    from unittest import mock
+
+    calls: list[list[str]] = []
+    statuses = iter(["QUEUED", "QUEUED", "QUEUED", "RUNNING", "COMPLETE"])
+
+    def fake_run_kaggle(args: list[str], timeout: float = 120.0):
+        del timeout
+        calls.append(list(args))
+        if args[:2] == ["kernels", "status"]:
+            st = next(statuses)
+            return 0, f"KernelWorkerStatus.{st}", ""
+        return 0, "ok", ""
+
+    ticks = iter([0.0, 100.0, 200.0, 1950.0, 2000.0, 2010.0, 2020.0, 2030.0])
+    with tempfile.TemporaryDirectory() as tmp:
+        with mock.patch.object(kaggle_burst, "run_kaggle", side_effect=fake_run_kaggle), mock.patch.object(
+            kaggle_burst.time, "monotonic", side_effect=lambda: next(ticks, 2100.0)
+        ), mock.patch.object(kaggle_burst.time, "sleep", return_value=None):
+            kaggle_burst._push_kernel_and_wait(
+                Path(tmp),
+                "thehanifz/ds",
+                "thehanifz/saur-abah-burst-worker",
+                poll_interval=0.0,
+                timeout_sec=7200.0,
+                max_queue_sec=1800.0,
+            )
+
+    assert any(c[:3] == ["kernels", "delete", "-y"] for c in calls), f"Expected auto-delete: {calls}"
+    push_count = sum(1 for c in calls if c[:2] == ["kernels", "push"])
+    assert push_count == 2, f"Expected initial push + re-push after >30m QUEUED, got {push_count}"
+    print("[PASS] Kaggle QUEUED > 30 menit otomatis stop/delete & restart")
+
+
 if __name__ == "__main__":
     test_kaggle_kernel_guardrails_static()
     test_zip_slip_and_bundle_extraction()
     test_dataset_staging_and_sha256()
     test_pause_aware_subtitles()
+    test_kaggle_queue_auto_reset_after_threshold()
     print("ALL_STAGE3_AND_SUBTITLE_TESTS_PASSED")

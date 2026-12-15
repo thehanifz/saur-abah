@@ -10,6 +10,8 @@ interface CharacterRigProps {
   isSpeaking: boolean;
   emotion?: string;
   scale?: number;
+  seated?: boolean;
+  facing?: 'left' | 'right';
 }
 
 const MouthShape: React.FC<{ viseme: VisemeCode; lipColor: string }> = ({
@@ -123,8 +125,12 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   fps,
   isSpeaking,
   scale = 1,
+  seated = false,
+  facing,
 }) => {
   const isAbah = speaker === 'abah';
+  // 3/4 turn toward the other chair: Abah faces right, Cucu faces left
+  const dir = facing === 'right' ? 1 : facing === 'left' ? -1 : 0;
 
   // Deterministic procedural auto-blink: 4 frames closed every 105f (Abah) & 90f (Cucu)
   const blinkCycle = isAbah ? 105 : 90;
@@ -139,6 +145,29 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   const breatheY = isSpeaking ? 0 : Math.sin(frame * 0.12) * 2.5;
   const speakNod = isSpeaking ? Math.sin(frame * 0.42) * 1.2 : 0;
   const headRotate = isSpeaking ? Math.sin(frame * 0.42) * 2.0 : 0;
+  // Hand gestures while speaking: near hand rises/falls, far hand counter-phase
+  // Gestures come in bursts while speaking, then hands rest on the lap
+  const burstPhase = frame % 115;
+  const gestureEnv = !isSpeaking ? 0
+    : burstPhase < 42 ? Math.sin((burstPhase / 42) * Math.PI)
+    : 0;
+  const gesture = Math.sin(frame * 0.32) * gestureEnv;
+  const gestureFar = Math.sin(frame * 0.32 + Math.PI) * gestureEnv;
+  // Whole arm gestures from the shoulder, elbow bends along
+  const rot = (pt: {x: number; y: number}, c: {x: number; y: number}, a: number) => ({
+    x: c.x + (pt.x - c.x) * Math.cos(a) - (pt.y - c.y) * Math.sin(a),
+    y: c.y + (pt.x - c.x) * Math.sin(a) + (pt.y - c.y) * Math.cos(a),
+  });
+  const shoulderNear = {x: dir * 62, y: 128};
+  const elbowNear = rot({x: dir * 118, y: 232}, shoulderNear, -Math.abs(gesture) * 0.5 * dir);
+  const handNear = rot(
+    rot({x: dir * 74, y: 272}, {x: dir * 118, y: 232}, -Math.abs(gesture) * 0.55 * dir),
+    shoulderNear, -Math.abs(gesture) * 0.5 * dir);
+  const shoulderFar = {x: -dir * 78, y: 135};
+  const elbowFar = rot({x: -dir * 96, y: 228}, shoulderFar, -Math.abs(gestureFar) * 0.4 * dir);
+  const handFar = rot(
+    rot({x: dir * 16, y: 272}, {x: -dir * 96, y: 228}, -Math.abs(gestureFar) * 0.45 * dir),
+    shoulderFar, -Math.abs(gestureFar) * 0.4 * dir);
 
   // Colors
   const skin = isAbah ? '#eab994' : '#f1c7a4';
@@ -148,14 +177,38 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   const lipColor = isAbah ? '#7d4537' : '#8a4c42';
 
   return (
-    <g transform={`scale(${scale}) translate(0, ${breatheY})`}>
-      {/* Torso / Shoulders */}
-      <path
-        d="M -145 240 C -145 125, -95 95, 0 95 C 95 95, 145 125, 145 240 Z"
-        fill={shirt}
-      />
+    <g transform={`scale(${scale}) translate(0, ${breatheY}) rotate(${dir * 2.5}, 0, 320) skewX(${-dir * 4}) scale(${dir === 0 ? 1 : 0.95}, 1)`}>
+      {seated && dir !== 0 ? (
+        <g>
+          {/* Proper seated figure, 3/4 toward the other chair */}
+          {/* Far leg */}
+          <path d={`M ${-dir * 55} 245 L ${dir * 95} 262 L ${dir * 92} 398`} stroke={isAbah ? '#4a3220' : '#1c332c'} strokeWidth={54} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <ellipse cx={dir * 112} cy={408} rx={34} ry={13} fill={skinShadow} />
+          {/* Torso leaning toward facing direction */}
+          <path
+            d={`M ${-dir * 118} 268 C ${-dir * 128} 180, ${-dir * 105} 115, ${-dir * 55} 92 C ${-dir * 15} 76, ${dir * 55} 78, ${dir * 88} 100 C ${dir * 118} 140, ${dir * 112} 210, ${dir * 92} 268 Z`}
+            fill={shirt}
+          />
+          {/* Near leg: thigh forward, shin down, foot flat */}
+          <path d={`M ${-dir * 35} 252 L ${dir * 132} 268 L ${dir * 128} 402`} stroke={isAbah ? '#5a3d28' : '#23423a'} strokeWidth={60} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <ellipse cx={dir * 152} cy={414} rx={38} ry={14} fill={skin} />
+          {/* Far arm: arm gestures from shoulder */}
+          <path d={`M ${shoulderFar.x} ${shoulderFar.y} Q ${elbowFar.x - dir * 14} ${(shoulderFar.y + elbowFar.y) / 2}, ${elbowFar.x} ${elbowFar.y}`} stroke={shirt} strokeWidth={40} strokeLinecap="round" fill="none" opacity={0.82} />
+          <path d={`M ${elbowFar.x} ${elbowFar.y} L ${handFar.x} ${handFar.y}`} stroke={shirt} strokeWidth={36} strokeLinecap="round" fill="none" opacity={0.82} />
+          {/* Near arm: arm gestures from shoulder */}
+          <path d={`M ${shoulderNear.x} ${shoulderNear.y} Q ${elbowNear.x - dir * 10} ${(shoulderNear.y + elbowNear.y) / 2}, ${elbowNear.x} ${elbowNear.y}`} stroke={shirt} strokeWidth={46} strokeLinecap="round" fill="none" />
+          <path d={`M ${elbowNear.x} ${elbowNear.y} L ${handNear.x} ${handNear.y}`} stroke={shirt} strokeWidth={40} strokeLinecap="round" fill="none" />
+          <circle cx={handNear.x} cy={handNear.y} r={19} fill={skin} />
+          <circle cx={handFar.x} cy={handFar.y} r={17} fill={skinShadow} />
+        </g>
+      ) : (
+        <path
+          d="M -145 240 C -145 125, -95 95, 0 95 C 95 95, 145 125, 145 240 Z"
+          fill={shirt}
+        />
+      )}
       {/* Shirt collar / placket */}
-      <path d="M -36 96 L 0 142 L 36 96 Z" fill={collar} />
+      <path d={`M ${dir * 14 - 34} 94 L ${dir * 14} 140 L ${dir * 14 + 34} 94 Z`} fill={collar} />
       {isAbah ? (
         <path
           d="M -18 142 L -18 240 M 18 142 L 18 240"
@@ -177,10 +230,10 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
       <rect x={-26} y={54} width={52} height={54} rx={20} fill={skinShadow} />
 
       {/* Head group with neck-pivot rotation (50% 85% equivalent around y=70) */}
-      <g transform={`translate(0, ${speakNod}) rotate(${headRotate}, 0, 70)`}>
+      <g transform={`translate(${dir * 14}, ${speakNod}) rotate(${headRotate + dir * 3}, 0, 70)`}>
         {/* Ears */}
-        <ellipse cx={-82} cy={-10} rx={14} ry={22} fill={skinShadow} />
-        <ellipse cx={82} cy={-10} rx={14} ry={22} fill={skinShadow} />
+        <ellipse cx={dir === 1 ? -74 : -82} cy={-10} rx={dir === 1 ? 9 : 14} ry={22} fill={skinShadow} />
+        <ellipse cx={dir === -1 ? 74 : 82} cy={-10} rx={dir === -1 ? 9 : 14} ry={22} fill={skinShadow} />
 
         {/* Head shape */}
         <rect x={-78} y={-105} width={156} height={175} rx={72} fill={skin} />
@@ -216,6 +269,7 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
           />
         )}
 
+        <g transform={`translate(${dir * 10}, 0)`}>
         {/* Eyebrows */}
         <path
           d={isAbah ? 'M -48 -38 Q -30 -46 -12 -39' : 'M -46 -36 Q -28 -43 -12 -36'}
@@ -273,6 +327,7 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
         {/* Mouth driven by Rhubarb Viseme A-H / X */}
         <g transform={`translate(0, ${isAbah ? 40 : 36})`}>
           <MouthShape viseme={viseme} lipColor={lipColor} />
+        </g>
         </g>
       </g>
     </g>
