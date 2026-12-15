@@ -14,6 +14,8 @@ sys.path.insert(0, str(SCRIPTS_DIR))
 
 from fast_compositor import (  # noqa: E402
     _build_scene_audio_wav,
+    _cover_resize,
+    _resolve_canvas_size,
     align_display_words_to_timings,
     build_subtitle_cues,
     compute_character_rig_state,
@@ -265,3 +267,136 @@ def test_polish_text_scale_sync_and_no_speaker_prefix() -> None:
     ]
     synced = render_mod._sync_beats_with_speech(beats, segs)
     assert synced[0]["elements"][0]["appear_at_sec"] == 3.4
+
+
+def test_longform_hook_exemption_and_9_16_canvas_helpers() -> None:
+    # Cold-open hook scene can tease assets used later in mid-story without violating Hukum 5
+    manifest = EpisodeManifest.model_validate(
+        {
+            "episode_id": "ep_hook_test",
+            "title": "Uji Hook & Portrait",
+            "resolution": [1080, 1920],
+            "scenes": [
+                {
+                    "scene_id": "s01",
+                    "scene_role": "hook",
+                    "hook_source_scene_id": "s03",
+                    "type": "motion_graphic",
+                    "beats": [
+                        {
+                            "beat_id": "b01",
+                            "start_sec": 0.0,
+                            "end_sec": 4.0,
+                            "headline": "Cuplikan Klimaks",
+                            "elements": [{"asset_id": "teko_kopi"}],
+                        }
+                    ],
+                    "dialogues": [
+                        {
+                            "line_id": "d001",
+                            "speaker": "abah",
+                            "tts_text": "Ini cuplikan awalnya!",
+                            "display_text": "Ini cuplikan awalnya!",
+                        }
+                    ],
+                },
+                {
+                    "scene_id": "s02",
+                    "scene_role": "intro",
+                    "type": "studio_podcast",
+                    "dialogues": [
+                        {
+                            "line_id": "d002",
+                            "speaker": "cucu",
+                            "tts_text": "Halo semuanya!",
+                            "display_text": "Halo semuanya!",
+                        }
+                    ],
+                },
+                {
+                    "scene_id": "s03",
+                    "scene_role": "climax",
+                    "type": "motion_graphic",
+                    "beats": [
+                        {
+                            "beat_id": "b01",
+                            "start_sec": 0.0,
+                            "end_sec": 4.0,
+                            "headline": "Adegan Utama",
+                            "elements": [{"asset_id": "teko_kopi"}],
+                        }
+                    ],
+                    "dialogues": [
+                        {
+                            "line_id": "d003",
+                            "speaker": "abah",
+                            "tts_text": "Nah ini ceritanya!",
+                            "display_text": "Nah ini ceritanya!",
+                        }
+                    ],
+                },
+            ],
+        }
+    )
+    violations = manifest_mod.validate_visual_director_rules(manifest)
+    assert not any("[Hukum 5]" in v for v in violations), f"Unexpected Hukum 5: {violations}"
+
+    assert _resolve_canvas_size({"resolution": [1080, 1920]}) == (1080, 1920)
+    assert _resolve_canvas_size({}) == (1920, 1080)
+
+    from PIL import Image
+
+    wide_bg = Image.new("RGB", (1920, 1080), (20, 20, 20))
+    cropped = _cover_resize(wide_bg, 1080, 1920)
+    assert cropped.size == (1080, 1920)
+
+
+def test_prepare_uploaded_audio_rebuilds_partial_and_complete_timings(tmp_path: Path) -> None:
+    import wave
+
+    upload_audio_mod = _load_mod("prepare_uploaded_audio", "prepare_uploaded_audio.py")
+    ep_dir = tmp_path / "ep_audio_test"
+    (ep_dir / "audio" / "raw").mkdir(parents=True, exist_ok=True)
+    wav1 = ep_dir / "audio" / "raw" / "s01_d001.wav"
+    with wave.open(str(wav1), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(24000)
+        wf.writeframes(b"\x00\x00" * 12000)  # 0.5s
+
+    manifest = EpisodeManifest.model_validate(
+        {
+            "episode_id": "ep_audio_test",
+            "title": "Audio Manual Test",
+            "scenes": [
+                {
+                    "scene_id": "s01",
+                    "type": "studio_podcast",
+                    "dialogues": [
+                        {"line_id": "d001", "speaker": "cucu", "tts_text": "Tes satu.", "display_text": "Tes satu."},
+                        {"line_id": "d002", "speaker": "abah", "tts_text": "Tes dua.", "display_text": "Tes dua."},
+                    ],
+                }
+            ],
+        }
+    )
+
+    partial = upload_audio_mod.rebuild_timings_from_raw_wavs(ep_dir, manifest, updated_key=("s01", "d001"))
+    assert partial["ready_lines"] == 1
+    assert partial["total_lines"] == 2
+    assert partial["all_complete"] is False
+
+    wav2 = ep_dir / "audio" / "raw" / "s01_d002.wav"
+    with wave.open(str(wav2), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(24000)
+        wf.writeframes(b"\x00\x00" * 12000)
+
+    complete = upload_audio_mod.rebuild_timings_from_raw_wavs(ep_dir, manifest, updated_key=("s01", "d002"))
+    assert complete["ready_lines"] == 2
+    assert complete["all_complete"] is True
+    assert (ep_dir / "timings.json").is_file()
+    assert (ep_dir / "audio" / "audio_manifest.json").is_file()
+
+

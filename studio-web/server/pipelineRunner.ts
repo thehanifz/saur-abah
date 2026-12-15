@@ -4,6 +4,7 @@ import path from 'node:path';
 import {
   ASSETS_SHARED_DIR,
   EPISODES_DIR,
+  SAUR_ABAH_ROOT,
   SAFE_RUN_SH,
   SCRIPTS_DIR,
   isPathInsideDir,
@@ -11,7 +12,24 @@ import {
   validateSafeId,
 } from './config';
 
-export type PipelineStageTarget = 'manifest' | 'audio' | 'kaggle' | 'render' | 'mix' | 'full';
+export type PipelineStageTarget =
+  | 'manifest'
+  | 'audio'
+  | 'kaggle'
+  | 'render'
+  | 'mix'
+  | 'full'
+  | 'scene_audio'
+  | 'scene_render'
+  | 'scene_full';
+
+export interface EpisodeStageSummary {
+  manifest: 'done' | 'pending';
+  audio: 'done' | 'pending';
+  kaggle: 'done' | 'pending';
+  render: 'done' | 'pending';
+  mix: 'done' | 'pending';
+}
 
 export interface PipelineJobState {
   episodeId: string;
@@ -197,6 +215,8 @@ export function buildEpisodePreviewData(episodeId: string): {
   hasTimings: boolean;
   hasWordTimings: boolean;
   hasVideo: boolean;
+  stageStates: EpisodeStageSummary;
+  kaggleKernel: string;
   assets: Array<{ assetId: string; url: string }>;
 } {
   const safeEp = validateSafeId(episodeId, 'episode_id');
@@ -214,76 +234,76 @@ export function buildEpisodePreviewData(episodeId: string): {
 
   const previewScenes: Array<Record<string, any>> = [];
   let totalDurationSec = 0;
+  let totalDialogCount = 0;
+  let readyAudioCount = 0;
 
   for (const scene of manifest.scenes || []) {
     const sceneId = String(scene.scene_id);
     const tScene = timings?.scenes?.[sceneId];
-    const mLinesById = new Map<string, Record<string, any>>();
-    for (const dl of scene.dialogues || []) mLinesById.set(String(dl.line_id), dl);
+    const tLinesById = new Map<string, Record<string, any>>();
+    for (const tl of tScene?.lines || []) tLinesById.set(String(tl.line_id), tl);
 
-    const rawLines: Array<Record<string, any>> = tScene?.lines || [];
     const segments: Array<Record<string, any>> = [];
     let fallbackCursor = 0;
 
-    if (rawLines.length > 0) {
-      for (const lineInfo of rawLines) {
-        const lid = String(lineInfo.line_id);
-        const mLine = mLinesById.get(lid);
-        const disp = cleanText(
-          String(mLine?.display_text || mLine?.text || lineInfo.display_text || lineInfo.text || '')
-        );
-        const rawWords = wordTimings[lid] || lineInfo.words || [];
-        const words = resolveWordTimingsWithDisplay(disp, rawWords);
-        let visemes: Array<Record<string, any>> = [];
-        const vPath = path.join(visemesDir, `${lid}.json`);
-        if (fs.existsSync(vPath)) {
-          visemes = safeReadJson<Record<string, any>>(vPath)?.mouthCues || [];
-        }
-        const wavRel = String(lineInfo.wav_file || '').replace(/\\/g, '/');
-        const wavParts = wavRel.split('/').filter(Boolean);
-        const audioUrl =
-          lineInfo.play_audio !== false && wavParts.length >= 2
-            ? `/api/episodes/${encodeURIComponent(safeEp)}/media/${wavParts.map(encodeURIComponent).join('/')}`
-            : '';
+    for (const dl of scene.dialogues || []) {
+      totalDialogCount += 1;
+      const lid = String(dl.line_id);
+      const lineInfo = tLinesById.get(lid);
+      const disp = cleanText(
+        String(dl.display_text || dl.text || lineInfo?.display_text || lineInfo?.text || '')
+      );
+      const ttsText = String(dl.tts_text || dl.text || lineInfo?.tts_text || disp);
+      const emotionStyle = String(dl.emotion_style || lineInfo?.emotion_style || '');
 
-        segments.push({
-          line_id: lid,
-          speaker: mLine?.speaker || lineInfo.speaker || 'abah',
-          text: disp,
-          displayText: disp,
-          emotion: mLine?.emotion || lineInfo.emotion || 'neutral',
-          camera_focus: mLine?.camera_focus || lineInfo.camera_focus || null,
-          startSec: Number(lineInfo.start_sec || 0),
-          endSec: Number(lineInfo.end_sec || 0),
-          audioPublicPath: audioUrl,
-          playAudio: lineInfo.play_audio !== false && Boolean(audioUrl),
-          visemes,
-          words,
-        });
+      const directRawRel = path.join('audio', 'raw', `${sceneId}_${lid}.wav`);
+      const directRawAbs = path.join(epDir, directRawRel);
+      const wavRel = String(lineInfo?.wav_file || (fs.existsSync(directRawAbs) ? directRawRel : '')).replace(/\\/g, '/');
+      const wavParts = wavRel.split('/').filter(Boolean);
+      const wavAbs = wavParts.length >= 2 ? path.join(epDir, ...wavParts) : '';
+      const wavExists = Boolean(wavAbs && fs.existsSync(wavAbs));
+      if (wavExists) readyAudioCount += 1;
+
+      const audioUrl =
+        lineInfo?.play_audio !== false && wavExists
+          ? `/api/episodes/${encodeURIComponent(safeEp)}/media/${wavParts.map(encodeURIComponent).join('/')}`
+          : '';
+
+      const rawWords = wordTimings[lid] || lineInfo?.words || [];
+      const words = resolveWordTimingsWithDisplay(disp, rawWords);
+      let visemes: Array<Record<string, any>> = [];
+      const vPath = path.join(visemesDir, `${lid}.json`);
+      if (fs.existsSync(vPath)) {
+        visemes = safeReadJson<Record<string, any>>(vPath)?.mouthCues || [];
       }
-    } else {
-      for (const dl of scene.dialogues || []) {
-        const lid = String(dl.line_id);
-        const disp = cleanText(String(dl.display_text || dl.text || dl.tts_text || ''));
-        const estDur = Math.max(2.0, Math.min(18.0, disp.length * 0.068));
-        const startSec = Number(fallbackCursor.toFixed(2));
-        const endSec = Number((fallbackCursor + estDur).toFixed(2));
+
+      let startSec = Number(lineInfo?.start_sec ?? 0);
+      let endSec = Number(lineInfo?.end_sec ?? 0);
+      if (lineInfo && endSec > startSec) {
         fallbackCursor = endSec + Number(dl.pause_after_ms ?? 350) / 1000;
-        segments.push({
-          line_id: lid,
-          speaker: dl.speaker || 'abah',
-          text: disp,
-          displayText: disp,
-          emotion: dl.emotion || 'neutral',
-          camera_focus: dl.camera_focus || null,
-          startSec,
-          endSec,
-          audioPublicPath: '',
-          playAudio: false,
-          visemes: [],
-          words: [],
-        });
+      } else {
+        const estDur = Math.max(2.0, Math.min(18.0, disp.length * 0.068));
+        startSec = Number(fallbackCursor.toFixed(2));
+        endSec = Number((fallbackCursor + estDur).toFixed(2));
+        fallbackCursor = endSec + Number(dl.pause_after_ms ?? 350) / 1000;
       }
+
+      segments.push({
+        line_id: lid,
+        speaker: dl.speaker || lineInfo?.speaker || 'abah',
+        text: disp,
+        displayText: disp,
+        ttsText,
+        emotion: dl.emotion || lineInfo?.emotion || 'neutral',
+        emotionStyle,
+        camera_focus: dl.camera_focus || lineInfo?.camera_focus || null,
+        startSec,
+        endSec,
+        audioPublicPath: audioUrl,
+        playAudio: lineInfo?.play_audio !== false && Boolean(audioUrl),
+        visemes,
+        words,
+      });
     }
 
     const durationSec = Number(tScene?.duration_sec || Math.max(3, fallbackCursor || 4));
@@ -369,15 +389,556 @@ export function buildEpisodePreviewData(episodeId: string): {
         }))
     : [];
 
+  const scenesDir = path.join(epDir, 'scenes');
+  const renderedSceneCount = fs.existsSync(scenesDir)
+    ? fs.readdirSync(scenesDir).filter((f) => /^scene_\d+_.+\.mp4$/i.test(f)).length
+    : 0;
+  const manifestScenesCount = Array.isArray(manifest.scenes) ? manifest.scenes.length : 0;
+  const hasWordTimings = fs.existsSync(path.join(epDir, 'word_timings.json'));
+  const hasVideo = fs.existsSync(path.join(epDir, 'final_episode.mp4'));
+  const statusJson = safeReadJson<Record<string, any>>(path.join(epDir, 'status.json'));
+  const allAudioComplete = totalDialogCount > 0 && readyAudioCount >= totalDialogCount;
+  const stageStates: EpisodeStageSummary = {
+    manifest: manifestScenesCount > 0 ? 'done' : 'pending',
+    audio: Boolean(timings) && allAudioComplete ? 'done' : 'pending',
+    kaggle:
+      hasWordTimings || statusJson?.stages?.['03_kaggle_burst']?.status === 'done'
+        ? 'done'
+        : 'pending',
+    render:
+      manifestScenesCount > 0 && renderedSceneCount >= manifestScenesCount ? 'done' : 'pending',
+    mix: hasVideo ? 'done' : 'pending',
+  };
+
   return {
     manifest,
     scenes: previewScenes,
     totalDurationSec: Number(totalDurationSec.toFixed(2)),
-    hasTimings: Boolean(timings),
-    hasWordTimings: fs.existsSync(path.join(epDir, 'word_timings.json')),
-    hasVideo: fs.existsSync(path.join(epDir, 'final_episode.mp4')),
+    hasTimings: Boolean(timings) && allAudioComplete,
+    hasWordTimings,
+    hasVideo,
+    stageStates,
+    kaggleKernel: (process.env.KAGGLE_KERNEL || 'thehanifz/saur-abah-burst-worker').trim(),
     assets,
   };
+}
+
+export function updateSceneManifest(
+  episodeId: string,
+  sceneId: string,
+  patch: {
+    dialogues?: Array<{
+      line_id: string;
+      display_text?: string;
+      tts_text?: string;
+      emotion?: string;
+      camera_focus?: string | null;
+    }>;
+    beats?: Array<{
+      beat_id?: string;
+      headline?: string;
+      sub_label?: string;
+      sync_keyword?: string;
+      theme?: string;
+      elements?: Array<{
+        asset_id?: string;
+        callout?: string;
+        sync_keyword?: string;
+      }>;
+    }>;
+  }
+): Record<string, any> {
+  const safeEp = validateSafeId(episodeId, 'episode_id');
+  const safeScene = validateSafeId(sceneId, 'scene_id');
+  const epDir = path.join(EPISODES_DIR, safeEp);
+  const manifestPath = path.join(epDir, 'episode_manifest.json');
+  if (!fs.existsSync(manifestPath)) {
+    throw new Error(`Manifest tidak ditemukan untuk episode "${safeEp}".`);
+  }
+  const manifest = safeReadJson<Record<string, any>>(manifestPath)!;
+  const scenes: Array<Record<string, any>> = Array.isArray(manifest.scenes) ? manifest.scenes : [];
+  const targetScene = scenes.find((s) => String(s.scene_id) === safeScene);
+  if (!targetScene) {
+    throw new Error(`Scene "${safeScene}" tidak ditemukan di episode "${safeEp}".`);
+  }
+
+  if (Array.isArray(patch.dialogues) && Array.isArray(targetScene.dialogues)) {
+    const patchMap = new Map(patch.dialogues.map((d) => [String(d.line_id), d]));
+    for (const dl of targetScene.dialogues as Array<Record<string, any>>) {
+      const upd = patchMap.get(String(dl.line_id));
+      if (!upd) continue;
+      if (typeof upd.display_text === 'string' && upd.display_text.trim()) {
+        dl.display_text = upd.display_text.trim();
+        dl.text = upd.display_text.trim();
+      }
+      if (typeof upd.tts_text === 'string' && upd.tts_text.trim()) {
+        dl.tts_text = upd.tts_text.trim();
+      }
+      if (typeof upd.emotion === 'string' && upd.emotion.trim()) {
+        dl.emotion = upd.emotion.trim();
+      }
+      if (upd.camera_focus !== undefined) {
+        if (upd.camera_focus === null || upd.camera_focus === '') {
+          delete dl.camera_focus;
+        } else {
+          dl.camera_focus = upd.camera_focus;
+        }
+      }
+    }
+  }
+
+  if (Array.isArray(patch.beats) && Array.isArray(targetScene.beats)) {
+    targetScene.beats.forEach((b: Record<string, any>, bIdx: number) => {
+      const upd = patch.beats![bIdx];
+      if (!upd) return;
+      if (typeof upd.headline === 'string') b.headline = upd.headline;
+      if (typeof upd.sub_label === 'string') b.sub_label = upd.sub_label;
+      if (typeof upd.theme === 'string' && upd.theme) b.theme = upd.theme;
+      if (typeof upd.sync_keyword === 'string') {
+        if (upd.sync_keyword.trim()) b.sync_keyword = upd.sync_keyword.trim();
+        else delete b.sync_keyword;
+      }
+      if (Array.isArray(upd.elements) && Array.isArray(b.elements)) {
+        b.elements.forEach((el: Record<string, any>, eIdx: number) => {
+          const eUpd = upd.elements![eIdx];
+          if (!eUpd) return;
+          if (typeof eUpd.asset_id === 'string' && eUpd.asset_id.trim()) {
+            el.asset_id = validateSafeId(eUpd.asset_id, 'asset_id');
+          }
+          if (typeof eUpd.callout === 'string') {
+            if (eUpd.callout.trim()) el.callout = eUpd.callout.trim();
+            else delete el.callout;
+          }
+          if (typeof eUpd.sync_keyword === 'string') {
+            if (eUpd.sync_keyword.trim()) el.sync_keyword = eUpd.sync_keyword.trim();
+            else delete el.sync_keyword;
+          }
+        });
+      }
+    });
+  }
+
+  const tmpPath = path.join(epDir, 'episode_manifest.json.tmp');
+  fs.writeFileSync(tmpPath, JSON.stringify(manifest, null, 2) + '\n', 'utf-8');
+  fs.renameSync(tmpPath, manifestPath);
+  return manifest;
+}
+
+export interface UploadAssetResult {
+  assetId: string;
+  filename: string;
+  url: string;
+  pathRel: string;
+}
+
+export function saveAssetsSpec(
+  episodeId: string,
+  assetsToGenerate: Array<Record<string, any>>
+): Record<string, any> {
+  const safeEp = validateSafeId(episodeId, 'episode_id');
+  const epDir = path.join(EPISODES_DIR, safeEp);
+  const manifestPath = path.join(epDir, 'episode_manifest.json');
+  if (!fs.existsSync(manifestPath)) {
+    throw new Error(`Manifest tidak ditemukan untuk episode "${safeEp}".`);
+  }
+  const manifest = safeReadJson<Record<string, any>>(manifestPath)!;
+  manifest.assets_to_generate = assetsToGenerate.map((a, idx) => {
+    const aid = validateSafeId(String(a.asset_id || `asset_${idx + 1}`), 'asset_id');
+    return {
+      asset_id: aid,
+      prompt: String(a.prompt || '').trim(),
+      negative_prompt: String(
+        a.negative_prompt ||
+          'cartoon, anime, blurry, watermark, text, typography, human fingers, background scenery'
+      ).trim(),
+      width: Number.isFinite(Number(a.width)) ? Number(a.width) : 1024,
+      height: Number.isFinite(Number(a.height)) ? Number(a.height) : 1024,
+    };
+  });
+  const tmpPath = path.join(epDir, 'episode_manifest.json.tmp');
+  fs.writeFileSync(tmpPath, JSON.stringify(manifest, null, 2) + '\n', 'utf-8');
+  fs.renameSync(tmpPath, manifestPath);
+  return manifest;
+}
+
+export async function processUploadedAsset(
+  episodeId: string,
+  {
+    assetId,
+    filename,
+    base64Data,
+    removeBg = false,
+  }: {
+    assetId: string;
+    filename: string;
+    base64Data: string;
+    removeBg?: boolean;
+  }
+): Promise<UploadAssetResult> {
+  const safeEp = validateSafeId(episodeId, 'episode_id');
+  const safeAsset = validateSafeId(assetId, 'asset_id');
+  const epDir = path.join(EPISODES_DIR, safeEp);
+  if (!isPathInsideDir(EPISODES_DIR, epDir) || !fs.existsSync(path.join(epDir, 'episode_manifest.json'))) {
+    throw new Error(`Episode "${safeEp}" tidak ditemukan.`);
+  }
+  const ext = path.extname(path.basename(filename || 'image.png')).toLowerCase();
+  if (!['.png', '.jpg', '.jpeg', '.webp'].includes(ext)) {
+    throw new Error('Hanya file gambar PNG, JPG, JPEG, atau WebP yang diizinkan.');
+  }
+
+  const rawB64 = String(base64Data || '').replace(/^data:image\/[a-z0-9.+-]+;base64,/i, '');
+  if (!rawB64) {
+    throw new Error('Data gambar upload kosong.');
+  }
+  const buf = Buffer.from(rawB64, 'base64');
+  if (buf.length === 0 || buf.length > 12 * 1024 * 1024) {
+    throw new Error('Ukuran file gambar harus antara 1 byte hingga 12 MB.');
+  }
+
+  const assetsDir = path.join(epDir, 'assets');
+  fs.mkdirSync(assetsDir, { recursive: true });
+  const tmpInput = path.join(assetsDir, `.upload_${safeAsset}_${Date.now()}${ext}`);
+  const finalOut = path.join(assetsDir, `${safeAsset}.png`);
+  if (!isPathInsideDir(assetsDir, tmpInput) || !isPathInsideDir(assetsDir, finalOut)) {
+    throw new Error('Path upload aset ditolak.');
+  }
+
+  const pyBin = resolveVenvPython();
+  const helperScript = path.join(SCRIPTS_DIR, 'prepare_uploaded_asset.py');
+  if (!isPathInsideDir(SCRIPTS_DIR, helperScript) || !fs.existsSync(helperScript)) {
+    throw new Error('Script prepare_uploaded_asset.py tidak ditemukan.');
+  }
+
+  fs.writeFileSync(tmpInput, buf);
+  try {
+    const args = [helperScript, '--input', tmpInput, '--output', finalOut];
+    if (removeBg) args.push('--remove-bg');
+
+    await new Promise<void>((resolve, reject) => {
+      const proc = spawn(pyBin, args, {
+        cwd: SAUR_ABAH_ROOT,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      let errOut = '';
+      proc.stderr?.on('data', (b: Buffer) => (errOut += b.toString('utf8')));
+      proc.stdout?.on('data', (b: Buffer) => (errOut += b.toString('utf8')));
+      proc.on('error', reject);
+      proc.on('exit', (code) => {
+        if (code === 0) resolve();
+        else reject(new Error(errOut.trim() || `Validasi gambar upload gagal (exit=${code}).`));
+      });
+    });
+
+    return {
+      assetId: safeAsset,
+      filename: `${safeAsset}.png`,
+      url: `/api/episodes/${encodeURIComponent(safeEp)}/media/assets/${encodeURIComponent(`${safeAsset}.png`)}?t=${Date.now()}`,
+      pathRel: `assets/${safeAsset}.png`,
+    };
+  } finally {
+    if (fs.existsSync(tmpInput)) {
+      fs.unlinkSync(tmpInput);
+    }
+  }
+}
+
+export interface UploadAudioResult {
+  sceneId: string;
+  lineId: string;
+  wavFile: string;
+  durationSec: number;
+  readyLines: number;
+  totalLines: number;
+  allComplete: boolean;
+}
+
+export async function processUploadedAudio(
+  episodeId: string,
+  {
+    sceneId,
+    lineId,
+    filename,
+    base64Data,
+  }: {
+    sceneId: string;
+    lineId: string;
+    filename: string;
+    base64Data: string;
+  }
+): Promise<UploadAudioResult> {
+  const safeEp = validateSafeId(episodeId, 'episode_id');
+  const safeScene = validateSafeId(sceneId, 'scene_id');
+  const safeLine = validateSafeId(lineId, 'line_id');
+  const epDir = path.join(EPISODES_DIR, safeEp);
+  if (!isPathInsideDir(EPISODES_DIR, epDir) || !fs.existsSync(path.join(epDir, 'episode_manifest.json'))) {
+    throw new Error(`Episode "${safeEp}" tidak ditemukan.`);
+  }
+
+  const ext = path.extname(path.basename(filename || 'audio.wav')).toLowerCase();
+  if (!['.wav', '.mp3', '.m4a', '.aac', '.ogg', '.flac', '.webm'].includes(ext)) {
+    throw new Error('Hanya file audio WAV, MP3, M4A, OGG, AAC, FLAC, atau WebM yang diizinkan.');
+  }
+
+  const rawB64 = String(base64Data || '').replace(/^data:[^;]+;base64,/i, '');
+  if (!rawB64) {
+    throw new Error('Data file audio upload kosong.');
+  }
+  const buf = Buffer.from(rawB64, 'base64');
+  if (buf.length === 0 || buf.length > 20 * 1024 * 1024) {
+    throw new Error('Ukuran file audio harus antara 1 byte hingga 20 MB.');
+  }
+
+  const rawDir = path.join(epDir, 'audio', 'raw');
+  fs.mkdirSync(rawDir, { recursive: true });
+  const tmpInput = path.join(rawDir, `.upload_${safeScene}_${safeLine}_${Date.now()}${ext}`);
+  if (!isPathInsideDir(rawDir, tmpInput)) {
+    throw new Error('Path upload audio ditolak.');
+  }
+
+  const pyBin = resolveVenvPython();
+  const helperScript = path.join(SCRIPTS_DIR, 'prepare_uploaded_audio.py');
+  if (!isPathInsideDir(SCRIPTS_DIR, helperScript) || !fs.existsSync(helperScript)) {
+    throw new Error('Script prepare_uploaded_audio.py tidak ditemukan.');
+  }
+
+  fs.writeFileSync(tmpInput, buf);
+  try {
+    const outJson = await new Promise<string>((resolve, reject) => {
+      const proc = spawn(
+        SAFE_RUN_SH,
+        [
+          pyBin,
+          helperScript,
+          '--episode-id',
+          safeEp,
+          '--scene-id',
+          safeScene,
+          '--line-id',
+          safeLine,
+          '--input',
+          tmpInput,
+        ],
+        {
+          cwd: SAUR_ABAH_ROOT,
+          stdio: ['ignore', 'pipe', 'pipe'],
+        }
+      );
+      let stdout = '';
+      let stderr = '';
+      proc.stdout?.on('data', (b: Buffer) => (stdout += b.toString('utf8')));
+      proc.stderr?.on('data', (b: Buffer) => (stderr += b.toString('utf8')));
+      proc.on('error', reject);
+      proc.on('exit', (code) => {
+        if (code === 0) resolve(stdout.trim());
+        else reject(new Error(stderr.trim() || stdout.trim() || `Konversi audio gagal (exit=${code}).`));
+      });
+    });
+
+    const parsed = JSON.parse(outJson.split(/\r?\n/).pop() || '{}') as Record<string, any>;
+    return {
+      sceneId: safeScene,
+      lineId: safeLine,
+      wavFile: String(parsed.wav_file || `audio/raw/${safeScene}_${safeLine}.wav`),
+      durationSec: Number(parsed.duration_sec || 0),
+      readyLines: Number(parsed.ready_lines || 0),
+      totalLines: Number(parsed.total_lines || 0),
+      allComplete: Boolean(parsed.all_complete),
+    };
+  } finally {
+    if (fs.existsSync(tmpInput)) {
+      fs.unlinkSync(tmpInput);
+    }
+  }
+}
+
+export const DRAFT_MANIFEST_PATH = path.join(
+  SAUR_ABAH_ROOT,
+  'studio-web',
+  '.draft',
+  'draft_manifest.json'
+);
+
+export function readDraftManifest(): Record<string, any> | null {
+  return safeReadJson<Record<string, any>>(DRAFT_MANIFEST_PATH);
+}
+
+export function writeDraftManifest(draft: Record<string, any>): Record<string, any> {
+  const dir = path.dirname(DRAFT_MANIFEST_PATH);
+  fs.mkdirSync(dir, { recursive: true });
+  const tmpPath = `${DRAFT_MANIFEST_PATH}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(draft, null, 2) + '\n', 'utf-8');
+  fs.renameSync(tmpPath, DRAFT_MANIFEST_PATH);
+  return draft;
+}
+
+export function clearDraftManifest(): void {
+  if (fs.existsSync(DRAFT_MANIFEST_PATH)) {
+    fs.unlinkSync(DRAFT_MANIFEST_PATH);
+  }
+}
+
+export function generateUniqueEpisodeId(title: string): string {
+  fs.mkdirSync(EPISODES_DIR, { recursive: true });
+  let maxNum = 0;
+  for (const d of fs.readdirSync(EPISODES_DIR, { withFileTypes: true })) {
+    if (!d.isDirectory()) continue;
+    const m = /^ep(\d+)/i.exec(d.name);
+    if (m) {
+      const n = Number(m[1]);
+      if (Number.isFinite(n) && n > maxNum) maxNum = n;
+    }
+  }
+  const nextNum = String(maxNum + 1).padStart(3, '0');
+  const slug =
+    String(title || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 42) || 'cerita_baru';
+
+  const baseId = validateSafeId(`ep${nextNum}_${slug}`, 'episode_id');
+  if (!fs.existsSync(path.join(EPISODES_DIR, baseId))) {
+    return baseId;
+  }
+  for (let suffix = 2; suffix < 100; suffix += 1) {
+    const cand = validateSafeId(`${baseId.slice(0, 56)}_${suffix}`, 'episode_id');
+    if (!fs.existsSync(path.join(EPISODES_DIR, cand))) {
+      return cand;
+    }
+  }
+  throw new Error('Gagal membuat episode_id unik.');
+}
+
+function normalizeScriptScenes(
+  scenesIn: Array<Record<string, any>>,
+  existingScenes: Array<Record<string, any>> = []
+): Array<Record<string, any>> {
+  const existingById = new Map(existingScenes.map((s) => [String(s.scene_id), s]));
+  return scenesIn.map((sc, sIdx) => {
+    const sid = validateSafeId(String(sc.scene_id || `s${String(sIdx + 1).padStart(2, '0')}`), 'scene_id');
+    const prev = existingById.get(sid) || {};
+    const type = sc.type === 'motion_graphic' ? 'motion_graphic' : 'studio_podcast';
+    const dialogues = (Array.isArray(sc.dialogues) ? sc.dialogues : []).map(
+      (dl: Record<string, any>, dIdx: number) => {
+        const lid = validateSafeId(
+          String(dl.line_id || `${sid}_d${String(dIdx + 1).padStart(2, '0')}`),
+          'line_id'
+        );
+        const speaker = String(dl.speaker || 'abah').toLowerCase() === 'cucu' ? 'cucu' : 'abah';
+        const disp = String(dl.display_text || dl.text || dl.tts_text || '').trim();
+        const tts = String(dl.tts_text || dl.text || dl.display_text || '').trim();
+        if (!disp && !tts) {
+          throw new Error(`Dialog ${sid}/${lid} tidak boleh kosong.`);
+        }
+        return {
+          ...dl,
+          line_id: lid,
+          speaker,
+          emotion: String(dl.emotion || 'neutral').trim() || 'neutral',
+          tts_text: tts || disp,
+          display_text: disp || tts,
+          text: disp || tts,
+          pause_after_ms: Number.isFinite(Number(dl.pause_after_ms))
+            ? Math.max(0, Math.min(5000, Number(dl.pause_after_ms)))
+            : 350,
+        };
+      }
+    );
+    if (dialogues.length === 0) {
+      throw new Error(`Scene ${sid} wajib memiliki minimal 1 dialog.`);
+    }
+    const merged: Record<string, any> = {
+      ...prev,
+      ...sc,
+      scene_id: sid,
+      type,
+      dialogues,
+    };
+    if (type === 'studio_podcast') {
+      merged.camera = merged.camera || 'speaker_locked';
+      merged.camera_mode = merged.camera_mode || 'speaker_locked';
+    } else {
+      merged.bg_theme = merged.bg_theme || 'paper_warm';
+    }
+    return merged;
+  });
+}
+
+export function approveDraftScript({
+  title,
+  scenes,
+  assets_to_generate,
+  resolution,
+}: {
+  title: string;
+  scenes: Array<Record<string, any>>;
+  assets_to_generate?: Array<Record<string, any>>;
+  resolution?: [number, number];
+}): { episodeId: string; manifest: Record<string, any> } {
+  const cleanTitle = String(title || '').trim() || 'Cerita Baru dari Abah';
+  const episodeId = generateUniqueEpisodeId(cleanTitle);
+  const epDir = path.join(EPISODES_DIR, episodeId);
+  fs.mkdirSync(epDir, { recursive: true });
+
+  const normalizedScenes = normalizeScriptScenes(scenes);
+  const isVertical =
+    Array.isArray(resolution) &&
+    resolution.length === 2 &&
+    Number(resolution[0]) === 1080 &&
+    Number(resolution[1]) === 1920;
+  const manifest = {
+    episode_id: episodeId,
+    title: cleanTitle,
+    fps: 24,
+    resolution: isVertical ? [1080, 1920] : [1920, 1080],
+    assets_to_generate: Array.isArray(assets_to_generate) ? assets_to_generate : [],
+    scenes: normalizedScenes,
+  };
+  const manifestPath = path.join(epDir, 'episode_manifest.json');
+  const tmpPath = path.join(epDir, 'episode_manifest.json.tmp');
+  fs.writeFileSync(tmpPath, JSON.stringify(manifest, null, 2) + '\n', 'utf-8');
+  fs.renameSync(tmpPath, manifestPath);
+  clearDraftManifest();
+  return { episodeId, manifest };
+}
+
+export function updateEpisodeScript(
+  episodeId: string,
+  {
+    title,
+    scenes,
+    resolution,
+  }: {
+    title?: string;
+    scenes: Array<Record<string, any>>;
+    resolution?: [number, number];
+  }
+): Record<string, any> {
+  const safeEp = validateSafeId(episodeId, 'episode_id');
+  const epDir = path.join(EPISODES_DIR, safeEp);
+  const manifestPath = path.join(epDir, 'episode_manifest.json');
+  if (!fs.existsSync(manifestPath)) {
+    throw new Error(`Manifest tidak ditemukan untuk episode "${safeEp}".`);
+  }
+  const manifest = safeReadJson<Record<string, any>>(manifestPath)!;
+  const existingScenes: Array<Record<string, any>> = Array.isArray(manifest.scenes)
+    ? manifest.scenes
+    : [];
+  manifest.title = String(title || manifest.title || safeEp).trim();
+  if (
+    Array.isArray(resolution) &&
+    resolution.length === 2 &&
+    ((Number(resolution[0]) === 1920 && Number(resolution[1]) === 1080) ||
+      (Number(resolution[0]) === 1080 && Number(resolution[1]) === 1920))
+  ) {
+    manifest.resolution = [Number(resolution[0]), Number(resolution[1])];
+  }
+  manifest.scenes = normalizeScriptScenes(scenes, existingScenes);
+
+  const tmpPath = path.join(epDir, 'episode_manifest.json.tmp');
+  fs.writeFileSync(tmpPath, JSON.stringify(manifest, null, 2) + '\n', 'utf-8');
+  fs.renameSync(tmpPath, manifestPath);
+  return manifest;
 }
 
 export function createEpisodeScaffold(episodeId: string, title: string): Record<string, any> {
@@ -476,18 +1037,62 @@ class PipelineRunner {
     }
   }
 
-  private appendLog(episodeId: string, line: string): void {
+  private appendLog(
+    episodeId: string,
+    line: string,
+    stepRange?: { startPct: number; endPct: number }
+  ): void {
     const clean = line.replace(/\r/g, '').trimEnd();
     if (!clean) return;
     const cur = this.getState(episodeId);
     const logs = [...cur.logs.slice(-140), clean];
-    this.updateState(episodeId, { logs });
+    const patch: Partial<PipelineJobState> = { logs };
+
+    const progMatch = /^(?:\[PROGRESS\s+(\d+)\/(\d+)\]\s*(.*)|\[(\d+)\/(\d+)\]\s+(.+))$/.exec(clean);
+    if (progMatch && stepRange) {
+      const doneNum = Number(progMatch[1] || progMatch[4]);
+      const totalNum = Math.max(1, Number(progMatch[2] || progMatch[5]));
+      const detail = (progMatch[3] || progMatch[6] || '').trim();
+      const ratio = Math.max(0, Math.min(1, doneNum / totalNum));
+      const span = Math.max(1, stepRange.endPct - stepRange.startPct);
+      const interpolated = Math.min(99, Math.round(stepRange.startPct + ratio * span));
+      if (interpolated > cur.progress) {
+        patch.progress = interpolated;
+      }
+      if (detail) {
+        patch.statusMessage = `${detail} (${doneNum}/${totalNum})`;
+      }
+    }
+
+    this.updateState(episodeId, patch);
   }
 
   private buildStageCommands(
     episodeId: string,
-    target: PipelineStageTarget
+    target: PipelineStageTarget,
+    options?: {
+      sceneId?: string;
+      kaggleResume?: boolean;
+      assetsOnly?: boolean;
+      bgmDb?: number;
+      roomToneDb?: number;
+    }
   ): Array<{ stage: string; pct: number; script: string; args: string[] }> {
+    const safeScene = options?.sceneId ? validateSafeId(options.sceneId, 'scene_id') : undefined;
+    const kaggleArgs = ['--episode-id', episodeId];
+    if (options?.kaggleResume) kaggleArgs.push('--resume');
+    if (options?.assetsOnly) kaggleArgs.push('--assets-only');
+
+    const mixArgs = ['--episode-id', episodeId];
+    if (typeof options?.bgmDb === 'number' && Number.isFinite(options.bgmDb)) {
+      const clampedBgm = Math.max(-45, Math.min(0, options.bgmDb));
+      mixArgs.push('--bgm-db', String(clampedBgm));
+    }
+    if (typeof options?.roomToneDb === 'number' && Number.isFinite(options.roomToneDb)) {
+      const clampedRt = Math.max(-60, Math.min(-15, options.roomToneDb));
+      mixArgs.push('--room-tone-db', String(clampedRt));
+    }
+
     const map: Record<string, { stage: string; pct: number; script: string; args: string[] }> = {
       manifest: {
         stage: '01_manifest',
@@ -505,7 +1110,7 @@ class PipelineRunner {
         stage: '03_kaggle_burst',
         pct: 60,
         script: '03_kaggle_burst.py',
-        args: ['--episode-id', episodeId],
+        args: kaggleArgs,
       },
       render: {
         stage: '04_render_scenes',
@@ -517,11 +1122,50 @@ class PipelineRunner {
         stage: '05_final_mix',
         pct: 100,
         script: '05_final_mix.py',
-        args: ['--episode-id', episodeId],
+        args: mixArgs,
       },
     };
     if (target === 'full') {
       return [map.manifest, map.audio, map.kaggle, map.render, map.mix];
+    }
+    if (target === 'scene_audio') {
+      if (!safeScene) throw new Error('sceneId wajib diisi untuk render suara per scene.');
+      return [
+        {
+          stage: `02_audio_base (${safeScene})`,
+          pct: 100,
+          script: '02_audio_base.py',
+          args: ['--episode-id', episodeId, '--engine', 'auto', '--scene', safeScene, '--force'],
+        },
+      ];
+    }
+    if (target === 'scene_render') {
+      if (!safeScene) throw new Error('sceneId wajib diisi untuk rakit video per scene.');
+      return [
+        {
+          stage: `04_render_scenes (${safeScene})`,
+          pct: 100,
+          script: '04_render_scenes.py',
+          args: ['--episode-id', episodeId, '--engine', 'fast', '--scene', safeScene, '--force'],
+        },
+      ];
+    }
+    if (target === 'scene_full') {
+      if (!safeScene) throw new Error('sceneId wajib diisi untuk perbarui & render scene.');
+      return [
+        {
+          stage: `02_audio_base (${safeScene})`,
+          pct: 45,
+          script: '02_audio_base.py',
+          args: ['--episode-id', episodeId, '--engine', 'auto', '--scene', safeScene, '--force'],
+        },
+        {
+          stage: `04_render_scenes (${safeScene})`,
+          pct: 100,
+          script: '04_render_scenes.py',
+          args: ['--episode-id', episodeId, '--engine', 'fast', '--scene', safeScene, '--force'],
+        },
+      ];
     }
     return [map[target]];
   }
@@ -529,7 +1173,8 @@ class PipelineRunner {
   private runPythonGuarded(
     episodeId: string,
     scriptName: string,
-    scriptArgs: string[]
+    scriptArgs: string[],
+    stepRange?: { startPct: number; endPct: number }
   ): Promise<void> {
     const pyBin = resolveVenvPython();
     const scriptPath = path.join(SCRIPTS_DIR, scriptName);
@@ -538,15 +1183,16 @@ class PipelineRunner {
     }
 
     return new Promise((resolve, reject) => {
-      const child = spawn(SAFE_RUN_SH, [pyBin, scriptPath, ...scriptArgs], {
+      const child = spawn(SAFE_RUN_SH, [pyBin, '-u', scriptPath, ...scriptArgs], {
         cwd: path.dirname(SCRIPTS_DIR),
+        env: { ...process.env, PYTHONUNBUFFERED: '1' },
         stdio: ['ignore', 'pipe', 'pipe'],
       });
       this.activeChild = child;
 
       const onData = (buf: Buffer) => {
         for (const l of buf.toString('utf8').split(/\r?\n/)) {
-          this.appendLog(episodeId, l);
+          this.appendLog(episodeId, l, stepRange);
         }
       };
       child.stdout?.on('data', onData);
@@ -609,16 +1255,59 @@ class PipelineRunner {
     }
   }
 
-  enqueue(episodeId: string, target: PipelineStageTarget): PipelineJobState {
+  async resetKaggleQueue(): Promise<{ ok: boolean; output: string }> {
+    const kernelSlug = (process.env.KAGGLE_KERNEL || 'thehanifz/saur-abah-burst-worker').trim();
+    if (!/^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+$/.test(kernelSlug)) {
+      throw new Error('Slug KAGGLE_KERNEL tidak valid.');
+    }
+    const venvKaggle = path.join(SAUR_ABAH_ROOT, '.venv', 'bin', 'kaggle');
+    const cli = fs.existsSync(venvKaggle) ? venvKaggle : 'kaggle';
+
+    const env = { ...process.env };
+    if (!env.KAGGLE_API_TOKEN && env.KAGGLE_WORKER_TOKEN?.startsWith('KGAT_')) {
+      env.KAGGLE_API_TOKEN = env.KAGGLE_WORKER_TOKEN;
+    }
+
+    return new Promise((resolve, reject) => {
+      const proc = spawn(cli, ['kernels', 'delete', '-y', kernelSlug], {
+        cwd: SAUR_ABAH_ROOT,
+        env,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      let out = '';
+      proc.stdout?.on('data', (b: Buffer) => (out += b.toString('utf8')));
+      proc.stderr?.on('data', (b: Buffer) => (out += b.toString('utf8')));
+      proc.on('error', reject);
+      proc.on('exit', (code) => {
+        if (code === 0 || out.toLowerCase().includes('not found')) {
+          resolve({ ok: true, output: out.trim() || `Antrean kernel ${kernelSlug} sudah bersih.` });
+        } else {
+          reject(new Error(out.trim() || `Gagal mereset antrean Kaggle (exit=${code}).`));
+        }
+      });
+    });
+  }
+
+  enqueue(
+    episodeId: string,
+    target: PipelineStageTarget,
+    options?: {
+      sceneId?: string;
+      kaggleResume?: boolean;
+      assetsOnly?: boolean;
+      bgmDb?: number;
+      roomToneDb?: number;
+    }
+  ): PipelineJobState {
     const safeEp = validateSafeId(episodeId, 'episode_id');
     if (this.activeEpisodeId) {
       throw new Error(
-        `Antrean LXC sedang mengeksekusi "${this.activeEpisodeId}". Tunggu selesai atau batalkan dulu.`
+        `Proses lain untuk "${this.activeEpisodeId}" sedang berjalan. Tunggu selesai atau batalkan dulu.`
       );
     }
     this.activeEpisodeId = safeEp;
     this.cancelRequested = false;
-    const steps = this.buildStageCommands(safeEp, target);
+    const steps = this.buildStageCommands(safeEp, target, options);
 
     this.updateState(safeEp, {
       running: true,
@@ -632,15 +1321,18 @@ class PipelineRunner {
 
     void (async () => {
       try {
-        for (const step of steps) {
+        for (let idx = 0; idx < steps.length; idx += 1) {
+          const step = steps[idx];
           if (this.cancelRequested) break;
+          const startPct = idx === 0 ? 5 : steps[idx - 1].pct;
+          const endPct = steps.length === 1 ? 100 : step.pct;
           this.updateState(safeEp, {
             stage: step.stage,
             statusMessage: `Menjalankan ${step.script}...`,
           });
           this.appendLog(safeEp, `=== START ${step.stage} ===`);
-          await this.runPythonGuarded(safeEp, step.script, step.args);
-          this.updateState(safeEp, { progress: step.pct });
+          await this.runPythonGuarded(safeEp, step.script, step.args, { startPct, endPct });
+          this.updateState(safeEp, { progress: endPct });
         }
         this.updateState(safeEp, {
           running: false,

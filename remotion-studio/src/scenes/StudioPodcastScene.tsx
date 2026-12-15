@@ -47,7 +47,12 @@ function getTargetCameraAt(
   return 'wide';
 }
 
-function getCameraCoords(cam: ResolvedCam): [number, number, number] {
+function getCameraCoords(cam: ResolvedCam, isVertical: boolean): [number, number, number] {
+  if (isVertical) {
+    if (cam === 'closeup_abah') return [390, 20, 1.08];
+    if (cam === 'closeup_cucu') return [-390, 20, 1.08];
+    return [0, 0, 1.0];
+  }
   if (cam === 'closeup_abah') return [125, 24, 1.15];
   if (cam === 'closeup_cucu') return [-125, 24, 1.15];
   return [0, 0, 1.0];
@@ -69,25 +74,35 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
   segments,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const isVertical = width < height;
   const currentSec = frame / fps;
 
   const activeSegment = segments.find(
     (s) => currentSec >= s.startSec && currentSec <= s.endSec
   );
 
-  // Dynamic framing: wide default, smooth 9-frame ease-in-out 1.15x zoom on emphasis/punchline
+  // Dynamic framing: wide default on 16:9, active speaker focus on 9:16 vertical, smooth 9-frame ease-in-out
+  const effectiveDefaultPreset = (tSec: number): ResolvedCam => {
+    if (isVertical) {
+      const active = segments.find((s) => tSec >= s.startSec && tSec <= s.endSec);
+      if (active) return active.speaker === 'abah' ? 'closeup_abah' : 'closeup_cucu';
+      return 'wide';
+    }
+    return getTargetCameraAt(segments, tSec, camera, camera_mode);
+  };
+
   const transitionFrames = 9;
-  let curCoords = getCameraCoords(getTargetCameraAt(segments, 0, camera, camera_mode));
+  let curCoords = getCameraCoords(effectiveDefaultPreset(0), isVertical);
   let fromCoords = curCoords;
   let toCoords = curCoords;
-  let activePreset = getTargetCameraAt(segments, 0, camera, camera_mode);
+  let activePreset = effectiveDefaultPreset(0);
   let transFrame = transitionFrames;
   for (let fi = 0; fi <= frame; fi += 1) {
-    const preset = getTargetCameraAt(segments, fi / fps, camera, camera_mode);
+    const preset = effectiveDefaultPreset(fi / fps);
     if (preset !== activePreset) {
       fromCoords = curCoords;
-      toCoords = getCameraCoords(preset);
+      toCoords = getCameraCoords(preset, isVertical);
       activePreset = preset;
       transFrame = 0;
     }
@@ -146,7 +161,12 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
           transformOrigin: 'center center',
         }}
       >
-        <svg viewBox="0 0 1920 1080" width="1920" height="1080">
+        <svg
+          viewBox="0 0 1920 1080"
+          width="100%"
+          height="100%"
+          preserveAspectRatio={isVertical ? 'xMidYMid slice' : 'xMidYMid meet'}
+        >
           <defs>
             <radialGradient id="warmLamp" cx="50%" cy="18%" r="65%">
               <stop offset="0%" stopColor="#ffcf87" stopOpacity={0.42 * lampPulse} />
@@ -305,17 +325,17 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
         <div
           style={{
             position: 'absolute',
-            bottom: 44,
+            bottom: isVertical ? 140 : 44,
             left: '50%',
             transform: 'translateX(-50%)',
-            maxWidth: 1380,
+            maxWidth: isVertical ? '88%' : 1380,
             backgroundColor: 'rgba(18, 12, 9, 0.84)',
             border: '1px solid rgba(246, 213, 159, 0.25)',
             borderRadius: 16,
             padding: '16px 28px',
             color: '#faf4ea',
             fontFamily: 'sans-serif',
-            fontSize: 30,
+            fontSize: isVertical ? 34 : 30,
             lineHeight: 1.35,
             textAlign: 'center',
           }}

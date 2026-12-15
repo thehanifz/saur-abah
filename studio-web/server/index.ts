@@ -13,12 +13,29 @@ import {
   isPathInsideDir,
   validateSafeId,
 } from './config';
-import { acpManager } from './acp/acpManager';
 import {
+  acpManager,
+  clearAcpHistory,
+  migrateDraftHistoryToEpisode,
+  readAcpHistory,
+  type AcpModeForm,
+  type AcpTaskMode,
+} from './acp/acpManager';
+import {
+  approveDraftScript,
   buildEpisodePreviewData,
+  clearDraftManifest,
   createEpisodeScaffold,
+  generateUniqueEpisodeId,
   listEpisodes,
   pipelineRunner,
+  processUploadedAsset,
+  processUploadedAudio,
+  readDraftManifest,
+  saveAssetsSpec,
+  updateEpisodeScript,
+  updateSceneManifest,
+  writeDraftManifest,
   type PipelineStageTarget,
 } from './pipelineRunner';
 
@@ -29,7 +46,12 @@ const VALID_TARGETS = new Set<PipelineStageTarget>([
   'render',
   'mix',
   'full',
+  'scene_audio',
+  'scene_render',
+  'scene_full',
 ]);
+
+const VALID_ACP_MODES = new Set<AcpTaskMode>(['script', 'visual', 'scene_revision']);
 
 // Server-generated signing key for HttpOnly session cookies when WEB_STUDIO_TOKEN is active
 const COOKIE_NAME = 'saur_abah_session';
@@ -62,7 +84,7 @@ function timingSafeStrEqual(a: string, b: string): boolean {
 
 export function createStudioApp(): express.Express {
   const app = express();
-  app.use(express.json({ limit: '2mb' }));
+  app.use(express.json({ limit: '30mb' }));
 
   const authRequired = Boolean(WEB_STUDIO_TOKEN) || HOST !== '127.0.0.1';
   if (authRequired && !WEB_STUDIO_TOKEN) {
@@ -145,10 +167,162 @@ export function createStudioApp(): express.Express {
 
   app.post('/api/episodes', requireAuth, (req, res) => {
     try {
-      const episodeId = String(req.body?.episodeId || '').trim();
       const title = String(req.body?.title || '').trim();
+      const rawEpId = String(req.body?.episodeId || '').trim();
+      const episodeId = rawEpId || generateUniqueEpisodeId(title);
       const manifest = createEpisodeScaffold(episodeId, title);
       res.status(201).json({ episodeId: manifest.episode_id, manifest });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.get('/api/draft', requireAuth, (_req, res) => {
+    res.json({ draft: readDraftManifest() });
+  });
+
+  app.put('/api/draft', requireAuth, (req, res) => {
+    try {
+      const draft = req.body?.draft;
+      if (!draft || typeof draft !== 'object' || Array.isArray(draft)) {
+        res.status(400).json({ error: 'Format draf naskah tidak valid.' });
+        return;
+      }
+      res.json({ draft: writeDraftManifest(draft as Record<string, any>) });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.delete('/api/draft', requireAuth, async (_req, res) => {
+    clearDraftManifest();
+    clearAcpHistory({ isDraft: true });
+    await acpManager.stopSession('draft_new').catch(() => {});
+    res.json({ ok: true });
+  });
+
+  app.post('/api/episodes/approve', requireAuth, async (req, res) => {
+    try {
+      const title = String(req.body?.title || '').trim();
+      const scenes = req.body?.scenes;
+      const assetsToGen = req.body?.assets_to_generate;
+      const resolution = Array.isArray(req.body?.resolution) ? req.body.resolution : undefined;
+      const startAudio = Boolean(req.body?.startAudio);
+      if (!Array.isArray(scenes) || scenes.length === 0) {
+        res.status(400).json({ error: 'Naskah wajib memiliki minimal 1 scene sebelum disetujui.' });
+        return;
+      }
+      const { episodeId } = approveDraftScript({
+        title,
+        scenes,
+        assets_to_generate: Array.isArray(assetsToGen) ? assetsToGen : undefined,
+        resolution: resolution as [number, number] | undefined,
+      });
+      migrateDraftHistoryToEpisode(episodeId);
+      const validation = await pipelineRunner.runManifestCheck(episodeId);
+      let pipeline = pipelineRunner.getState(episodeId);
+      if (startAudio) {
+        pipeline = pipelineRunner.enqueue(episodeId, 'audio');
+      }
+      res.status(201).json({
+        episodeId,
+        ok: validation.ok,
+        validationLogs: validation.logs,
+        preview: buildEpisodePreviewData(episodeId),
+        pipeline,
+      });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.put('/api/episodes/:id/script', requireAuth, async (req, res) => {
+    try {
+      const safeEp = validateSafeId(String(req.params.id), 'episode_id');
+      const title = req.body?.title ? String(req.body.title) : undefined;
+      const scenes = req.body?.scenes;
+      const resolution = Array.isArray(req.body?.resolution) ? req.body.resolution : undefined;
+      if (!Array.isArray(scenes) || scenes.length === 0) {
+        res.status(400).json({ error: 'Naskah wajib memiliki minimal 1 scene.' });
+        return;
+      }
+      updateEpisodeScript(safeEp, {
+        title,
+        scenes,
+        resolution: resolution as [number, number] | undefined,
+      });
+      const validation = await pipelineRunner.runManifestCheck(safeEp);
+      res.json({
+        ok: validation.ok,
+        validationLogs: validation.logs,
+        preview: buildEpisodePreviewData(safeEp),
+      });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.put('/api/episodes/:id/assets-spec', requireAuth, async (req, res) => {
+    try {
+      const safeEp = validateSafeId(String(req.params.id), 'episode_id');
+      const list = req.body?.assets_to_generate;
+      if (!Array.isArray(list)) {
+        res.status(400).json({ error: 'assets_to_generate wajib berupa array.' });
+        return;
+      }
+      saveAssetsSpec(safeEp, list as Array<Record<string, any>>);
+      const validation = await pipelineRunner.runManifestCheck(safeEp);
+      res.json({
+        ok: validation.ok,
+        validationLogs: validation.logs,
+        preview: buildEpisodePreviewData(safeEp),
+      });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post('/api/episodes/:id/assets/upload', requireAuth, async (req, res) => {
+    try {
+      const safeEp = validateSafeId(String(req.params.id), 'episode_id');
+      const assetId = validateSafeId(String(req.body?.assetId || ''), 'asset_id');
+      const filename = String(req.body?.filename || 'upload.png');
+      const base64Data = String(req.body?.base64Data || '');
+      const removeBg = Boolean(req.body?.removeBg);
+      const uploaded = await processUploadedAsset(safeEp, {
+        assetId,
+        filename,
+        base64Data,
+        removeBg,
+      });
+      res.status(201).json({
+        ok: true,
+        asset: uploaded,
+        preview: buildEpisodePreviewData(safeEp),
+      });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post('/api/episodes/:id/audio/upload', requireAuth, async (req, res) => {
+    try {
+      const safeEp = validateSafeId(String(req.params.id), 'episode_id');
+      const sceneId = validateSafeId(String(req.body?.sceneId || ''), 'scene_id');
+      const lineId = validateSafeId(String(req.body?.lineId || ''), 'line_id');
+      const filename = String(req.body?.filename || 'audio.wav');
+      const base64Data = String(req.body?.base64Data || '');
+      const uploaded = await processUploadedAudio(safeEp, {
+        sceneId,
+        lineId,
+        filename,
+        base64Data,
+      });
+      res.status(201).json({
+        ok: true,
+        audio: uploaded,
+        preview: buildEpisodePreviewData(safeEp),
+      });
     } catch (err) {
       res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
     }
@@ -186,6 +360,27 @@ export function createStudioApp(): express.Express {
 
       const validation = await pipelineRunner.runManifestCheck(safeEp);
       res.json({ ok: validation.ok, validationLogs: validation.logs, preview: buildEpisodePreviewData(safeEp) });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.put('/api/episodes/:id/scenes/:sceneId', requireAuth, async (req, res) => {
+    try {
+      const safeEp = validateSafeId(String(req.params.id), 'episode_id');
+      const safeScene = validateSafeId(String(req.params.sceneId), 'scene_id');
+      const patch = req.body;
+      if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
+        res.status(400).json({ error: 'Body pembaruan scene tidak valid.' });
+        return;
+      }
+      updateSceneManifest(safeEp, safeScene, patch);
+      const validation = await pipelineRunner.runManifestCheck(safeEp);
+      res.json({
+        ok: validation.ok,
+        validationLogs: validation.logs,
+        preview: buildEpisodePreviewData(safeEp),
+      });
     } catch (err) {
       res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
     }
@@ -254,14 +449,40 @@ export function createStudioApp(): express.Express {
     try {
       const safeEp = validateSafeId(String(req.params.id), 'episode_id');
       const target = String(req.body?.target || '') as PipelineStageTarget;
+      const sceneIdRaw = req.body?.sceneId ? validateSafeId(String(req.body.sceneId), 'scene_id') : undefined;
+      const kaggleResume = Boolean(req.body?.kaggleResume);
+      const assetsOnly = Boolean(req.body?.assetsOnly);
+      const bgmDb =
+        req.body?.bgmDb !== undefined && req.body?.bgmDb !== null && req.body?.bgmDb !== ''
+          ? Number(req.body.bgmDb)
+          : undefined;
+      const roomToneDb =
+        req.body?.roomToneDb !== undefined && req.body?.roomToneDb !== null && req.body?.roomToneDb !== ''
+          ? Number(req.body.roomToneDb)
+          : undefined;
       if (!VALID_TARGETS.has(target)) {
         res.status(400).json({ error: 'Target stage pipeline tidak valid.' });
         return;
       }
-      const state = pipelineRunner.enqueue(safeEp, target);
+      const state = pipelineRunner.enqueue(safeEp, target, {
+        sceneId: sceneIdRaw,
+        kaggleResume,
+        assetsOnly,
+        bgmDb,
+        roomToneDb,
+      });
       res.json({ pipeline: state });
     } catch (err) {
       res.status(409).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post('/api/kaggle/reset', requireAuth, async (_req, res) => {
+    try {
+      const result = await pipelineRunner.resetKaggleQueue();
+      res.json(result);
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
     }
   });
 
@@ -292,7 +513,38 @@ export function createStudioApp(): express.Express {
     }
   });
 
-  // --- agy acp AI Director endpoints ---
+  // --- AI Co-Director endpoints ---
+  app.get('/api/acp/history', requireAuth, (req, res) => {
+    try {
+      const isDraft = req.query.isDraft === '1' || req.query.isDraft === 'true' || !req.query.episodeId;
+      const episodeId = req.query.episodeId
+        ? validateSafeId(String(req.query.episodeId), 'episodeId')
+        : undefined;
+      const data = readAcpHistory({ episodeId, isDraft });
+      res.json(data);
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post('/api/acp/clear', requireAuth, async (req, res) => {
+    try {
+      const isDraft = Boolean(req.body?.isDraft) || !req.body?.episodeId;
+      const episodeId = req.body?.episodeId
+        ? validateSafeId(String(req.body.episodeId), 'episodeId')
+        : undefined;
+      const sessionKey = validateSafeId(
+        String(req.body?.sessionKey || (isDraft ? 'draft_new' : `ep_${episodeId}`)),
+        'sessionKey'
+      );
+      clearAcpHistory({ episodeId, isDraft });
+      await acpManager.stopSession(sessionKey).catch(() => {});
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
   app.get('/api/acp/status', requireAuth, (req, res) => {
     try {
       const key = validateSafeId(String(req.query.sessionKey || 'studio_default'), 'sessionKey');
@@ -323,7 +575,19 @@ export function createStudioApp(): express.Express {
   app.post('/api/acp/chat', requireAuth, async (req, res) => {
     try {
       const sessionKey = validateSafeId(String(req.body?.sessionKey || 'studio_default'), 'sessionKey');
-      const episodeId = validateSafeId(String(req.body?.episodeId || ''), 'episodeId');
+      const isDraft = Boolean(req.body?.isDraft) || !req.body?.episodeId;
+      const episodeId = req.body?.episodeId
+        ? validateSafeId(String(req.body.episodeId), 'episodeId')
+        : undefined;
+      const rawMode = String(req.body?.mode || 'script') as AcpTaskMode;
+      const mode: AcpTaskMode = VALID_ACP_MODES.has(rawMode) ? rawMode : 'script';
+      const sceneId = req.body?.sceneId
+        ? validateSafeId(String(req.body.sceneId), 'scene_id')
+        : undefined;
+      const form =
+        req.body?.form && typeof req.body.form === 'object'
+          ? (req.body.form as AcpModeForm)
+          : undefined;
       const text = String(req.body?.text || '').trim();
       const allowPipelineExec = req.body?.allowPipelineExec !== false;
       if (!text) {
@@ -333,10 +597,17 @@ export function createStudioApp(): express.Express {
       const result = await acpManager.sendPrompt({
         sessionKey,
         episodeId,
+        isDraft,
+        mode,
+        sceneId,
+        form,
         text,
         allowPipelineExec,
       });
-      res.json(result);
+      res.json({
+        ...result,
+        draftManifest: isDraft ? readDraftManifest() : null,
+      });
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
     }

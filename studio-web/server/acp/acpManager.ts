@@ -1,5 +1,28 @@
-import { SAUR_ABAH_ROOT } from '../config';
+import fs from 'node:fs';
+import path from 'node:path';
+import { EPISODES_DIR, SAUR_ABAH_ROOT, isPathInsideDir, validateSafeId } from '../config';
 import { AcpClient, type PermissionDecision } from './acpClient';
+
+export type AcpTaskMode = 'script' | 'visual' | 'scene_revision';
+
+export interface AcpHistoryMessage {
+  role: 'user' | 'assistant' | 'system';
+  text: string;
+  ts: number;
+  mode?: AcpTaskMode;
+}
+
+export interface AcpHistoryData {
+  acpSessionId: string | null;
+  messages: AcpHistoryMessage[];
+}
+
+export interface AcpModeForm {
+  durationMode?: 'short_90s' | 'long_13m_20scenes';
+  tone?: string;
+  bgTheme?: 'paper_warm' | 'dark_editorial' | 'alternating';
+  beatPacing?: '3-4s_snappy' | '4-5.5s_calm';
+}
 
 export interface AcpEventPayload {
   type: 'chunk' | 'tool_call' | 'permission' | 'status' | 'done' | 'error';
@@ -19,40 +42,190 @@ interface AcpSessionEntry {
 
 const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 const MAX_CONCURRENT = 2;
+const DRAFT_ACP_HISTORY_PATH = path.join(SAUR_ABAH_ROOT, 'studio-web', '.draft', 'acp_history.json');
+
+export function resolveHistoryFilePath({
+  episodeId,
+  isDraft,
+}: {
+  episodeId?: string;
+  isDraft?: boolean;
+}): string {
+  if (isDraft || !episodeId) {
+    return DRAFT_ACP_HISTORY_PATH;
+  }
+  const safeEp = validateSafeId(episodeId, 'episode_id');
+  const epDir = path.join(EPISODES_DIR, safeEp);
+  const target = path.join(epDir, 'acp_history.json');
+  if (!isPathInsideDir(EPISODES_DIR, target)) {
+    throw new Error('Path riwayat Co-Director ditolak.');
+  }
+  return target;
+}
+
+export function readAcpHistory({
+  episodeId,
+  isDraft,
+}: {
+  episodeId?: string;
+  isDraft?: boolean;
+}): AcpHistoryData {
+  const filePath = resolveHistoryFilePath({ episodeId, isDraft });
+  try {
+    if (!fs.existsSync(filePath)) return { acpSessionId: null, messages: [] };
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as Partial<AcpHistoryData>;
+    return {
+      acpSessionId: typeof parsed.acpSessionId === 'string' ? parsed.acpSessionId : null,
+      messages: Array.isArray(parsed.messages) ? parsed.messages.slice(-80) : [],
+    };
+  } catch {
+    return { acpSessionId: null, messages: [] };
+  }
+}
+
+function writeAcpHistory(
+  target: { episodeId?: string; isDraft?: boolean },
+  data: AcpHistoryData
+): void {
+  const filePath = resolveHistoryFilePath(target);
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const trimmed: AcpHistoryData = {
+    acpSessionId: data.acpSessionId,
+    messages: data.messages.slice(-80),
+  };
+  const tmpPath = `${filePath}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(trimmed, null, 2) + '\n', 'utf-8');
+  fs.renameSync(tmpPath, filePath);
+}
+
+export function clearAcpHistory(target: { episodeId?: string; isDraft?: boolean }): void {
+  const filePath = resolveHistoryFilePath(target);
+  if (fs.existsSync(filePath)) {
+    fs.unlinkSync(filePath);
+  }
+}
+
+export function migrateDraftHistoryToEpisode(episodeId: string): AcpHistoryData {
+  const draft = readAcpHistory({ isDraft: true });
+  if (draft.messages.length > 0 || draft.acpSessionId) {
+    writeAcpHistory({ episodeId, isDraft: false }, draft);
+  }
+  clearAcpHistory({ isDraft: true });
+  return draft;
+}
+
+export function buildModeTaskSection({
+  mode = 'script',
+  episodeId,
+  isDraft = false,
+  sceneId,
+  form = {},
+}: {
+  mode?: AcpTaskMode;
+  episodeId?: string;
+  isDraft?: boolean;
+  sceneId?: string;
+  form?: AcpModeForm;
+}): string {
+  const targetRel = isDraft
+    ? 'studio-web/.draft/draft_manifest.json'
+    : `episodes/${validateSafeId(String(episodeId || ''), 'episode_id')}/episode_manifest.json`;
+
+  if (mode === 'script') {
+    const isLong = form.durationMode === 'long_13m_20scenes';
+    const durLabel = isLong
+      ? 'Long-Form ~13 menit (16:9 horizontal, resolution: [1920, 1080], 20 scene s01..s20)'
+      : 'Short ~90 detik (9:16 portrait vertikal, resolution: [1080, 1920], 4 scene s01..s04)';
+    const formatRule = isLong
+      ? '- ATURAN FORMAT LONG-FORM 16:9 + HOOK: Set `"resolution": [1920, 1080]`. Buat struktur Cold-Open Hook: `s01` WAJIB memiliki `"scene_role": "hook"` dan `"hook_source_scene_id"` (misal `"s12"`) berisi cuplikan 10-15 detik paling menarik/klimaks dari tengah cerita untuk memancing penonton di awal; `s02` adalah `"scene_role": "intro"` pembukaan podcast; `s03..s19` alur inti bergantian studio (~30%) & motion_graphic (~70%); `s20` adalah `"scene_role": "closing"`.'
+      : '- ATURAN FORMAT SHORT 9:16: Set `"resolution": [1080, 1920]`. Buat 4 scene padat (hook cepat di `s01` lalu cerita & punchline penutup di `s04`).';
+    const tone = (form.tone || 'hangat nostalgic & komedi ringan').trim();
+    return [
+      '[MODE AKTIF: 1. IDE & NASKAH DIALOG SAJA]',
+      `- File target WAJIB ditulis langsung via write_file/edit_file: ${targetRel}`,
+      `- Target durasi & format: ${durLabel}`,
+      formatRule,
+      `- Nuansa cerita: ${tone}`,
+      isDraft
+        ? `- Mode Draf Baru: Buat otomatis \`title\` episode yang menarik dan set \`"episode_id": "draft_preview"\`, \`"fps": 24\`, \`"resolution": ${isLong ? '[1920, 1080]' : '[1080, 1920]'}\`, \`"assets_to_generate": []\`, lalu isi lengkap array \`scenes[]\`.`
+        : '- Pertahankan `episode_id` yang sudah ada.',
+      '- ATURAN KETAT MODE INI: Fokus menulis `scenes[].dialogues[]` (`line_id`, `speaker`, `emotion`, `emotion_style`, `tts_text`, `display_text`, `pause_after_ms`) serta kerangka `scene_id`, `scene_role`, dan `type` (`studio_podcast` / `motion_graphic`).',
+      '- Pisahkan `tts_text` (bahasa lisan fonetik, tag `<laugh>`/`<sigh>`, eja angka) dan `display_text` (ejaan baku layar seperti Wi-Fi, enggak, tanda hubung rapi).',
+      '- JANGAN membuat detail `beats[]` atau `assets_to_generate[]` pada mode ini agar naskah siap direview dan diedit kreator lebih dulu.',
+      '- PERSETUJUAN STUDIO OTOMATIS: Kreator di Web Studio sudah menyetujui eksekusi langsung. JANGAN berhenti menawarkan rencana di chat—WAJIB langsung menulis file JSON lengkap ke target, lalu tampilkan ringkasan judul & alur tiap scene di chat.',
+    ].join('\n');
+  }
+
+  if (mode === 'visual') {
+    const theme = form.bgTheme || 'alternating';
+    const pacing =
+      form.beatPacing === '4-5.5s_calm' ? '4.0 - 5.5 detik tenang' : '3.0 - 4.2 detik snappy';
+    return [
+      '[MODE AKTIF: 2. VISUAL & BEATS TANPA UBAH DIALOG]',
+      `- File target: ${targetRel}`,
+      `- Preferensi tema latar: ${theme} | Ritme pergantian beat: ${pacing}`,
+      '- ATURAN KETAT MODE INI: Anda HANYA mengisi `assets_to_generate[]` (komponen atomik terisolasi di #FFFFFF, tanpa teks/watermark) dan `scenes[].beats[]` (`3.0-5.5s`, `sync_keyword` agar gambar tidak mendahului suara, `stamp_badge` anti-spoiler, tanpa pengulangan aset lintas scene sesuai skill_visual_director.md).',
+      '- DILARANG KERAS mengubah isi teks dialog (`tts_text`, `display_text`, `emotion`) yang sudah disetujui!',
+      '- PERSETUJUAN STUDIO OTOMATIS: Langsung perbarui file JSON target dan beri ringkasan singkat di chat.',
+    ].join('\n');
+  }
+
+  const lockedScene = sceneId ? validateSafeId(sceneId, 'scene_id') : 's01';
+  return [
+    `[MODE AKTIF: 3. REVISI SCENE TERKUNCI (${lockedScene})]`,
+    `- File target: ${targetRel}`,
+    `- ATURAN KETAT MODE INI: Fokus dan ubah HANYA objek scene dengan scene_id="${lockedScene}".`,
+    `- DILARANG keras mengubah scene selain "${lockedScene}".`,
+    !isDraft
+      ? `- Bila izin eksekusi aktif dan kreator meminta render ulang scene ini, jalankan Stage 2/4 khusus \`--scene ${lockedScene}\`.`
+      : '- Langsung simpan hasil revisi ke file target.',
+  ].join('\n');
+}
 
 export function buildDirectorSystemPrompt({
   episodeId,
+  isDraft = false,
+  mode = 'script',
+  sceneId,
+  form,
   userText,
   allowPipelineExec,
 }: {
-  episodeId: string;
+  episodeId?: string;
+  isDraft?: boolean;
+  mode?: AcpTaskMode;
+  sceneId?: string;
+  form?: AcpModeForm;
   userText: string;
   allowPipelineExec: boolean;
 }): string {
-  const execRules = allowPipelineExec
-    ? [
-        '- Izin eksekusi pipeline AKTIF: Anda BOLEH menjalankan script validasi/produksi via run_command menggunakan `./scripts/safe_run.sh` atau `.venv/bin/python`:',
-        '  * Stage 1: `.venv/bin/python scripts/01_manifest.py --episode-id ' + episodeId + ' --strict-visual`',
-        '  * Stage 2: `./scripts/safe_run.sh .venv/bin/python scripts/02_audio_base.py --episode-id ' + episodeId + ' --engine auto`',
-        '  * Stage 3 (Kaggle GPU): `./scripts/safe_run.sh .venv/bin/python scripts/03_kaggle_burst.py --episode-id ' + episodeId + '`',
-        '  * Stage 4 (Render): `./scripts/safe_run.sh .venv/bin/python scripts/04_render_scenes.py --episode-id ' + episodeId + ' --engine fast --force`',
-        '  * Stage 5 (Mix): `./scripts/safe_run.sh .venv/bin/python scripts/05_final_mix.py --episode-id ' + episodeId + '`',
-      ].join('\n')
-    : '- Mode saat ini HANYA membaca panduan & menulis/mengedit file manifest di `episodes/' +
-      episodeId +
-      '/episode_manifest.json` (jangan menjalankan run_command).';
+  const safeEp = episodeId ? validateSafeId(episodeId, 'episode_id') : 'draft_preview';
+  const execRules =
+    allowPipelineExec && !isDraft
+      ? [
+          '- Izin eksekusi pipeline AKTIF: boleh jalankan script tervalidasi via `./scripts/safe_run.sh` atau `.venv/bin/python`:',
+          `  * Validasi: \`.venv/bin/python scripts/01_manifest.py --episode-id ${safeEp} --strict-visual\``,
+          `  * Suara: \`./scripts/safe_run.sh .venv/bin/python scripts/02_audio_base.py --episode-id ${safeEp} --engine auto\``,
+          `  * Kaggle: \`./scripts/safe_run.sh .venv/bin/python scripts/03_kaggle_burst.py --episode-id ${safeEp}\``,
+          `  * Render: \`./scripts/safe_run.sh .venv/bin/python scripts/04_render_scenes.py --episode-id ${safeEp} --engine fast --force\``,
+          `  * Mix: \`./scripts/safe_run.sh .venv/bin/python scripts/05_final_mix.py --episode-id ${safeEp}\``,
+        ].join('\n')
+      : `- Mode draf/aman: HANYA baca panduan dan tulis/edit file draf/manifest JSON target (jangan eksekusi script pipeline sebelum naskah disetujui).`;
 
   return [
-    '[Peran & Panduan Proyek: Sutradara & Penulis Naskah "Cerita dari Abah"]',
+    '[Peran & Panduan Proyek: Co-Director "Cerita dari Abah"]',
     '- Workspace aktif: /mnt/nvme/saur-abah.',
-    '- Referensi wajib yang tersedia di root workspace: `prd_cerita_dari_abah.md`, `skill_voice_director_tts.md`, `skill_visual_director.md`, dan `system_constraints_hardware_guardrails.md`.',
-    '- Gunakan pemisahan `tts_text` (ejaan fonetik seperti `waifai`, tag `<laugh>`/`<sigh>`) dan `display_text` (ejaan baku seperti `Wi-Fi`, `enggak`, `temen-temen`).',
-    '- Penuhi 5 Hukum Visual Director: beats 3–5.5s, dekomposisi `elements[]` (#FFFFFF, tanpa teks/watermark), dukung `sync_keyword` agar gambar tidak mendahului suara, kamera `speaker_locked` (`complaining`/`surprised`/`mischievous`/`punchline`/`closing`), dan tidak ada pengulangan aset lintas scene.',
-    `- Target episode aktif: \`episodes/${episodeId}/episode_manifest.json\`.`,
+    '- Panduan wajib: `prd_cerita_dari_abah.md`, `skill_voice_director_tts.md`, `skill_visual_director.md`, `system_constraints_hardware_guardrails.md`.',
+    '- Konvensi Studio Terbaru:',
+    '  * Short = 9:16 ([1080, 1920]); Long-Form 20 scene = 16:9 ([1920, 1080]) dengan s01 sebagai Cold-Open Hook (`scene_role: "hook"` + `hook_source_scene_id`) lalu s02 intro.',
+    '  * Pisahkan `tts_text` vs `display_text`; motion graphic pakai beats 3-5.5s dengan `sync_keyword` & aset atomik di `#FFFFFF`.',
+    '  * Aset bisa diproses via Kaggle GPU atau di-upload manual oleh kreator; jika antrean Kaggle macet QUEUED, reset via `kaggle kernels delete -y`.',
+    '- JANGAN pernah membaca/menampilkan `.env` atau token API.',
     execRules,
-    '- JANGAN pernah membaca/mencetak `.env` atau token API.',
     '',
-    '[Permintaan User]',
+    buildModeTaskSection({ mode, episodeId, isDraft, sceneId, form }),
+    '',
+    '[Permintaan Kreator]',
     userText,
   ].join('\n');
 }
@@ -96,7 +269,12 @@ class AcpManager {
     entry.idleTimer.unref();
   }
 
-  getStatus(sessionKey: string): { active: boolean; busy: boolean; acpSessionId: string | null; allowPipelineExec: boolean } {
+  getStatus(sessionKey: string): {
+    active: boolean;
+    busy: boolean;
+    acpSessionId: string | null;
+    allowPipelineExec: boolean;
+  } {
     const entry = this.sessions.get(sessionKey);
     return {
       active: Boolean(entry && !entry.client.stopped),
@@ -115,7 +293,7 @@ class AcpManager {
     this.emitEvent({
       type: 'status',
       sessionKey,
-      data: { active: false, busy: false, message: 'Sesi AI Director dihentikan.' },
+      data: { active: false, busy: false, message: 'Sesi Co-Director dihentikan.' },
     });
   }
 
@@ -127,27 +305,32 @@ class AcpManager {
       if (!oldest || e.lastActiveAt < oldest.lastActiveAt) oldest = e;
     }
     if (!oldest) {
-      throw new Error('Kapasitas proses agy acp sedang penuh; tunggu sesi lain selesai.');
+      throw new Error('Kapasitas proses AI Co-Director sedang penuh; tunggu sesi lain selesai.');
     }
     await this.stopSession(oldest.sessionKey);
   }
 
-  private async getOrCreateEntry(sessionKey: string, allowPipelineExec: boolean): Promise<{ entry: AcpSessionEntry; isFresh: boolean }> {
+  private async getOrCreateEntry(
+    sessionKey: string,
+    allowPipelineExec: boolean,
+    target: { episodeId?: string; isDraft?: boolean }
+  ): Promise<{ entry: AcpSessionEntry; needsSystemContext: boolean }> {
     const existing = this.sessions.get(sessionKey);
     if (existing && !existing.client.stopped) {
       if (existing.busy) {
-        throw new Error('AI Director masih memproses permintaan sebelumnya.');
+        throw new Error('Co-Director masih memproses permintaan sebelumnya.');
       }
       if (existing.allowPipelineExec === allowPipelineExec) {
         existing.lastActiveAt = Date.now();
         this.scheduleIdle(existing);
-        return { entry: existing, isFresh: !existing.acpSessionId };
+        return { entry: existing, needsSystemContext: !existing.acpSessionId };
       }
       await this.stopSession(sessionKey);
     }
 
     await this.evictOldestIfNeeded();
 
+    const stored = readAcpHistory(target);
     const client = new AcpClient({
       workspaceDir: SAUR_ABAH_ROOT,
       allowPipelineExec,
@@ -182,10 +365,22 @@ class AcpManager {
     this.sessions.set(sessionKey, entry);
     try {
       await client.start();
-      const created = await client.sessionNew(SAUR_ABAH_ROOT);
-      entry.acpSessionId = created.sessionId;
+      let loadedFromDisk = false;
+      if (stored.acpSessionId) {
+        try {
+          await client.sessionLoad(stored.acpSessionId, SAUR_ABAH_ROOT);
+          entry.acpSessionId = stored.acpSessionId;
+          loadedFromDisk = true;
+        } catch {
+          loadedFromDisk = false;
+        }
+      }
+      if (!loadedFromDisk) {
+        const created = await client.sessionNew(SAUR_ABAH_ROOT);
+        entry.acpSessionId = created.sessionId;
+      }
       this.scheduleIdle(entry);
-      return { entry, isFresh: true };
+      return { entry, needsSystemContext: !loadedFromDisk };
     } catch (err) {
       this.clearTimer(entry);
       this.sessions.delete(sessionKey);
@@ -197,15 +392,28 @@ class AcpManager {
   async sendPrompt({
     sessionKey,
     episodeId,
+    isDraft = false,
+    mode = 'script',
+    sceneId,
+    form,
     text,
     allowPipelineExec = true,
   }: {
     sessionKey: string;
-    episodeId: string;
+    episodeId?: string;
+    isDraft?: boolean;
+    mode?: AcpTaskMode;
+    sceneId?: string;
+    form?: AcpModeForm;
     text: string;
     allowPipelineExec?: boolean;
-  }): Promise<{ reply: string; acpSessionId: string }> {
-    const { entry, isFresh } = await this.getOrCreateEntry(sessionKey, allowPipelineExec);
+  }): Promise<{ reply: string; acpSessionId: string; messages: AcpHistoryMessage[] }> {
+    const target = { episodeId, isDraft };
+    const { entry, needsSystemContext } = await this.getOrCreateEntry(
+      sessionKey,
+      allowPipelineExec,
+      target
+    );
     entry.busy = true;
     entry.lastActiveAt = Date.now();
     this.clearTimer(entry);
@@ -216,9 +424,33 @@ class AcpManager {
       data: { active: true, busy: true, acpSessionId: entry.acpSessionId },
     });
 
-    const promptText = isFresh
-      ? buildDirectorSystemPrompt({ episodeId, userText: text, allowPipelineExec })
-      : text;
+    const historyBefore = readAcpHistory(target);
+    const recentSummary =
+      needsSystemContext && historyBefore.messages.length > 0
+        ? [
+            '[Ringkasan Percakapan Episode Sebelumnya]',
+            ...historyBefore.messages
+              .slice(-8)
+              .map((m) => `- ${m.role === 'user' ? 'Kreator' : 'Co-Director'}: ${m.text.slice(0, 260)}`),
+          ].join('\n')
+        : '';
+
+    const promptText = needsSystemContext
+      ? [
+          buildDirectorSystemPrompt({
+            episodeId,
+            isDraft,
+            mode,
+            sceneId,
+            form,
+            userText: text,
+            allowPipelineExec,
+          }),
+          recentSummary,
+        ]
+          .filter(Boolean)
+          .join('\n\n')
+      : `${buildModeTaskSection({ mode, episodeId, isDraft, sceneId, form })}\n\n[Permintaan Kreator]\n${text}`;
 
     try {
       const res = await entry.client.sessionPrompt({
@@ -238,8 +470,17 @@ class AcpManager {
           });
         },
       });
+      const updatedMessages: AcpHistoryMessage[] = [
+        ...historyBefore.messages,
+        { role: 'user' as const, text, ts: Date.now(), mode },
+        { role: 'assistant' as const, text: res.text, ts: Date.now(), mode },
+      ].slice(-80);
+      writeAcpHistory(target, {
+        acpSessionId: entry.acpSessionId,
+        messages: updatedMessages,
+      });
       this.emitEvent({ type: 'done', sessionKey, data: { text: res.text } });
-      return { reply: res.text, acpSessionId: entry.acpSessionId! };
+      return { reply: res.text, acpSessionId: entry.acpSessionId!, messages: updatedMessages };
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       this.emitEvent({ type: 'error', sessionKey, data: { error: msg } });

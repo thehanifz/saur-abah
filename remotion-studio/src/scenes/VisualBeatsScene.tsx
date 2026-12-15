@@ -20,7 +20,8 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
   sfxInPublicPath,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
+  const isVertical = width < height;
   const currentSec = frame / fps;
 
   const beats: VisualBeat[] =
@@ -99,8 +100,16 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
       sc *= interpolate(beatProg, [0, 1], [1.0, 1.03]);
     }
 
-    const left = el.x + dx;
-    const top = el.y + dy;
+    const left = isVertical
+      ? totalCount === 1
+        ? width * 0.5 + dx
+        : width * 0.5 + (el.x - 960) * 0.42 + dx
+      : el.x + dx;
+    const top = isVertical
+      ? totalCount === 1
+        ? height * 0.52 + dy
+        : height * 0.50 + (idx - (totalCount - 1) / 2) * 240 + dy
+      : el.y + dy;
 
     return (
       <div
@@ -229,12 +238,13 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
         <div
           style={{
             position: 'absolute',
-            top: 250,
-            left: 110,
-            right: 110,
-            bottom: 190,
+            top: isVertical ? 320 : 250,
+            left: isVertical ? 64 : 110,
+            right: isVertical ? 64 : 110,
+            bottom: isVertical ? 230 : 190,
             display: 'flex',
-            gap: 48,
+            flexDirection: isVertical ? 'column' : 'row',
+            gap: isVertical ? 24 : 48,
           }}
         >
           {[activeBeat.contrast_left, activeBeat.contrast_right].map((col, ci) =>
@@ -297,15 +307,15 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
         <div
           style={{
             position: 'absolute',
-            bottom: 42,
+            bottom: isVertical ? 140 : 42,
             left: '50%',
             transform: 'translateX(-50%)',
-            maxWidth: 1320,
+            maxWidth: isVertical ? '88%' : 1320,
             backgroundColor: 'rgba(18, 12, 9, 0.86)',
             borderRadius: 16,
             padding: '14px 26px',
             color: '#faf4ea',
-            fontSize: 28,
+            fontSize: isVertical ? 34 : 28,
             textAlign: 'center',
           }}
         >

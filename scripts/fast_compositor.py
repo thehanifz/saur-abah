@@ -516,27 +516,59 @@ def build_subtitle_cues(seg: dict[str, Any]) -> list[dict[str, Any]]:
     return cues_out
 
 
+def _resolve_canvas_size(scene_props: dict[str, Any]) -> tuple[int, int]:
+    res = scene_props.get("resolution")
+    if isinstance(res, (list, tuple)) and len(res) == 2:
+        w, h = int(res[0]), int(res[1])
+        if w >= 360 and h >= 360:
+            return w, h
+    return WIDTH, HEIGHT
+
+
+def _cover_resize(img: Image.Image, target_w: int, target_h: int) -> Image.Image:
+    """Scale and center-crop image proportionally to cover exact (target_w, target_h)."""
+    if img.size == (target_w, target_h):
+        return img.copy()
+    scale = max(target_w / img.width, target_h / img.height)
+    nw = max(target_w, int(round(img.width * scale)))
+    nh = max(target_h, int(round(img.height * scale)))
+    resized = img.resize((nw, nh), Image.Resampling.BILINEAR)
+    x0 = max(0, (nw - target_w) // 2)
+    y0 = max(0, (nh - target_h) // 2)
+    return resized.crop((x0, y0, x0 + target_w, y0 + target_h))
+
+
 def _draw_subtitle_pill(
     canvas: Image.Image,
     cue: dict[str, Any],
     show_speaker_prefix: bool = False,
 ) -> None:
+    cw, ch = canvas.size
+    is_vertical = cw < ch
     text = cue["text"]
     speaker = cue.get("speaker", "abah")
-    font = get_font(30, bold=True)
+    font = get_font(34 if is_vertical else 30, bold=True)
     draw = ImageDraw.Draw(canvas, "RGBA")
 
     prefix = ("Abah: " if speaker == "abah" else "Raka: ") if show_speaker_prefix else ""
     full_text = prefix + text
-    bbox = draw.textbbox((0, 0), full_text, font=font)
-    tw = bbox[2] - bbox[0]
-    th = bbox[3] - bbox[1]
+    max_text_w = cw - (110 if is_vertical else 180)
+    lines = textwrap.wrap(full_text, width=28 if is_vertical else 44) or [full_text]
+    if len(lines) == 1:
+        bbox = draw.textbbox((0, 0), lines[0], font=font)
+        if bbox[2] - bbox[0] > max_text_w:
+            lines = textwrap.wrap(full_text, width=24 if is_vertical else 36) or lines
+
+    line_bboxes = [draw.textbbox((0, 0), ln, font=font) for ln in lines]
+    tw = max((b[2] - b[0]) for b in line_bboxes)
+    line_h = max((b[3] - b[1]) for b in line_bboxes)
+    th = line_h * len(lines) + max(0, len(lines) - 1) * 8
 
     pad_x, pad_y = 26, 14
-    pw = tw + pad_x * 2
+    pw = min(cw - 40, tw + pad_x * 2)
     ph = th + pad_y * 2
-    x0 = (WIDTH - pw) // 2
-    y0 = HEIGHT - 50 - ph
+    x0 = (cw - pw) // 2
+    y0 = ch - (210 if is_vertical else 50) - ph
 
     draw.rounded_rectangle(
         [x0, y0, x0 + pw, y0 + ph],
@@ -546,16 +578,12 @@ def _draw_subtitle_pill(
         width=2,
     )
 
-    tx = x0 + pad_x
     ty = y0 + pad_y - 2
-    if prefix:
-        p_bbox = draw.textbbox((0, 0), prefix, font=font)
-        p_w = p_bbox[2] - p_bbox[0]
-        p_color = (246, 190, 114, 255) if speaker == "abah" else (142, 208, 181, 255)
-        draw.text((tx, ty), prefix, font=font, fill=p_color)
-        draw.text((tx + p_w, ty), text, font=font, fill=(250, 244, 234, 255))
-    else:
-        draw.text((tx, ty), text, font=font, fill=(250, 244, 234, 255))
+    for ln, lbb in zip(lines, line_bboxes):
+        lw = lbb[2] - lbb[0]
+        tx = x0 + (pw - lw) // 2
+        draw.text((tx, ty), ln, font=font, fill=(250, 244, 234, 255))
+        ty += line_h + 8
 
 
 def _load_cutout_asset(asset_path: Path | None, target_box: int = 380) -> Image.Image | None:
@@ -709,6 +737,8 @@ def _open_ffmpeg_pipe(
     out_mp4: Path,
     fps: int,
     duration_sec: float,
+    width: int = WIDTH,
+    height: int = HEIGHT,
 ) -> subprocess.Popen[bytes]:
     profile = get_runtime_profile()
     check_available_memory_mb(profile.min_mem_mb)
@@ -740,7 +770,7 @@ def _open_ffmpeg_pipe(
             "-pix_fmt",
             "rgb24",
             "-s",
-            f"{WIDTH}x{HEIGHT}",
+            f"{width}x{height}",
             "-r",
             str(fps),
             "-i",
@@ -782,7 +812,7 @@ def _open_ffmpeg_pipe(
             "-pix_fmt",
             "rgb24",
             "-s",
-            f"{WIDTH}x{HEIGHT}",
+            f"{width}x{height}",
             "-r",
             str(fps),
             "-i",
@@ -826,7 +856,7 @@ def _open_ffmpeg_pipe(
             "-pix_fmt",
             "rgb24",
             "-s",
-            f"{WIDTH}x{HEIGHT}",
+            f"{width}x{height}",
             "-r",
             str(fps),
             "-i",
@@ -976,6 +1006,8 @@ def render_studio_scene(
     out_mp4: Path,
     fps: int,
 ) -> None:
+    out_w, out_h = _resolve_canvas_size(scene_props)
+    is_vertical = out_w < out_h
     studio_dir = ASSETS_SHARED_DIR / "studio"
     layout = json.loads((studio_dir / "layout.json").read_text(encoding="utf-8"))
 
@@ -1007,7 +1039,7 @@ def render_studio_scene(
     for seg in segments:
         subtitle_cues.extend(build_subtitle_cues(seg))
 
-    proc = _open_ffmpeg_pipe(scene_audio_wav, out_mp4, fps, duration_sec)
+    proc = _open_ffmpeg_pipe(scene_audio_wav, out_mp4, fps, duration_sec, width=out_w, height=out_h)
     assert proc.stdin is not None
 
     try:
@@ -1067,22 +1099,41 @@ def render_studio_scene(
             frame_img.alpha_composite(wide_preset["desk"], (0, 0))
 
             x0, y0, cw, ch = cam_boxes[frame_idx]
-            frame_img = _crop_to_camera_box(frame_img, x0, y0, cw, ch)
+            if is_vertical:
+                target_cx = (
+                    float(layout["characters"]["abah"]["center_x"])
+                    if active_seg and active_seg.get("speaker") == "abah"
+                    else float(layout["characters"]["cucu"]["center_x"])
+                    if active_seg and active_seg.get("speaker") == "cucu"
+                    else WIDTH * 0.5
+                )
+                zoom_ratio = WIDTH / cw
+                port_h = HEIGHT / max(1.0, zoom_ratio * 0.92)
+                port_w = port_h * (out_w / out_h)
+                px0 = max(0.0, min(WIDTH - port_w, target_cx - port_w / 2.0))
+                py0 = max(0.0, min(HEIGHT - port_h, (HEIGHT * 0.52) - port_h / 2.0))
+                frame_img = frame_img.crop((px0, py0, px0 + port_w, py0 + port_h)).resize(
+                    (out_w, out_h), Image.Resampling.BILINEAR
+                )
+            else:
+                frame_img = _crop_to_camera_box(frame_img, x0, y0, cw, ch)
 
             if ep_title:
                 bdraw = ImageDraw.Draw(frame_img, "RGBA")
-                bfont = get_font(20, bold=True)
+                bfont = get_font(22 if is_vertical else 20, bold=True)
                 bb = bdraw.textbbox((0, 0), ep_title, font=bfont)
-                bw = (bb[2] - bb[0]) + 36
+                bw = min(out_w - 84, (bb[2] - bb[0]) + 36)
                 bh = (bb[3] - bb[1]) + 20
+                bx_pad = 36 if is_vertical else 42
+                by_pad = 64 if is_vertical else 32
                 bdraw.rounded_rectangle(
-                    [42, 32, 42 + bw, 32 + bh],
+                    [bx_pad, by_pad, bx_pad + bw, by_pad + bh],
                     radius=12,
                     fill=(24, 16, 12, 185),
                     outline=(246, 213, 159, 85),
                     width=1,
                 )
-                bdraw.text((60, 41), ep_title, font=bfont, fill=(246, 213, 159, 255))
+                bdraw.text((bx_pad + 18, by_pad + 9), ep_title, font=bfont, fill=(246, 213, 159, 255))
 
             if active_cue:
                 _draw_subtitle_pill(frame_img, active_cue, show_speaker_prefix=False)
@@ -1227,6 +1278,8 @@ def _render_beat_elements(
     cutout_cache: dict[str, Image.Image],
     is_dark: bool,
 ) -> None:
+    cw_canv, ch_canv = frame_img.size
+    is_vertical = cw_canv < ch_canv
     elements = beat.get("elements") or []
     accent_col = (217, 134, 67, 255) if is_dark else (181, 82, 51, 255)
     card_fill = (32, 42, 39, 235) if is_dark else (255, 249, 238, 240)
@@ -1277,10 +1330,23 @@ def _render_beat_elements(
         nh = max(32, int(round(cutout.height * sc)))
         scaled = cutout.resize((nw, nh), Image.Resampling.BILINEAR)
 
-        cx = int(round(float(el.get("x", 960)) + dx))
-        cy = int(round(float(el.get("y", 540)) + dy))
-        px = max(16, min(WIDTH - nw - 16, cx - nw // 2))
-        py = max(145, min(HEIGHT - nh - 125, cy - nh // 2))
+        if is_vertical:
+            raw_x = float(el.get("x", 960))
+            if len(elements) == 1:
+                cx_base = cw_canv * 0.5
+                cy_base = ch_canv * 0.52
+            else:
+                cx_base = cw_canv * 0.5 + (raw_x - 960.0) * 0.42
+                cy_base = ch_canv * 0.50 + (idx - (len(elements) - 1) / 2.0) * 250.0
+            cx = int(round(cx_base + dx))
+            cy = int(round(cy_base + dy))
+            px = max(16, min(cw_canv - nw - 16, cx - nw // 2))
+            py = max(320, min(ch_canv - nh - 260, cy - nh // 2))
+        else:
+            cx = int(round(float(el.get("x", 960)) + dx))
+            cy = int(round(float(el.get("y", 540)) + dy))
+            px = max(16, min(cw_canv - nw - 16, cx - nw // 2))
+            py = max(145, min(ch_canv - nh - 125, cy - nh // 2))
         frame_img.alpha_composite(scaled, (px, py))
 
         callout = el.get("callout")
@@ -1290,9 +1356,10 @@ def _render_beat_elements(
             cbb = draw.textbbox((0, 0), callout, font=cfont)
             cw = (cbb[2] - cbb[0]) + 30
             ch = (cbb[3] - cbb[1]) + 16
-            # Alternate callout pill placement left/right/bottom so multiple callouts don't overlap
-            badge_x = max(30, min(WIDTH - cw - 30, cx - cw // 2 + (190 if idx % 2 == 1 else -190 if len(elements) > 1 else 0)))
-            badge_y = min(HEIGHT - 165, py + nh - 12 if idx % 2 == 0 else max(185, py - ch - 10))
+            x_shift = (130 if idx % 2 == 1 else -130) if is_vertical else (190 if idx % 2 == 1 else -190)
+            badge_x = max(24, min(cw_canv - cw - 24, cx - cw // 2 + (x_shift if len(elements) > 1 else 0)))
+            y_floor = ch_canv - (290 if is_vertical else 165)
+            badge_y = min(y_floor, py + nh - 12 if idx % 2 == 0 else max(310 if is_vertical else 185, py - ch - 10))
             draw.line(
                 [(cx, py + nh // 2), (badge_x + cw // 2, badge_y + ch // 2)],
                 fill=accent_col,
@@ -1309,6 +1376,8 @@ def _render_beat_elements(
 
 
 def _draw_stamp_badge(frame_img: Image.Image, badge: dict[str, Any], t_sec: float) -> None:
+    cw_canv, ch_canv = frame_img.size
+    is_vertical = cw_canv < ch_canv
     appear_at = float(badge.get("appear_at_sec", 0.0))
     if t_sec < appear_at:
         return
@@ -1316,7 +1385,7 @@ def _draw_stamp_badge(frame_img: Image.Image, badge: dict[str, Any], t_sec: floa
     sp = _snappy_spring(min(1.0, elapsed / 0.25))
     text = str(badge["text"])
 
-    sfont = get_font(34, bold=True)
+    sfont = get_font(30 if is_vertical else 34, bold=True)
     tmp = Image.new("RGBA", (620, 140), (0, 0, 0, 0))
     tdraw = ImageDraw.Draw(tmp, "RGBA")
     bb = tdraw.textbbox((0, 0), text, font=sfont)
@@ -1337,7 +1406,9 @@ def _draw_stamp_badge(frame_img: Image.Image, badge: dict[str, Any], t_sec: floa
     rw = max(20, int(round(tmp.width * sc)))
     rh = max(20, int(round(tmp.height * sc)))
     rotated = tmp.resize((rw, rh), Image.Resampling.BILINEAR).rotate(6, expand=True, resample=Image.Resampling.BILINEAR)
-    frame_img.alpha_composite(rotated, (WIDTH - rotated.width - 70, 190))
+    bx = max(20, cw_canv - rotated.width - (40 if is_vertical else 70))
+    by = 320 if is_vertical else 190
+    frame_img.alpha_composite(rotated, (bx, by))
 
 
 def render_motion_scene(
@@ -1347,9 +1418,11 @@ def render_motion_scene(
     fps: int,
     asset_resolver: Any,
 ) -> None:
+    out_w, out_h = _resolve_canvas_size(scene_props)
+    is_vertical = out_w < out_h
     story_dir = ASSETS_SHARED_DIR / "story"
-    bg_paper = Image.open(story_dir / "paper_warm.png").convert("RGBA")
-    bg_dark = Image.open(story_dir / "dark_editorial.png").convert("RGBA")
+    bg_paper = _cover_resize(Image.open(story_dir / "paper_warm.png").convert("RGBA"), out_w, out_h)
+    bg_dark = _cover_resize(Image.open(story_dir / "dark_editorial.png").convert("RGBA"), out_w, out_h)
 
     duration_sec = float(scene_props["durationSec"])
     total_frames = max(1, int(math.ceil(duration_sec * fps)))
@@ -1383,7 +1456,7 @@ def render_motion_scene(
         subtitle_cues.extend(build_subtitle_cues(seg))
 
     default_theme = scene_props.get("bg_theme", "paper_warm")
-    proc = _open_ffmpeg_pipe(scene_audio_wav, out_mp4, fps, duration_sec)
+    proc = _open_ffmpeg_pipe(scene_audio_wav, out_mp4, fps, duration_sec, width=out_w, height=out_h)
     assert proc.stdin is not None
 
     try:
@@ -1409,7 +1482,13 @@ def render_motion_scene(
 
             # Continuous micro-motion camera drift (1.00 -> 1.04) across beat
             drift_zoom = 1.0 + 0.04 * b_prog
-            frame_img = _crop_to_camera(base_bg, WIDTH * 0.5, HEIGHT * 0.5, drift_zoom)
+            dcw = out_w / drift_zoom
+            dch = out_h / drift_zoom
+            dx0 = (out_w - dcw) * 0.5
+            dy0 = (out_h - dch) * 0.5
+            frame_img = base_bg.crop((dx0, dy0, dx0 + dcw, dy0 + dch)).resize(
+                (out_w, out_h), Image.Resampling.BILINEAR
+            )
             draw = ImageDraw.Draw(frame_img, "RGBA")
 
             title_color = (247, 239, 226, 255) if is_dark else (38, 27, 20, 255)
@@ -1422,21 +1501,30 @@ def render_motion_scene(
             hy_shift = int(round((1.0 - enter) * (-32 if trans == "slide_up_snappy" else 0)))
             hx_shift = int(round((1.0 - enter) * (80 if trans == "wipe_left_fast" else 0)))
 
+            kx = 72 if is_vertical else 108
+            ky = 84 if is_vertical else 60
             kicker = str(beat.get("kicker") or beat.get("sub_label") or "CERITA ABAH")
             kfont = get_font(22, bold=True)
             kbb = draw.textbbox((0, 0), kicker, font=kfont)
             kw = (kbb[2] - kbb[0]) + 36
             kh = (kbb[3] - kbb[1]) + 18
             draw.rounded_rectangle(
-                [108 + hx_shift, 60 + hy_shift, 108 + hx_shift + kw, 60 + hy_shift + kh],
+                [kx + hx_shift, ky + hy_shift, kx + hx_shift + kw, ky + hy_shift + kh],
                 radius=22,
                 fill=accent_fill,
             )
-            draw.text((126 + hx_shift, 67 + hy_shift), kicker, font=kfont, fill=accent_text)
+            draw.text((kx + 18 + hx_shift, ky + 7 + hy_shift), kicker, font=kfont, fill=accent_text)
 
-            hfont = get_font(52, bold=True)
+            hfont = get_font(46 if is_vertical else 52, bold=True)
             headline = str(beat.get("headline") or scene_props.get("visual_props", {}).get("headline") or "")
-            _draw_wrapped_text(draw, (108 + hx_shift, 122 + hy_shift), headline, hfont, title_color, max_chars=46)
+            _draw_wrapped_text(
+                draw,
+                (kx + hx_shift, ky + 62 + hy_shift),
+                headline,
+                hfont,
+                title_color,
+                max_chars=24 if is_vertical else 46,
+            )
 
             layout_kind = beat.get("layout", "center_callout")
 
@@ -1448,13 +1536,13 @@ def render_motion_scene(
             # 2. Split Contrast (qualitative comparison without fake percentages)
             elif layout_kind == "split_contrast":
                 cols = [beat.get("contrast_left"), beat.get("contrast_right")]
-                col_w = 810
+                col_w = (out_w - 144) if is_vertical else 810
                 for ci, col in enumerate(cols):
                     if not isinstance(col, dict):
                         continue
-                    cx0 = 108 + ci * (col_w + 84)
-                    cy0 = 246
-                    ch = 620
+                    cx0 = 72 if is_vertical else 108 + ci * (col_w + 84)
+                    cy0 = (360 + ci * 560) if is_vertical else 246
+                    ch = 510 if is_vertical else 620
                     slide_dx = int(round((1.0 - enter) * (-50 if ci == 0 else 50)))
                     border_col = (53, 102, 89, 255) if ci == 0 else (181, 82, 51, 255)
                     box_bg = (36, 46, 43, 232) if is_dark else (255, 249, 238, 240)
@@ -1465,22 +1553,22 @@ def render_motion_scene(
                         outline=border_col,
                         width=4,
                     )
-                    c_title_font = get_font(34, bold=True)
-                    draw.text((cx0 + 36 + slide_dx, cy0 + 28), str(col.get("title", "")), font=c_title_font, fill=border_col if not is_dark else title_color)
+                    c_title_font = get_font(32 if is_vertical else 34, bold=True)
+                    draw.text((cx0 + 36 + slide_dx, cy0 + 24), str(col.get("title", "")), font=c_title_font, fill=border_col if not is_dark else title_color)
 
                     akey = str(col.get("assetAbsPath") or col.get("asset_id") or "")
                     c_img = cutout_cache.get(akey)
-                    item_y = cy0 + 96
+                    item_y = cy0 + 84
                     if c_img is not None:
-                        sc = 1.0 + 0.04 * b_prog
+                        sc = (0.88 if is_vertical else 1.0) + 0.04 * b_prog
                         cw_i = max(20, int(round(c_img.width * sc)))
                         ch_i = max(20, int(round(c_img.height * sc)))
                         scaled_c = c_img.resize((cw_i, ch_i), Image.Resampling.BILINEAR)
                         frame_img.alpha_composite(scaled_c, (cx0 + (col_w - cw_i) // 2 + slide_dx, item_y))
                         draw = ImageDraw.Draw(frame_img, "RGBA")
-                        item_y += ch_i + 18
+                        item_y += ch_i + 14
 
-                    ifont = get_font(27, bold=False)
+                    ifont = get_font(25 if is_vertical else 27, bold=False)
                     for it in col.get("items") or []:
                         item_y = _draw_wrapped_text(
                             draw,
@@ -1507,7 +1595,10 @@ def render_motion_scene(
                     nh = max(40, int(round(cutout.height * kb_scale)))
                     scaled_cut = cutout.resize((nw, nh), Image.Resampling.BILINEAR)
 
-                    card_x, card_y, card_w, card_h = 108, 258, 540, 540
+                    if is_vertical:
+                        card_x, card_y, card_w, card_h = (out_w - 460) // 2, 340, 460, 420
+                    else:
+                        card_x, card_y, card_w, card_h = 108, 258, 540, 540
                     card_bg = (40, 51, 48, 235) if is_dark else (239, 227, 205, 240)
                     card_border = (246, 213, 159, 75) if is_dark else (213, 193, 160, 255)
                     draw.rounded_rectangle(
@@ -1522,14 +1613,14 @@ def render_motion_scene(
                     frame_img.alpha_composite(scaled_cut, (max(20, ax), max(210, ay)))
                     draw = ImageDraw.Draw(frame_img, "RGBA")
 
-                rx = 710
-                rw = WIDTH - rx - 108
+                rx = 72 if is_vertical else 710
+                rw = (out_w - 144) if is_vertical else (out_w - rx - 108)
 
                 if layout_kind in ("data_comparison", "split_comparison") and beat.get("bars"):
                     bars = beat["bars"]
                     max_pct = max(1.0, max(float(item["pct"]) for item in bars))
                     lfont = get_font(32, bold=True)
-                    ry = 290
+                    ry = 820 if is_vertical else 290
                     for idx, bar in enumerate(bars):
                         bar_prog = _ease_out_cubic(max(0.0, min(1.0, (b_elapsed - idx * 0.25) / 0.8)))
                         pct_val = float(bar["pct"])
@@ -1563,7 +1654,7 @@ def render_motion_scene(
                     active_i = int(beat.get("active_index", 0))
                     tfont = get_font(30, bold=True)
                     dfont = get_font(24, bold=False)
-                    ry = 264
+                    ry = 800 if is_vertical else 264
                     for idx, pt in enumerate(points):
                         is_active = idx == active_i
                         slide_x = int(round((1.0 - enter) * 40)) if is_active else 0
@@ -1603,11 +1694,11 @@ def render_motion_scene(
                     slide_x = int(round((1.0 - enter) * 45))
                     next_y = _draw_wrapped_text(
                         draw,
-                        (rx + slide_x, 290),
+                        (rx + slide_x, 810 if is_vertical else 290),
                         kw_text,
                         kw_font,
                         (246, 197, 133, 255) if is_dark else (181, 82, 51, 255),
-                        max_chars=28,
+                        max_chars=24 if is_vertical else 28,
                         line_gap=12,
                     )
                     if note_text:

@@ -291,18 +291,23 @@ export function evaluatePermissionRequest(
     return { allow: true, toolName, reason: `Baca workspace terverifikasi (${toolName}).` };
   }
 
-  // 2. Write/Edit strictly confined to episodes/ directory (manifest, notes)
+  // 2. Write/Edit strictly confined to episodes/ or studio-web/.draft/ directory
   if (WRITE_TOOLS.has(toolName) || kind === 'edit' || kind === 'write') {
     const episodesRoot = path.join(rootDir, 'episodes');
+    const draftRoot = path.join(rootDir, 'studio-web', '.draft');
     const targetPath = rawInput.Path || rawInput.path || rawInput.filePath || paths[0];
-    if (!targetPath || !isPathInsideDir(episodesRoot, String(targetPath))) {
+    const targetStr = targetPath ? String(targetPath) : '';
+    const allowedTarget =
+      Boolean(targetStr) &&
+      (isPathInsideDir(episodesRoot, targetStr) || isPathInsideDir(draftRoot, targetStr));
+    if (!allowedTarget) {
       return {
         allow: false,
         toolName,
-        reason: 'Penulisan file oleh AI Director hanya diizinkan di dalam folder episodes/.',
+        reason: 'Penulisan file oleh Co-Director hanya diizinkan di folder episodes/ atau studio-web/.draft/.',
       };
     }
-    return { allow: true, toolName, reason: `Write/edit manifest di episodes/ diizinkan (${toolName}).` };
+    return { allow: true, toolName, reason: `Write/edit manifest/draf diizinkan (${toolName}).` };
   }
 
   // 3. Pipeline script execution (when user grants permission)

@@ -280,15 +280,16 @@ def validate_visual_director_rules(manifest: EpisodeManifest) -> list[str]:
                         f"[Hukum 4] {scene.scene_id}/{b_id} stamp_badge muncul ({appear_at}s) sebelum beat dimulai ({s_t}s)."
                     )
 
-            # Collect asset usage for Hukum 5 (anti-repetition across distinct scenes)
-            if b_dict.get("asset_id"):
-                asset_to_scenes.setdefault(b_dict["asset_id"], set()).add(scene.scene_id)
-            for el in b_dict.get("elements") or []:
-                aid = el.get("asset_id")
-                if aid:
-                    asset_to_scenes.setdefault(aid, set()).add(scene.scene_id)
+            # Collect asset usage for Hukum 5 (exempt hook teaser scenes borrowing mid-story assets)
+            if scene.scene_role != "hook":
+                if b_dict.get("asset_id"):
+                    asset_to_scenes.setdefault(b_dict["asset_id"], set()).add(scene.scene_id)
+                for el in b_dict.get("elements") or []:
+                    aid = el.get("asset_id")
+                    if aid:
+                        asset_to_scenes.setdefault(aid, set()).add(scene.scene_id)
 
-        if scene.visual_props.get("asset_id"):
+        if scene.scene_role != "hook" and scene.visual_props.get("asset_id"):
             asset_to_scenes.setdefault(scene.visual_props["asset_id"], set()).add(scene.scene_id)
 
     for aid, scene_ids in asset_to_scenes.items():

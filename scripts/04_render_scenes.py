@@ -246,10 +246,13 @@ def main() -> None:
         default="fast",
         help="Engine render (default: fast = Asset-Driven Pillow -> VA-API)",
     )
+    parser.add_argument("--scene", help="Render ulang 1 scene spesifik (mis. s03)")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
 
     ep_dir, manifest = load_manifest(args.episode_id)
+    if args.scene and args.scene not in {s.scene_id for s in manifest.scenes}:
+        raise ValueError(f"Scene '{args.scene}' tidak ditemukan di {args.episode_id}")
     timings_path = ep_dir / "timings.json"
     if not timings_path.is_file():
         raise FileNotFoundError("timings.json belum ada; jalankan 02_audio_base.py dulu.")
@@ -271,6 +274,8 @@ def main() -> None:
     rendered_scenes: list[dict] = []
 
     for idx, scene in enumerate(manifest.scenes, start=1):
+        if args.scene and scene.scene_id != args.scene:
+            continue
         out_mp4 = scenes_out_dir / f"scene_{idx:03d}_{scene.scene_id}.mp4"
         scene_timing = timings["scenes"][scene.scene_id]
         duration_sec = float(scene_timing["duration_sec"])
@@ -356,8 +361,10 @@ def main() -> None:
                 props_payload = {
                     "episode_id": manifest.episode_id,
                     "episode_title": manifest.title,
+                    "resolution": list(manifest.resolution),
                     "scene_id": scene.scene_id,
                     "type": scene.type,
+                    "scene_role": scene.scene_role,
                     "camera": scene.camera,
                     "camera_mode": scene.camera_mode,
                     "bg_theme": scene.bg_theme,
@@ -470,8 +477,10 @@ def main() -> None:
                 props_payload = {
                     "episode_id": manifest.episode_id,
                     "episode_title": manifest.title,
+                    "resolution": list(manifest.resolution),
                     "scene_id": scene.scene_id,
                     "type": scene.type,
+                    "scene_role": scene.scene_role,
                     "camera": scene.camera,
                     "camera_mode": scene.camera_mode,
                     "bg_theme": scene.bg_theme,

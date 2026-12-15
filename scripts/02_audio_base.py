@@ -218,7 +218,7 @@ def synthesize_gemini_with_retry(
     temperature: float,
     content_blocks: list[dict[str, Any]],
     profiles: dict[str, dict[str, str]],
-    max_retries: int = 4,
+    max_retries: int = 2,
 ) -> bytes:
     speakers_cfg = [
         {"speaker": name, "voice": cfg["voice"]}
@@ -241,11 +241,11 @@ def synthesize_gemini_with_retry(
             err_str = str(exc)
             is_retryable = any(
                 code in err_str.lower()
-                for code in ("429", "resource_exhausted", "500", "503", "timeout", "unavailable")
+                for code in ("429", "resource_exhausted", "500", "503", "timeout", "unavailable", "timed out")
             )
             if not is_retryable or attempt == max_retries:
                 raise
-            wait_sec = min(60, 5 * (2 ** (attempt - 1)))
+            wait_sec = min(10, 3 * attempt)
             print(
                 f"  [RETRY {attempt}/{max_retries}] Gemini API sibuk ({err_str[:80]}). "
                 f"Tunggu {wait_sec}s...",
@@ -366,19 +366,26 @@ def main() -> int:
     client: genai.Client | None = None
     if not args.dry_run and use_gemini:
         if os.environ.get("GEMINI_API_KEY"):
-            client = genai.Client(http_options={"api_version": "v1beta"})
+            client = genai.Client(http_options={"api_version": "v1beta", "timeout": 35000})
         elif args.engine == "gemini":
-            print("[ERROR] GEMINI_API_KEY belum diset di .env atau environment.", file=sys.stderr)
+            print("[ERROR] GEMINI_API_KEY belum diset di .env atau environment.", file=sys.stderr, flush=True)
             return 1
         else:
-            print("[WARN] GEMINI_API_KEY kosong; langsung memakai fallback Edge TTS.")
+            print("[WARN] GEMINI_API_KEY kosong; langsung memakai fallback Edge TTS.", flush=True)
             use_gemini = False
 
     timings_scenes: dict[str, Any] = dict(existing_timings.get("scenes", {}))
     audio_manifest_scenes: list[dict[str, Any]] = []
     any_edge_fallback = False
 
-    print(f"=== Stage 2 Audio Base: {manifest.episode_id} ===")
+    total_lines_work = sum(
+        len(s.dialogues)
+        for s in manifest.scenes
+        if not args.scene or s.scene_id == args.scene
+    )
+    done_lines_work = 0
+
+    print(f"=== Stage 2 Audio Base: {manifest.episode_id} ({total_lines_work} baris dialog) ===", flush=True)
 
     for idx, scene in enumerate(manifest.scenes, start=1):
         if args.scene and scene.scene_id != args.scene:
@@ -434,9 +441,11 @@ def main() -> int:
             )
             if can_skip:
                 meta = inspect_wav(scene_wav)
-                print(f"[{idx}/{len(manifest.scenes)}] {scene.scene_id}: SKIP ({meta['duration_sec']}s)")
+                print(f"[{idx}/{len(manifest.scenes)}] {scene.scene_id}: SKIP ({meta['duration_sec']}s)", flush=True)
                 scene_lines_out = [existing_scene_lines[ld["line_id"]] for ld in line_dicts]
                 scene_cursor = float(timings_scenes[scene.scene_id]["duration_sec"])
+                done_lines_work += len(line_dicts)
+                print(f"[PROGRESS {done_lines_work}/{max(1, total_lines_work)}] {scene.scene_id} siap (cache)", flush=True)
             else:
                 try:
                     blocks = build_content_blocks(line_dicts, profiles)
@@ -478,16 +487,19 @@ def main() -> int:
                         )
                         cursor = end_s
                     scene_cursor = max(1.0, total_dur + 0.35)
+                    done_lines_work += len(line_dicts)
                     print(
                         f"[{idx}/{len(manifest.scenes)}] {scene.scene_id} (Gemini mono-scene): "
-                        f"OK ({total_dur}s)"
+                        f"OK ({total_dur}s)",
+                        flush=True,
                     )
+                    print(f"[PROGRESS {done_lines_work}/{max(1, total_lines_work)}] {scene.scene_id} selesai ({total_dur}s)", flush=True)
                     if args.delay > 0 and idx < len(manifest.scenes):
                         time.sleep(args.delay)
                 except Exception as exc:
                     if args.engine == "gemini":
                         raise
-                    print(f"  [WARN] Gemini TTS gagal di {scene.scene_id} ({exc}); fallback ke Edge TTS...")
+                    print(f"  [WARN] Gemini TTS gagal di {scene.scene_id} ({exc}); fallback ke Edge TTS...", flush=True)
                     # Fall through to per-line Edge fallback below
                     scene_lines_out = []
 
@@ -509,7 +521,9 @@ def main() -> int:
                     engine_used = cached.get("tts_engine", "gemini_tts")
                     if engine_used == "edge_tts_fallback":
                         any_edge_fallback = True
-                    print(f"  [SKIP] {scene.scene_id}/{ld['line_id']} ({meta['duration_sec']}s)")
+                    print(f"  [SKIP] {scene.scene_id}/{ld['line_id']} ({meta['duration_sec']}s)", flush=True)
+                    done_lines_work += 1
+                    print(f"[PROGRESS {done_lines_work}/{max(1, total_lines_work)}] {scene.scene_id}/{ld['line_id']} siap (cache)", flush=True)
                 else:
                     words = []
                     engine_used = "edge_tts_fallback"
@@ -532,7 +546,8 @@ def main() -> int:
                                 raise
                             print(
                                 f"  [WARN] Gemini TTS gagal di {ld['line_id']} ({exc}); "
-                                "fallback ke Edge TTS..."
+                                "fallback ke Edge TTS...",
+                                flush=True,
                             )
                             meta, words = synth_line_edge(ld, line_wav)
                     else:
@@ -540,7 +555,14 @@ def main() -> int:
 
                     print(
                         f"  [OK]   {scene.scene_id}/{ld['line_id']} ({ld['speaker']}, "
-                        f"{engine_used}, {meta['duration_sec']}s)"
+                        f"{engine_used}, {meta['duration_sec']}s)",
+                        flush=True,
+                    )
+                    done_lines_work += 1
+                    print(
+                        f"[PROGRESS {done_lines_work}/{max(1, total_lines_work)}] "
+                        f"Suara {scene.scene_id}/{ld['line_id']} selesai ({engine_used})",
+                        flush=True,
                     )
 
                 dur_sec = float(meta["duration_sec"])

@@ -1,14 +1,30 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AcpChatPanel } from './components/AcpChatPanel';
 import { EpisodePreviewPlayer } from './components/EpisodePreviewPlayer';
+import { PipelineStepper } from './components/PipelineStepper';
+import { SceneBeatInspector } from './components/SceneBeatInspector';
+import { ScriptPreviewEditor } from './components/ScriptPreviewEditor';
+import { StageAudioPanel } from './components/StageAudioPanel';
+import { StageFinalMixPanel } from './components/StageFinalMixPanel';
+import { StageKaggleAssetsPanel } from './components/StageKaggleAssetsPanel';
 import type {
   EpisodePreviewResponse,
+  EpisodeStageSummary,
   EpisodeSummary,
   PipelineJobState,
   PipelineStageTarget,
+  StudioStep,
 } from './types';
 
-type LeftTab = 'acp' | 'pipeline' | 'manifest' | 'assets';
+type DrawerTab = 'manifest' | 'assets' | 'logs';
+
+const DEFAULT_STAGES: EpisodeStageSummary = {
+  manifest: 'pending',
+  audio: 'pending',
+  kaggle: 'pending',
+  render: 'pending',
+  mix: 'pending',
+};
 
 export const App: React.FC = () => {
   const [authRequired, setAuthRequired] = useState(false);
@@ -18,22 +34,24 @@ export const App: React.FC = () => {
 
   const [episodes, setEpisodes] = useState<EpisodeSummary[]>([]);
   const [selectedEpisodeId, setSelectedEpisodeId] = useState<string>('');
+  const [isDraft, setIsDraft] = useState(false);
+  const [draftManifest, setDraftManifest] = useState<Record<string, any> | null>(null);
+  const [draftResetNonce, setDraftResetNonce] = useState(1);
+
+  const [activeStep, setActiveStep] = useState<StudioStep>(4);
   const [previewData, setPreviewData] = useState<EpisodePreviewResponse | null>(null);
   const [pipelineState, setPipelineState] = useState<PipelineJobState | null>(null);
 
-  const [leftTab, setLeftTab] = useState<LeftTab>('acp');
-  const [selectedSceneId, setSelectedSceneId] = useState<string>('all');
+  const [selectedSceneId, setSelectedSceneId] = useState<string>('s01');
   const [viewMode, setViewMode] = useState<'live' | 'video'>('live');
   const [refreshNonce, setRefreshNonce] = useState(1);
-  const [showLogs, setShowLogs] = useState(false);
+
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerTab, setDrawerTab] = useState<DrawerTab>('logs');
 
   const [manifestDraft, setManifestDraft] = useState('');
   const [manifestMessage, setManifestMessage] = useState<string | null>(null);
   const [manifestError, setManifestError] = useState<string | null>(null);
-
-  const [newEpId, setNewEpId] = useState('');
-  const [newEpTitle, setNewEpTitle] = useState('');
-  const [showNewEpForm, setShowNewEpForm] = useState(false);
 
   const loadHealthAndEpisodes = useCallback(async () => {
     const hRes = await fetch('/api/health');
@@ -47,10 +65,11 @@ export const App: React.FC = () => {
     const list: EpisodeSummary[] = epJson.episodes || [];
     setEpisodes(list);
     setSelectedEpisodeId((cur) => {
+      if (isDraft) return '';
       if (cur && list.some((e) => e.episodeId === cur)) return cur;
       return list.find((e) => e.episodeId === 'ep002_pos_ronda')?.episodeId || list[0]?.episodeId || '';
     });
-  }, []);
+  }, [isDraft]);
 
   const loadPreview = useCallback(async (epId: string) => {
     if (!epId) return;
@@ -60,6 +79,11 @@ export const App: React.FC = () => {
     setPreviewData(data);
     setPipelineState(data.pipeline);
     setManifestDraft(JSON.stringify(data.manifest, null, 2));
+    setSelectedSceneId((cur) => {
+      if (cur === 'all') return 'all';
+      if (data.scenes.some((s) => s.scene_id === cur)) return cur;
+      return data.scenes[0]?.scene_id || 'all';
+    });
     setRefreshNonce((n) => n + 1);
   }, []);
 
@@ -68,8 +92,7 @@ export const App: React.FC = () => {
   }, [loadHealthAndEpisodes]);
 
   useEffect(() => {
-    if (!selectedEpisodeId || !authenticated) return;
-    setSelectedSceneId('all');
+    if (isDraft || !selectedEpisodeId || !authenticated) return;
     setViewMode('live');
     void loadPreview(selectedEpisodeId);
 
@@ -91,7 +114,7 @@ export const App: React.FC = () => {
     return () => {
       es.close();
     };
-  }, [selectedEpisodeId, authenticated, loadPreview, loadHealthAndEpisodes]);
+  }, [isDraft, selectedEpisodeId, authenticated, loadPreview, loadHealthAndEpisodes]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,47 +126,136 @@ export const App: React.FC = () => {
     });
     const data = await res.json();
     if (!res.ok) {
-      setLoginError(data.error || 'Login gagal');
+      setLoginError(data.error || 'Token tidak cocok');
       return;
     }
     setLoginToken('');
     await loadHealthAndEpisodes();
   };
 
-  const handleCreateEpisode = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const res = await fetch('/api/episodes', {
+  const handleStartNewDraft = async () => {
+    setManifestError(null);
+    setManifestMessage(null);
+    await fetch('/api/draft', { method: 'DELETE' }).catch(() => {});
+    setIsDraft(true);
+    setSelectedEpisodeId('');
+    setDraftManifest(null);
+    setPreviewData(null);
+    setPipelineState(null);
+    setManifestDraft('');
+    setSelectedSceneId('s01');
+    setDrawerOpen(false);
+    setActiveStep(1);
+    setDraftResetNonce((n) => n + 1);
+  };
+
+  const handleSelectEpisode = (epId: string) => {
+    setManifestError(null);
+    setManifestMessage(null);
+    setIsDraft(false);
+    setDraftManifest(null);
+    setSelectedEpisodeId(epId);
+  };
+
+  const handleApproveDraft = async ({
+    title,
+    scenes,
+    resolution,
+    assets_to_generate,
+    startAudio,
+  }: {
+    title: string;
+    scenes: Array<Record<string, any>>;
+    resolution: [number, number];
+    assets_to_generate?: Array<Record<string, any>>;
+    startAudio: boolean;
+  }) => {
+    setManifestError(null);
+    const res = await fetch('/api/episodes/approve', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ episodeId: newEpId.trim(), title: newEpTitle.trim() }),
+      body: JSON.stringify({ title, scenes, resolution, assets_to_generate, startAudio }),
     });
     const data = await res.json();
     if (!res.ok) {
-      setManifestError(data.error || 'Gagal membuat episode.');
-      return;
+      throw new Error(data.error || 'Gagal menyetujui draf naskah.');
     }
-    setNewEpId('');
-    setNewEpTitle('');
-    setShowNewEpForm(false);
-    await loadHealthAndEpisodes();
+    setIsDraft(false);
+    setDraftManifest(null);
     setSelectedEpisodeId(data.episodeId);
-    setLeftTab('acp');
+    if (data.preview) {
+      setPreviewData(data.preview as EpisodePreviewResponse);
+      setManifestDraft(JSON.stringify(data.preview.manifest, null, 2));
+    }
+    if (data.pipeline) {
+      setPipelineState(data.pipeline as PipelineJobState);
+    }
+    await loadHealthAndEpisodes();
+    setActiveStep(startAudio ? 2 : 1);
   };
 
-  const handleRunPipeline = async (target: PipelineStageTarget) => {
+  const handleSaveExistingScript = async ({
+    title,
+    scenes,
+    resolution,
+    startAudio,
+  }: {
+    title: string;
+    scenes: Array<Record<string, any>>;
+    resolution: [number, number];
+    startAudio: boolean;
+  }) => {
     if (!selectedEpisodeId) return;
-    setShowLogs(true);
+    const res = await fetch(`/api/episodes/${encodeURIComponent(selectedEpisodeId)}/script`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, scenes, resolution }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Gagal menyimpan perubahan naskah.');
+    }
+    if (data.preview) {
+      setPreviewData({ ...data.preview, pipeline: pipelineState! });
+      setManifestDraft(JSON.stringify(data.preview.manifest, null, 2));
+    }
+    await loadHealthAndEpisodes();
+    if (startAudio) {
+      await handleRunPipeline('audio');
+      setActiveStep(2);
+    }
+  };
+
+  const handleRunPipeline = async (
+    target: PipelineStageTarget,
+    options?: {
+      sceneId?: string;
+      kaggleResume?: boolean;
+      assetsOnly?: boolean;
+      bgmDb?: number;
+      roomToneDb?: number;
+    }
+  ) => {
+    if (!selectedEpisodeId || isDraft) return;
+    setManifestError(null);
     const res = await fetch(
       `/api/episodes/${encodeURIComponent(selectedEpisodeId)}/pipeline/run`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ target }),
+        body: JSON.stringify({
+          target,
+          sceneId: options?.sceneId,
+          kaggleResume: options?.kaggleResume,
+          assetsOnly: options?.assetsOnly,
+          bgmDb: options?.bgmDb,
+          roomToneDb: options?.roomToneDb,
+        }),
       }
     );
     const data = await res.json();
     if (!res.ok) {
-      setManifestError(data.error || 'Gagal memulai pipeline.');
+      setManifestError(data.error || 'Gagal memulai proses produksi.');
       return;
     }
     setPipelineState(data.pipeline);
@@ -157,6 +269,14 @@ export const App: React.FC = () => {
     );
     const data = await res.json();
     if (res.ok) setPipelineState(data.pipeline);
+  };
+
+  const handleResetKaggle = async () => {
+    const res = await fetch('/api/kaggle/reset', { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Gagal mereset antrean Kaggle.');
+    }
   };
 
   const handleSaveManifest = async () => {
@@ -180,17 +300,18 @@ export const App: React.FC = () => {
     );
     const data = await res.json();
     if (!res.ok) {
-      setManifestError(data.error || 'Gagal menyimpan manifest.');
+      setManifestError(data.error || 'Gagal menyimpan naskah.');
       return;
     }
     if (data.preview) {
       setPreviewData({ ...data.preview, pipeline: pipelineState! });
+      setManifestDraft(JSON.stringify(data.preview.manifest, null, 2));
       setRefreshNonce((n) => n + 1);
     }
     setManifestMessage(
       data.ok
-        ? 'Manifest tersimpan & lolos audit 5 Hukum Visual Director.'
-        : `Manifest tersimpan dengan catatan audit: ${(data.validationLogs || []).join(' | ')}`
+        ? 'Naskah tersimpan & lolos pemeriksaan visual.'
+        : `Tersimpan dengan catatan: ${(data.validationLogs || []).join(' | ')}`
     );
   };
 
@@ -198,13 +319,13 @@ export const App: React.FC = () => {
     return (
       <div className="auth-wall">
         <form className="auth-card" onSubmit={(e) => void handleLogin(e)}>
-          <h1>Cerita dari Abah — Studio Login</h1>
-          <p>Masukkan WEB_STUDIO_TOKEN untuk mengakses Web Studio.</p>
+          <h1>Cerita dari Abah — Studio</h1>
+          <p>Masukkan kunci akses untuk membuka studio.</p>
           <input
             type="password"
             value={loginToken}
             onChange={(e) => setLoginToken(e.target.value)}
-            placeholder="WEB_STUDIO_TOKEN"
+            placeholder="Kunci Akses Studio"
             autoFocus
           />
           {loginError && <div className="error-banner">{loginError}</div>}
@@ -217,23 +338,46 @@ export const App: React.FC = () => {
   }
 
   const isBusy = Boolean(pipelineState?.running);
+  const inspectorSceneId =
+    selectedSceneId === 'all' ? previewData?.scenes[0]?.scene_id || 's01' : selectedSceneId;
+  const activeManifest = isDraft ? draftManifest : (previewData?.manifest ?? null);
+  const resArr = activeManifest?.resolution as number[] | undefined;
+  const manifestRes: [number, number] =
+    Array.isArray(resArr) && resArr.length === 2
+      ? [Number(resArr[0]), Number(resArr[1])]
+      : [1920, 1080];
+  const ratioLabel = manifestRes[0] < manifestRes[1] ? '9:16 Short' : '16:9 Long';
 
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div>
-          <div className="brand-title">Cerita dari Abah · Web Studio</div>
-          <div className="brand-sub">
-            AI Director (`agy acp`) · Interactive Live Preview (`@remotion/player`) · Pipeline LXC + Kaggle
+    <div className="studio-shell">
+      {/* Compact Header */}
+      <header className="studio-topbar">
+        <div className="brand-group">
+          <div className="brand-title">Cerita dari Abah · Studio Kreator</div>
+          <div className="episode-chips">
+            <span className="meta-pill">
+              {isDraft
+                ? 'Draf Episode Baru'
+                : `${previewData?.scenes.length ?? 0} Scene · ${previewData?.totalDurationSec ?? 0} Detik`}
+            </span>
+            <span className="meta-pill">{ratioLabel}</span>
+            {!isDraft && previewData && (
+              <span className="meta-pill">
+                {previewData.hasWordTimings ? 'Sinkron Tepat' : 'Sinkron Standar'}
+              </span>
+            )}
           </div>
         </div>
 
         <div className="topbar-controls">
           <select
-            value={selectedEpisodeId}
-            onChange={(e) => setSelectedEpisodeId(e.target.value)}
+            value={isDraft ? '' : selectedEpisodeId}
+            onChange={(e) => {
+              if (e.target.value) handleSelectEpisode(e.target.value);
+            }}
             aria-label="Pilih Episode"
           >
+            {isDraft && <option value="">(Draf Episode Baru Aktif)</option>}
             {episodes.map((ep) => (
               <option key={ep.episodeId} value={ep.episodeId}>
                 {ep.episodeId} — {ep.title}
@@ -242,294 +386,277 @@ export const App: React.FC = () => {
           </select>
           <button
             type="button"
-            className="btn btn-secondary"
-            onClick={() => setShowNewEpForm((v) => !v)}
+            className="btn btn-primary"
+            onClick={() => void handleStartNewDraft()}
           >
             + Episode Baru
           </button>
         </div>
       </header>
 
-      {showNewEpForm && (
-        <form className="new-ep-bar" onSubmit={(e) => void handleCreateEpisode(e)}>
-          <input
-            type="text"
-            placeholder="ID episode (mis. ep003_hujan_sore)"
-            value={newEpId}
-            onChange={(e) => setNewEpId(e.target.value)}
-            required
-          />
-          <input
-            type="text"
-            placeholder="Judul episode"
-            value={newEpTitle}
-            onChange={(e) => setNewEpTitle(e.target.value)}
-            required
-          />
-          <button type="submit" className="btn btn-primary">
-            Buat Episode
-          </button>
-          <button type="button" className="btn btn-secondary" onClick={() => setShowNewEpForm(false)}>
-            Batal
-          </button>
-        </form>
-      )}
+      {/* Horizontal 5-Step Interactive Production Stepper */}
+      <PipelineStepper
+        episodeId={selectedEpisodeId}
+        isDraft={isDraft}
+        activeStep={activeStep}
+        onSelectStep={setActiveStep}
+        stageStates={previewData?.stageStates ?? DEFAULT_STAGES}
+        pipelineState={pipelineState}
+        hasVideo={Boolean(previewData?.hasVideo)}
+        onRunStage={(t) => void handleRunPipeline(t)}
+        onCancel={() => void handleCancelPipeline()}
+      />
 
-      <main className="main-grid">
-        {/* Left Workspace Panel: ACP AI Director / Pipeline / Manifest / Assets */}
-        <section className="panel left-panel">
-          <div className="tab-bar">
-            <button
-              type="button"
-              className={`tab-btn ${leftTab === 'acp' ? 'active' : ''}`}
-              onClick={() => setLeftTab('acp')}
-            >
-              AI Director (`agy acp`)
-            </button>
-            <button
-              type="button"
-              className={`tab-btn ${leftTab === 'pipeline' ? 'active' : ''}`}
-              onClick={() => setLeftTab('pipeline')}
-            >
-              Pipeline Stage
-            </button>
-            <button
-              type="button"
-              className={`tab-btn ${leftTab === 'manifest' ? 'active' : ''}`}
-              onClick={() => setLeftTab('manifest')}
-            >
-              Manifest JSON
-            </button>
-            <button
-              type="button"
-              className={`tab-btn ${leftTab === 'assets' ? 'active' : ''}`}
-              onClick={() => setLeftTab('assets')}
-            >
-              Aset ({previewData?.assets.length ?? 0})
-            </button>
-          </div>
+      {pipelineState?.error && <div className="error-banner">{pipelineState.error}</div>}
+      {manifestError && <div className="error-banner">{manifestError}</div>}
 
-          {leftTab === 'acp' && selectedEpisodeId && (
+      {/* Stage 1: Script Workspace (NO irrelevant image/video preview) */}
+      {activeStep === 1 ? (
+        <main className="workspace-step1">
+          <section className="col-panel col-left">
             <AcpChatPanel
               episodeId={selectedEpisodeId}
+              isDraft={isDraft}
+              activeStep={activeStep}
+              activeSceneId={inspectorSceneId}
+              resetNonce={draftResetNonce}
               onEpisodeUpdated={() => {
-                void loadPreview(selectedEpisodeId);
+                if (selectedEpisodeId) void loadPreview(selectedEpisodeId);
                 void loadHealthAndEpisodes();
               }}
+              onDraftUpdated={(draft) => setDraftManifest(draft)}
             />
-          )}
+          </section>
 
-          {leftTab === 'pipeline' && selectedEpisodeId && (
-            <div className="pipeline-tab">
-              <p className="muted-note">
-                Seluruh proses Python dibungkus <code>./scripts/safe_run.sh</code> (maks 2 core,
-                single-concurrency) sesuai guardrail LXC.
-              </p>
-              <div className="stage-list">
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  disabled={isBusy}
-                  onClick={() => void handleRunPipeline('manifest')}
-                >
-                  Stage 1 · Audit Manifest (`01_manifest.py --strict-visual`)
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  disabled={isBusy}
-                  onClick={() => void handleRunPipeline('audio')}
-                >
-                  Stage 2 · Voice TTS (`02_audio_base.py`)
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  disabled={isBusy}
-                  onClick={() => void handleRunPipeline('kaggle')}
-                >
-                  Stage 3 · Kaggle Dual-T4 Assets + Whisper (`03_kaggle_burst.py`)
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  disabled={isBusy}
-                  onClick={() => void handleRunPipeline('render')}
-                >
-                  Stage 4 · Render Cepat 24fps (`04_render_scenes.py --engine fast`)
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  disabled={isBusy}
-                  onClick={() => void handleRunPipeline('mix')}
-                >
-                  Stage 5 · Audio Mastering + VA-API (`05_final_mix.py`)
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={isBusy}
-                  onClick={() => void handleRunPipeline('full')}
-                >
-                  Jalankan Full Stage 1–5 Otomatis
-                </button>
-              </div>
-            </div>
-          )}
-
-          {leftTab === 'manifest' && selectedEpisodeId && (
-            <div className="manifest-tab">
-              <textarea
-                className="manifest-editor"
-                value={manifestDraft}
-                onChange={(e) => setManifestDraft(e.target.value)}
-                spellCheck={false}
-              />
-              {manifestError && <div className="error-banner">{manifestError}</div>}
-              {manifestMessage && <div className="ok-banner">{manifestMessage}</div>}
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={isBusy}
-                  onClick={() => void handleSaveManifest()}
-                >
-                  Simpan & Audit Manifest (Refresh Preview)
-                </button>
-              </div>
-            </div>
-          )}
-
-          {leftTab === 'assets' && (
-            <div className="assets-grid">
-              {(previewData?.assets || []).length === 0 ? (
-                <div className="muted-note">Belum ada aset PNG di folder assets/ episode ini.</div>
-              ) : (
-                previewData?.assets.map((a) => (
-                  <div key={a.assetId} className="asset-card">
-                    <img src={a.url} alt={a.assetId} />
-                    <div className="asset-label">{a.assetId}</div>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
-        </section>
-
-        {/* Right Main Panel: Action Bar, Live Preview Player, Logs */}
-        <section className="panel right-panel">
-          <div className="action-bar">
-            <div>
-              <h2 style={{ margin: 0, fontSize: 18 }}>
-                {String(previewData?.manifest?.title || selectedEpisodeId || 'Pilih Episode')}
-              </h2>
-              <div className="status-line">
-                {pipelineState?.statusMessage || 'Siap untuk preview atau render.'}
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {isBusy && (
-                <button
-                  type="button"
-                  className="btn btn-cancel"
-                  onClick={() => void handleCancelPipeline()}
-                >
-                  Batalkan Proses
-                </button>
-              )}
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={!selectedEpisodeId || isBusy}
-                onClick={() => void handleRunPipeline('render')}
-              >
-                {isBusy ? `Proses (${pipelineState?.progress ?? 0}%)` : 'Render Cepat Stage 4'}
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                disabled={!selectedEpisodeId || isBusy}
-                onClick={() => void handleRunPipeline('mix')}
-              >
-                Final Mix (Stage 5)
-              </button>
-              {previewData?.hasVideo && (
-                <a
-                  className="btn btn-download"
-                  href={`/api/episodes/${encodeURIComponent(selectedEpisodeId)}/video?download=1`}
-                >
-                  Download MP4
-                </a>
-              )}
-            </div>
-          </div>
-
-          {pipelineState && (pipelineState.running || pipelineState.progress > 0) && (
-            <div className="progress-bar-wrap">
-              <div
-                className="progress-bar-fill"
-                style={{ width: `${pipelineState.progress}%` }}
-              />
-            </div>
-          )}
-
-          {pipelineState?.error && <div className="error-banner">{pipelineState.error}</div>}
-
-          <div className="stats-grid">
-            <div className="stat-card">
-              <div className="stat-label">Durasi Estimasi</div>
-              <div className="stat-value">{previewData?.totalDurationSec ?? 0}s</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-label">Audio & Timings</div>
-              <div className="stat-value">{previewData?.hasTimings ? 'Siap' : 'Draft'}</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-label">Word Timings</div>
-              <div className="stat-value">{previewData?.hasWordTimings ? 'Whisper' : 'Lokal'}</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-label">Video Final</div>
-              <div className="stat-value">{previewData?.hasVideo ? 'Tersedia' : 'Belum'}</div>
-            </div>
-          </div>
-
-          {previewData && selectedEpisodeId && (
-            <EpisodePreviewPlayer
+          <section className="col-panel col-script-right">
+            <ScriptPreviewEditor
               episodeId={selectedEpisodeId}
-              scenes={previewData.scenes}
-              selectedSceneId={selectedSceneId}
-              onSelectScene={setSelectedSceneId}
-              viewMode={viewMode}
-              onChangeViewMode={setViewMode}
-              hasVideo={previewData.hasVideo}
-              refreshNonce={refreshNonce}
+              isDraft={isDraft}
+              manifest={activeManifest}
+              isBusy={isBusy}
+              onSaveDraftLocal={(upd) => setDraftManifest(upd)}
+              onApproveDraft={handleApproveDraft}
+              onSaveExistingScript={handleSaveExistingScript}
+              onGoToStep={(s) => setActiveStep(s)}
             />
-          )}
+          </section>
+        </main>
+      ) : activeStep === 5 && selectedEpisodeId ? (
+        <StageFinalMixPanel
+          episodeId={selectedEpisodeId}
+          previewData={previewData}
+          pipelineState={pipelineState}
+          refreshNonce={refreshNonce}
+          isBusy={isBusy}
+          onRunMix={(opts) => void handleRunPipeline('mix', opts)}
+        />
+      ) : (
+        /* Stages 2, 3, 4: 3-Column Single-Screen Workspace (28% Left / 42% Center / 30% Right) */
+        <main className="workspace-3col">
+          <section className="col-panel col-left">
+            {selectedEpisodeId && (
+              <AcpChatPanel
+                episodeId={selectedEpisodeId}
+                isDraft={false}
+                activeStep={activeStep}
+                activeSceneId={inspectorSceneId}
+                resetNonce={draftResetNonce}
+                onEpisodeUpdated={() => {
+                  void loadPreview(selectedEpisodeId);
+                  void loadHealthAndEpisodes();
+                }}
+                onDraftUpdated={() => {}}
+              />
+            )}
+          </section>
 
-          {pipelineState && pipelineState.logs.length > 0 && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <button
-                type="button"
-                className="logs-toggle"
-                onClick={() => setShowLogs((v) => !v)}
-              >
-                <span>Log Pipeline ({pipelineState.logs.length} baris)</span>
-                <span>{showLogs ? '▾ Sembunyikan' : '▸ Tampilkan'}</span>
-              </button>
-              {showLogs && (
-                <div className="logs-box">
-                  {pipelineState.logs.slice(-30).map((line, i) => (
-                    <div key={i}>{line}</div>
-                  ))}
+          <section className="col-panel col-center">
+            {activeStep === 2 && (
+              <StageAudioPanel
+                episodeId={selectedEpisodeId}
+                previewData={previewData}
+                pipelineState={pipelineState}
+                selectedSceneId={inspectorSceneId}
+                refreshNonce={refreshNonce}
+                isBusy={isBusy}
+                onSelectScene={(sid) => setSelectedSceneId(sid)}
+                onPreviewUpdated={(pv) => {
+                  setPreviewData({ ...pv, pipeline: pipelineState! });
+                  setManifestDraft(JSON.stringify(pv.manifest, null, 2));
+                  setRefreshNonce((n) => n + 1);
+                  void loadHealthAndEpisodes();
+                }}
+                onGenerateAllAudio={() => void handleRunPipeline('audio')}
+                onGoNextStep={() => setActiveStep(3)}
+              />
+            )}
+
+            {activeStep === 3 && (
+              <StageKaggleAssetsPanel
+                episodeId={selectedEpisodeId}
+                previewData={previewData}
+                pipelineState={pipelineState}
+                kaggleKernel={previewData?.kaggleKernel || 'thehanifz/saur-abah-burst-worker'}
+                isBusy={isBusy}
+                onRunKaggle={(opts) =>
+                  void handleRunPipeline('kaggle', {
+                    kaggleResume: opts?.resume,
+                    assetsOnly: opts?.assetsOnly,
+                  })
+                }
+                onResetKaggle={handleResetKaggle}
+                onPreviewUpdated={(pv) => {
+                  setPreviewData({ ...pv, pipeline: pipelineState! });
+                  setManifestDraft(JSON.stringify(pv.manifest, null, 2));
+                  setRefreshNonce((n) => n + 1);
+                }}
+                onGoNextStep={() => setActiveStep(4)}
+              />
+            )}
+
+            {activeStep === 4 && (
+              <>
+                {previewData && selectedEpisodeId ? (
+                  <EpisodePreviewPlayer
+                    episodeId={selectedEpisodeId}
+                    scenes={previewData.scenes}
+                    resolution={manifestRes}
+                    selectedSceneId={selectedSceneId}
+                    onSelectScene={setSelectedSceneId}
+                    viewMode={viewMode}
+                    onChangeViewMode={setViewMode}
+                    hasVideo={previewData.hasVideo}
+                    refreshNonce={refreshNonce}
+                  />
+                ) : (
+                  <div className="empty-player">Pilih atau buat episode untuk melihat pratinjau.</div>
+                )}
+
+                {/* Collapsible Drawer Below Player (Closed by Default) */}
+                <div className="bottom-drawer">
+                  <div className="drawer-header">
+                    <button
+                      type="button"
+                      className="drawer-toggle-btn"
+                      onClick={() => setDrawerOpen((v) => !v)}
+                    >
+                      <span>
+                        Detail Lanjutan (Naskah JSON · Galeri Aset{' '}
+                        {previewData?.assets.length ?? 0} · Log {pipelineState?.logs.length ?? 0})
+                      </span>
+                      <span>{drawerOpen ? '▾ Tutup' : '▸ Buka'}</span>
+                    </button>
+
+                    {drawerOpen && (
+                      <div className="drawer-tabs">
+                        <button
+                          type="button"
+                          className={`pill-btn ${drawerTab === 'logs' ? 'active' : ''}`}
+                          onClick={() => setDrawerTab('logs')}
+                        >
+                          Log Proses ({pipelineState?.logs.length ?? 0})
+                        </button>
+                        <button
+                          type="button"
+                          className={`pill-btn ${drawerTab === 'assets' ? 'active' : ''}`}
+                          onClick={() => setDrawerTab('assets')}
+                        >
+                          Galeri Aset ({previewData?.assets.length ?? 0})
+                        </button>
+                        <button
+                          type="button"
+                          className={`pill-btn ${drawerTab === 'manifest' ? 'active' : ''}`}
+                          onClick={() => setDrawerTab('manifest')}
+                        >
+                          Naskah JSON
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {drawerOpen && (
+                    <div className="drawer-body">
+                      {drawerTab === 'logs' && (
+                        <div className="logs-box">
+                          {(pipelineState?.logs || []).length === 0 ? (
+                            <div className="muted-note">
+                              Belum ada aktivitas produksi pada sesi ini.
+                            </div>
+                          ) : (
+                            pipelineState!.logs
+                              .slice(-40)
+                              .map((line, i) => <div key={i}>{line}</div>)
+                          )}
+                        </div>
+                      )}
+
+                      {drawerTab === 'assets' && (
+                        <div className="assets-grid">
+                          {(previewData?.assets || []).length === 0 ? (
+                            <div className="muted-note">
+                              Belum ada aset gambar. Unggah atau proses tahap 3 (Aset Kaggle).
+                            </div>
+                          ) : (
+                            previewData?.assets.map((a) => (
+                              <div key={a.assetId} className="asset-card">
+                                <img src={a.url} alt={a.assetId} />
+                                <div className="asset-label">{a.assetId}</div>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      )}
+
+                      {drawerTab === 'manifest' && (
+                        <div className="manifest-drawer-box">
+                          <textarea
+                            className="manifest-editor"
+                            value={manifestDraft}
+                            onChange={(e) => setManifestDraft(e.target.value)}
+                            spellCheck={false}
+                          />
+                          {manifestMessage && <div className="ok-banner">{manifestMessage}</div>}
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            disabled={isBusy}
+                            onClick={() => void handleSaveManifest()}
+                          >
+                            Simpan & Terapkan JSON
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          )}
-        </section>
-      </main>
+              </>
+            )}
+          </section>
+
+          <section className="col-panel col-right">
+            {selectedEpisodeId && (
+              <SceneBeatInspector
+                episodeId={selectedEpisodeId}
+                manifest={previewData?.manifest ?? null}
+                sceneId={inspectorSceneId}
+                availableAssets={previewData?.assets ?? []}
+                isBusy={isBusy}
+                onSelectScene={(sid) => setSelectedSceneId(sid)}
+                onSaved={(data) => {
+                  if (data.preview) {
+                    setPreviewData({ ...data.preview, pipeline: pipelineState! });
+                    setManifestDraft(JSON.stringify(data.preview.manifest, null, 2));
+                    setRefreshNonce((n) => n + 1);
+                  }
+                }}
+                onRenderScene={async (target, sid) => {
+                  await handleRunPipeline(target, { sceneId: sid });
+                }}
+              />
+            )}
+          </section>
+        </main>
+      )}
     </div>
   );
 };

@@ -6,6 +6,7 @@ remotion-studio/node_modules/
 remotion-studio/public/scene_media/
 studio-web/node_modules/
 studio-web/dist/
+studio-web/.draft/
 logs/
 __pycache__/
 *.pyc

@@ -334,12 +334,25 @@ def main() -> None:
         return
 
     if not args.resume:
+        pending_assets = manifest.assets_to_generate
+        if not args.force:
+            assets_dir = ep_dir / "assets"
+            missing = []
+            for spec in manifest.assets_to_generate:
+                found = any(
+                    (assets_dir / f"{spec.asset_id}.{ext}").is_file()
+                    for ext in ("png", "jpg", "jpeg", "webp")
+                )
+                if not found:
+                    missing.append(spec)
+            pending_assets = missing
+
         stage_dir = stage_dataset_dir(
             ep_dir,
-            manifest.assets_to_generate,
+            pending_assets,
             timings,
             dataset_slug,
-            include_whisper=True,
+            include_whisper=(not args.assets_only) and bool(timings.get("scenes")),
             include_rvc=needs_rvc,
         )
         _push_dataset_and_wait(stage_dir, dataset_slug, manifest.episode_id)

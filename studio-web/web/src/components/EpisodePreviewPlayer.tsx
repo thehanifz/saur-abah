@@ -30,6 +30,7 @@ const FullEpisodeComposition: React.FC<FullEpisodeCompositionProps> = ({ scenes,
 interface EpisodePreviewPlayerProps {
   episodeId: string;
   scenes: Array<SceneRenderProps & { fps?: number }>;
+  resolution?: [number, number];
   selectedSceneId: string;
   onSelectScene: (sceneId: string) => void;
   viewMode: 'live' | 'video';
@@ -41,6 +42,7 @@ interface EpisodePreviewPlayerProps {
 export const EpisodePreviewPlayer: React.FC<EpisodePreviewPlayerProps> = ({
   episodeId,
   scenes,
+  resolution,
   selectedSceneId,
   onSelectScene,
   viewMode,
@@ -49,6 +51,11 @@ export const EpisodePreviewPlayer: React.FC<EpisodePreviewPlayerProps> = ({
   refreshNonce,
 }) => {
   const fps = scenes[0]?.fps || 24;
+  const compW =
+    Array.isArray(resolution) && Number(resolution[0]) > 0 ? Number(resolution[0]) : 1920;
+  const compH =
+    Array.isArray(resolution) && Number(resolution[1]) > 0 ? Number(resolution[1]) : 1080;
+  const isVertical = compW < compH;
 
   const activeScene = useMemo(() => {
     if (selectedSceneId === 'all') return null;
@@ -64,15 +71,15 @@ export const EpisodePreviewPlayer: React.FC<EpisodePreviewPlayerProps> = ({
   }, [scenes, activeScene, selectedSceneId, fps]);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div className="preview-section">
       <div className="preview-toolbar">
-        <div className="scene-pills">
+        <div className="scene-pills-row">
           <button
             type="button"
             className={`pill-btn ${viewMode === 'live' ? 'active' : ''}`}
             onClick={() => onChangeViewMode('live')}
           >
-            Live Interactive Preview (@remotion/player)
+            Pratinjau Langsung
           </button>
           <button
             type="button"
@@ -80,18 +87,18 @@ export const EpisodePreviewPlayer: React.FC<EpisodePreviewPlayerProps> = ({
             disabled={!hasVideo}
             onClick={() => onChangeViewMode('video')}
           >
-            Video Final (.mp4) {hasVideo ? '' : '(Belum dirender)'}
+            Video Final (.mp4) {hasVideo ? '' : '· Belum Ada'}
           </button>
         </div>
 
         {viewMode === 'live' && scenes.length > 0 && (
-          <div className="scene-pills">
+          <div className="scene-selector-strip" aria-label="Navigasi Scene">
             <button
               type="button"
               className={`pill-btn ${selectedSceneId === 'all' ? 'active' : ''}`}
               onClick={() => onSelectScene('all')}
             >
-              Semua Scene ({scenes.length})
+              Semua ({scenes.length})
             </button>
             {scenes.map((sc) => (
               <button
@@ -100,48 +107,51 @@ export const EpisodePreviewPlayer: React.FC<EpisodePreviewPlayerProps> = ({
                 className={`pill-btn ${selectedSceneId === sc.scene_id ? 'active' : ''}`}
                 onClick={() => onSelectScene(sc.scene_id)}
               >
-                {sc.scene_id} · {sc.type === 'studio_podcast' ? 'Studio' : 'Motion'} ({sc.durationSec.toFixed(1)}s)
+                {sc.scene_id} · {sc.type === 'studio_podcast' ? 'Studio' : 'Motion'} (
+                {sc.durationSec.toFixed(0)}d)
               </button>
             ))}
           </div>
         )}
       </div>
 
-      <div className="player-frame">
-        {viewMode === 'video' && hasVideo ? (
-          <video
-            key={`mp4-${episodeId}-${refreshNonce}`}
-            src={`/api/episodes/${encodeURIComponent(episodeId)}/video?v=${refreshNonce}`}
-            controls
-            style={{ width: '100%', height: '100%', backgroundColor: '#000' }}
-          />
-        ) : scenes.length === 0 ? (
-          <div className="empty-player">Belum ada scene di manifest episode ini.</div>
-        ) : selectedSceneId === 'all' ? (
-          <Player
-            key={`all-${episodeId}-${totalFrames}-${refreshNonce}`}
-            component={FullEpisodeComposition}
-            inputProps={{ scenes, fps }}
-            durationInFrames={totalFrames}
-            fps={fps}
-            compositionWidth={1920}
-            compositionHeight={1080}
-            controls
-            style={{ width: '100%', height: '100%' }}
-          />
-        ) : activeScene ? (
-          <Player
-            key={`sc-${episodeId}-${activeScene.scene_id}-${totalFrames}-${refreshNonce}`}
-            component={SceneRouter}
-            inputProps={activeScene}
-            durationInFrames={totalFrames}
-            fps={fps}
-            compositionWidth={1920}
-            compositionHeight={1080}
-            controls
-            style={{ width: '100%', height: '100%' }}
-          />
-        ) : null}
+      <div className="player-stage-wrap">
+        <div className={`player-frame-bounded ${isVertical ? 'vertical' : 'landscape'}`}>
+          {viewMode === 'video' && hasVideo ? (
+            <video
+              key={`mp4-${episodeId}-${refreshNonce}`}
+              src={`/api/episodes/${encodeURIComponent(episodeId)}/video?v=${refreshNonce}`}
+              controls
+              style={{ width: '100%', height: '100%', backgroundColor: '#000' }}
+            />
+          ) : scenes.length === 0 ? (
+            <div className="empty-player">Belum ada scene di naskah episode ini.</div>
+          ) : selectedSceneId === 'all' ? (
+            <Player
+              key={`all-${episodeId}-${compW}x${compH}-${totalFrames}-${refreshNonce}`}
+              component={FullEpisodeComposition}
+              inputProps={{ scenes, fps }}
+              durationInFrames={totalFrames}
+              fps={fps}
+              compositionWidth={compW}
+              compositionHeight={compH}
+              controls
+              style={{ width: '100%', height: '100%' }}
+            />
+          ) : activeScene ? (
+            <Player
+              key={`sc-${episodeId}-${compW}x${compH}-${activeScene.scene_id}-${totalFrames}-${refreshNonce}`}
+              component={SceneRouter}
+              inputProps={{ ...activeScene, resolution: [compW, compH] }}
+              durationInFrames={totalFrames}
+              fps={fps}
+              compositionWidth={compW}
+              compositionHeight={compH}
+              controls
+              style={{ width: '100%', height: '100%' }}
+            />
+          ) : null}
+        </div>
       </div>
     </div>
   );

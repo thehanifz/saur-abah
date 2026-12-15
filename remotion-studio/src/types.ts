@@ -21,7 +21,9 @@ export interface SceneDialogueSegment {
   speaker: SpeakerId;
   text: string;
   displayText?: string;
+  ttsText?: string;
   emotion: string;
+  emotionStyle?: string;
   camera_focus?: 'auto' | 'wide' | 'closeup_abah' | 'closeup_cucu' | null;
   startSec: number;
   endSec: number;
@@ -109,8 +111,11 @@ export interface MotionVisualProps {
 export interface SceneRenderProps extends Record<string, unknown> {
   episode_id: string;
   episode_title: string;
+  resolution?: [number, number];
   scene_id: string;
   type: 'studio_podcast' | 'motion_graphic';
+  scene_role?: 'hook' | 'intro' | 'story' | 'climax' | 'closing';
+  hook_source_scene_id?: string | null;
   camera: CameraAngle;
   camera_mode?: 'speaker_locked' | 'fixed';
   bg_theme?: 'paper_warm' | 'dark_editorial';

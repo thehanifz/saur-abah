@@ -27,11 +27,14 @@ export const RemotionRoot: React.FC = () => {
       defaultProps={defaultProps}
       calculateMetadata={({ props }) => {
         const dur = Math.max(1, Number(props.durationSec) || 10);
+        const res = Array.isArray(props.resolution) && props.resolution.length === 2
+          ? props.resolution
+          : [1920, 1080];
         return {
           durationInFrames: Math.max(30, Math.ceil(dur * fps)),
           fps,
-          width: 1920,
-          height: 1080,
+          width: Number(res[0]) || 1920,
+          height: Number(res[1]) || 1080,
         };
       }}
     />

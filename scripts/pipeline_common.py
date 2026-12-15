@@ -209,6 +209,8 @@ class VisualBeat(BaseModel):
 class SceneSpec(BaseModel):
     scene_id: str
     type: Literal["studio_podcast", "motion_graphic"]
+    scene_role: Literal["hook", "intro", "story", "climax", "closing"] = "story"
+    hook_source_scene_id: str | None = None
     camera: Literal["wide", "closeup_abah", "closeup_cucu", "speaker_locked"] = "wide"
     camera_mode: Literal["speaker_locked", "fixed"] = "speaker_locked"
     template: str | None = None
@@ -222,6 +224,13 @@ class SceneSpec(BaseModel):
     @classmethod
     def _check_scene_id(cls, v: str) -> str:
         return validate_safe_id(v, "scene_id")
+
+    @field_validator("hook_source_scene_id")
+    @classmethod
+    def _check_hook_source_scene_id(cls, v: str | None) -> str | None:
+        if v is not None:
+            return validate_safe_id(v, "hook_source_scene_id")
+        return v
 
     @field_validator("sfx_in")
     @classmethod
