@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import inspect
 import math
 import sys
 from pathlib import Path
@@ -11,8 +12,21 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = ROOT_DIR / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
-from fast_compositor import compute_character_rig_state, select_studio_camera  # noqa: E402
-from pipeline_common import EpisodeManifest  # noqa: E402
+from fast_compositor import (  # noqa: E402
+    _build_scene_audio_wav,
+    align_display_words_to_timings,
+    build_subtitle_cues,
+    compute_character_rig_state,
+    compute_element_scale,
+    compute_studio_camera_boxes,
+    select_studio_camera,
+)
+from pipeline_common import (  # noqa: E402
+    EpisodeManifest,
+    clean_subtitle_text,
+    get_display_text,
+    get_tts_text,
+)
 
 
 def _load_mod(name: str, file_name: str):
@@ -24,6 +38,7 @@ def _load_mod(name: str, file_name: str):
 
 
 manifest_mod = _load_mod("stage1_manifest", "01_manifest.py")
+render_mod = _load_mod("stage4_render_scenes", "04_render_scenes.py")
 final_mix_mod = _load_mod("stage5_final_mix", "05_final_mix.py")
 
 
@@ -92,14 +107,29 @@ def test_visual_director_catches_all_five_law_violations() -> None:
 
 def test_speaker_locked_camera_and_gap_wide() -> None:
     segs = [
-        {"speaker": "cucu", "startSec": 0.5, "endSec": 3.0},
-        {"speaker": "abah", "startSec": 4.0, "endSec": 7.0},  # gap = 1.0s > 0.6s
+        {"speaker": "cucu", "emotion": "complaining", "startSec": 0.5, "endSec": 3.0},
+        {"speaker": "abah", "emotion": "neutral", "startSec": 3.4, "endSec": 5.0},
+        {"speaker": "abah", "emotion": "punchline", "startSec": 5.4, "endSec": 7.0},
     ]
+    # Wide by default on gaps and neutral dialogue; closeup on emphasis/punchline
     assert select_studio_camera(segs, 0.1) == "wide"
     assert select_studio_camera(segs, 1.5) == "closeup_cucu"
-    assert select_studio_camera(segs, 3.5) == "wide"
-    assert select_studio_camera(segs, 5.0) == "closeup_abah"
+    assert select_studio_camera(segs, 3.2) == "wide"
+    assert select_studio_camera(segs, 4.0) == "wide"
+    assert select_studio_camera(segs, 6.0) == "closeup_abah"
     assert select_studio_camera(segs, 1.5, camera="wide", camera_mode="fixed") == "wide"
+
+    layout = {
+        "cameras": {
+            "wide": {"cx": 960, "cy": 540, "zoom": 1.0},
+            "closeup_abah": {"cx": 420, "cy": 495, "zoom": 1.15},
+            "closeup_cucu": {"cx": 1500, "cy": 495, "zoom": 1.15},
+        }
+    }
+    boxes = compute_studio_camera_boxes(segs, int(7.5 * 24), 24, layout, transition_frames=9)
+    assert boxes[0][2] == 1920.0
+    assert boxes[int(1.0 * 24)][2] < 1920.0
+    assert math.isclose(boxes[int(2.0 * 24)][2], 1920.0 / 1.15, rel_tol=1e-3)
 
 
 def test_character_rig_blink_and_neck_motion() -> None:
@@ -127,7 +157,111 @@ def test_master_audio_filter_complex() -> None:
     assert "loudnorm=I=-16" in fc
     assert "volume=-40.0dB" in fc
     assert "volume=-28.0dB" in fc
-    assert "sidechaincompress" in fc
-    assert "afade=t=in" in fc
+    assert "sidechaincompress=threshold=0.012:ratio=8:attack=12" in fc
+    assert "afade=t=in:ss=0:d=2.2" in fc
     assert "afade=t=out" in fc
     assert "alimiter=limit=0.95" in fc
+
+
+def test_vocal_tag_offset_in_speech_spans_subtitle() -> None:
+    seg = {
+        "speaker": "abah",
+        "text": "Wah, beda jauh banget!",
+        "rawText": "<laugh> Wah, beda jauh banget!",
+        "startSec": 10.0,
+        "endSec": 16.0,
+        "speechSpans": [(0.0, 2.2), (2.5, 6.0)],
+        "visemes": [],
+        "words": [],
+    }
+    cues = build_subtitle_cues(seg)
+    assert cues
+    # Leading <laugh> consumes initial time so spoken subtitle starts after t > 10.8s, not 10.0s
+    assert cues[0]["start"] > 10.8
+
+
+def test_polish_text_scale_sync_and_no_speaker_prefix() -> None:
+    manifest = EpisodeManifest.model_validate(
+        {
+            "episode_id": "ep_test",
+            "title": "Test",
+            "scenes": [
+                {
+                    "scene_id": "s01",
+                    "type": "studio_podcast",
+                    "dialogues": [
+                        {
+                            "line_id": "d001",
+                            "speaker": "cucu",
+                            "tts_text": "Kok enggak ada waifai buat temen-temen?",
+                            "display_text": "Kok enggak ada Wi-Fi buat temen-temen?",
+                        }
+                    ],
+                }
+            ],
+        }
+    )
+    dl = manifest.scenes[0].dialogues[0]
+    assert "waifai" in get_tts_text(dl)
+    assert "Wi-Fi" in get_display_text(dl)
+    assert clean_subtitle_text("duduk bareng temen -temen di masing -masing meja") == (
+        "duduk bareng temen-temen di masing-masing meja"
+    )
+
+    aligned = align_display_words_to_timings(
+        "Padahal enggak ada Wi-Fi sama temen-temen!",
+        [
+            {"word": "Padahal", "startSec": 0.1, "endSec": 0.4},
+            {"word": "enggak", "startSec": 0.45, "endSec": 0.7},
+            {"word": "ada", "startSec": 0.72, "endSec": 0.9},
+            {"word": "waifai", "startSec": 0.95, "endSec": 1.3},
+            {"word": "sama", "startSec": 1.35, "endSec": 1.6},
+            {"word": "temen", "startSec": 1.65, "endSec": 1.9},
+            {"word": "-temen!", "startSec": 1.9, "endSec": 2.3},
+        ],
+    )
+    assert [w["word"] for w in aligned] == ["Padahal", "enggak", "ada", "Wi-Fi", "sama", "temen-temen!"]
+    cues = build_subtitle_cues(
+        {
+            "speaker": "cucu",
+            "displayText": "Padahal enggak ada Wi-Fi sama temen-temen!",
+            "startSec": 0.0,
+            "endSec": 2.5,
+            "words": aligned,
+        }
+    )
+    joined_cues = " ".join(c["text"] for c in cues)
+    assert "temen-temen!" in joined_cues
+    assert "temen -temen" not in joined_cues
+    assert "Wi-Fi" in joined_cues
+    assert "Raka:" not in joined_cues and "Abah:" not in joined_cues
+
+    assert math.isclose(compute_element_scale(1.0, 1), 1.35, rel_tol=1e-6)
+    assert math.isclose(compute_element_scale(1.0, 2), 1.0, rel_tol=1e-6)
+    assert "volume=-12dB" in inspect.getsource(_build_scene_audio_wav)
+
+    beats = [
+        {
+            "beat_id": "b01",
+            "line_id": "d004",
+            "start_sec": 0.0,
+            "end_sec": 6.0,
+            "elements": [{"asset_id": "teko_kopi_gelas", "sync_keyword": "kopi"}],
+        }
+    ]
+    segs = [
+        {
+            "line_id": "d004",
+            "startSec": 0.0,
+            "endSec": 6.0,
+            "text": "Modalnya cuma kopi hitam",
+            "words": [
+                {"word": "Modalnya", "startSec": 1.2, "endSec": 1.8},
+                {"word": "cuma", "startSec": 2.0, "endSec": 2.4},
+                {"word": "kopi", "startSec": 3.4, "endSec": 3.9},
+                {"word": "hitam", "startSec": 4.0, "endSec": 4.5},
+            ],
+        }
+    ]
+    synced = render_mod._sync_beats_with_speech(beats, segs)
+    assert synced[0]["elements"][0]["appear_at_sec"] == 3.4

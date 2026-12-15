@@ -6,10 +6,10 @@ import {
   Sequence,
   interpolate,
   spring,
-  staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
+import { resolveMediaSrc } from '../media';
 import type { BeatElement, SceneRenderProps, VisualBeat } from '../types';
 
 export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
@@ -64,17 +64,25 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
   const mutedColor = isDark ? '#cfd6d2' : '#4a382a';
   const accentColor = isDark ? '#d98643' : '#b55233';
 
-  const renderElement = (el: BeatElement, idx: number) => {
-    const delay = idx * 4;
+  const renderElement = (el: BeatElement, idx: number, totalCount: number) => {
+    const beatStartSec = activeBeat?.start_sec ?? 0;
+    const appearOffsetFrames =
+      el.appear_at_sec != null
+        ? Math.max(0, Math.round((el.appear_at_sec - beatStartSec) * fps))
+        : idx * 4;
+    if (beatFrame < appearOffsetFrames) {
+      return null;
+    }
     const elSpring = spring({
-      frame: Math.max(0, beatFrame - delay),
+      frame: Math.max(0, beatFrame - appearOffsetFrames),
       fps,
       config: { damping: 16, stiffness: 180 },
     });
     const anim = el.enter_anim ?? 'drop_spring';
+    const singleBoost = totalCount === 1 ? 1.35 : 1.0;
     let dx = 0;
     let dy = 0;
-    let sc = el.scale ?? 1.0;
+    let sc = (el.scale ?? 1.0) * singleBoost;
 
     if (anim === 'drop_spring') {
       dy = interpolate(elSpring, [0, 1], [-85, 0]);
@@ -107,7 +115,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
       >
         {el.assetPublicPath && (
           <Img
-            src={staticFile(el.assetPublicPath)}
+            src={resolveMediaSrc(el.assetPublicPath)}
             style={{
               width: 320,
               height: 320,
@@ -153,7 +161,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
 
       {sfxInPublicPath && (
         <Sequence from={0} durationInFrames={Math.round(1.5 * fps)}>
-          <Audio src={staticFile(sfxInPublicPath)} volume={0.2} />
+          <Audio src={resolveMediaSrc(sfxInPublicPath)} volume={0.251} />
         </Sequence>
       )}
 
@@ -164,7 +172,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
             from={Math.max(0, Math.round(b.start_sec * fps))}
             durationInFrames={Math.round(1.2 * fps)}
           >
-            <Audio src={staticFile(b.sfxPublicPath)} volume={0.2} />
+            <Audio src={resolveMediaSrc(b.sfxPublicPath)} volume={0.251} />
           </Sequence>
         ) : null
       )}
@@ -177,7 +185,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
             from={Math.max(0, Math.round(seg.startSec * fps))}
             durationInFrames={Math.max(1, Math.round((seg.endSec - seg.startSec) * fps))}
           >
-            <Audio src={staticFile(seg.audioPublicPath)} />
+            <Audio src={resolveMediaSrc(seg.audioPublicPath)} />
           </Sequence>
         ))}
 
@@ -214,7 +222,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
       )}
 
       {/* Elements assembly */}
-      {activeBeat?.elements?.map((el, idx) => renderElement(el, idx))}
+      {activeBeat?.elements?.map((el, idx, arr) => renderElement(el, idx, arr.length))}
 
       {/* Split contrast (no fake percentages) */}
       {activeBeat?.layout === 'split_contrast' && (
@@ -247,7 +255,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
                 </div>
                 {col.assetPublicPath && (
                   <Img
-                    src={staticFile(col.assetPublicPath)}
+                    src={resolveMediaSrc(col.assetPublicPath)}
                     style={{ width: 220, height: 220, objectFit: 'contain', marginBottom: 16 }}
                   />
                 )}

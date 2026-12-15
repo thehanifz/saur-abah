@@ -15,7 +15,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DOTENV_PATH = ROOT_DIR / ".env"
@@ -26,6 +26,11 @@ SAFE_RUN_SH = ROOT_DIR / "scripts" / "safe_run.sh"
 
 SAFE_ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$")
 _TAG_RE = re.compile(r"<[^>]+>")
+_BROKEN_HYPHEN_RE = re.compile(r"(?<=\w)\s+-(?=\w)|(?<=\w)-\s+(?=\w)")
+
+STUDIO_EMPHASIS_EMOTIONS = frozenset(
+    {"complaining", "surprised", "mischievous", "punchline", "closing"}
+)
 
 
 def load_dotenv(env_path: Path = DOTENV_PATH) -> None:
@@ -44,15 +49,40 @@ def load_dotenv(env_path: Path = DOTENV_PATH) -> None:
         if key:
             os.environ.setdefault(key, val)
 
+    # Backward-compat: bila user menyimpan token KGAT_ di KAGGLE_WORKER_TOKEN
+    if not os.environ.get("KAGGLE_API_TOKEN"):
+        legacy_tok = os.environ.get("KAGGLE_WORKER_TOKEN", "").strip()
+        if legacy_tok.startswith("KGAT_"):
+            os.environ["KAGGLE_API_TOKEN"] = legacy_tok
+
 
 load_dotenv()
 
 
 def clean_subtitle_text(text: str) -> str:
-    """Strip Gemini TTS vocal tags (<laugh>, <sigh>, |...|) for clean on-screen subtitles."""
+    """Strip Gemini TTS vocal tags (<laugh>, <sigh>, |...|) and repair split hyphen spacing."""
     cleaned = _TAG_RE.sub(" ", text)
     cleaned = cleaned.replace("|", "")
-    return re.sub(r"\s+", " ", cleaned).strip()
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return _BROKEN_HYPHEN_RE.sub("-", cleaned)
+
+
+def get_tts_text(line: DialogueLine | dict[str, Any]) -> str:
+    """Return phonetic TTS text, falling back to text or display_text."""
+    if isinstance(line, dict):
+        val = line.get("tts_text") or line.get("text") or line.get("display_text") or ""
+    else:
+        val = line.tts_text or line.text or line.display_text or ""
+    return str(val).strip()
+
+
+def get_display_text(line: DialogueLine | dict[str, Any]) -> str:
+    """Return standard screen display text, falling back to text or tts_text."""
+    if isinstance(line, dict):
+        val = line.get("display_text") or line.get("text") or line.get("tts_text") or ""
+    else:
+        val = line.display_text or line.text or line.tts_text or ""
+    return str(val).strip()
 
 
 def validate_safe_id(value: str, field_name: str = "id") -> str:
@@ -78,10 +108,23 @@ class AssetSpec(BaseModel):
 class DialogueLine(BaseModel):
     line_id: str
     speaker: Literal["abah", "cucu"]
-    text: str = Field(min_length=1)
+    text: str | None = None
+    tts_text: str | None = None
+    display_text: str | None = None
     emotion: str = "neutral"
     emotion_style: str | None = None
+    camera_focus: Literal["auto", "wide", "closeup_abah", "closeup_cucu"] | None = None
     pause_after_ms: int = Field(default=350, ge=0, le=5000)
+
+    @model_validator(mode="after")
+    def _ensure_dialogue_text(self) -> "DialogueLine":
+        tts = (self.tts_text or self.text or self.display_text or "").strip()
+        disp = (self.display_text or self.text or self.tts_text or "").strip()
+        if not tts or not disp:
+            raise ValueError(f"Dialog {self.line_id} wajib memiliki text / tts_text / display_text.")
+        if not self.text:
+            self.text = disp
+        return self
 
     @field_validator("speaker", mode="before")
     @classmethod
@@ -107,6 +150,8 @@ class BeatElement(BaseModel):
     enter_anim: str = "drop_spring"
     callout: str | None = None
     label: str | None = None
+    sync_keyword: str | None = None
+    appear_at_sec: float | None = Field(default=None, ge=0.0)
 
     @field_validator("asset_id")
     @classmethod
@@ -137,6 +182,7 @@ class VisualBeat(BaseModel):
     theme: str | None = None
     asset_id: str | None = None
     motion: str = "zoom_in"
+    sync_keyword: str | None = None
     elements: list[BeatElement] = Field(default_factory=list)
     bars: list[dict[str, Any]] = Field(default_factory=list)
     points: list[dict[str, Any]] = Field(default_factory=list)

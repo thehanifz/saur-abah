@@ -20,7 +20,9 @@ export interface SceneDialogueSegment {
   line_id: string;
   speaker: SpeakerId;
   text: string;
+  displayText?: string;
   emotion: string;
+  camera_focus?: 'auto' | 'wide' | 'closeup_abah' | 'closeup_cucu' | null;
   startSec: number;
   endSec: number;
   audioPublicPath: string;
@@ -49,6 +51,8 @@ export interface BeatElement {
   enter_anim?: string;
   callout?: string;
   label?: string;
+  sync_keyword?: string;
+  appear_at_sec?: number;
 }
 
 export interface StampBadge {
@@ -81,6 +85,7 @@ export interface VisualBeat {
   asset_id?: string;
   assetPublicPath?: string;
   motion?: string;
+  sync_keyword?: string;
   elements?: BeatElement[];
   bars?: ScaleBarItem[];
   points?: DiagramPoint[];

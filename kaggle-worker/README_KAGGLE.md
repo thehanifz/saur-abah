@@ -15,3 +15,12 @@ Diadaptasi dari pola `/mnt/nvme/asmr-tools`: **tidak memakai browser manual dan 
      - `GPU 1` (`CUDA_VISIBLE_DEVICES=1`): `faster-whisper` (`float16`) untuk word-level timestamps akurat (+ RVC opsional bila Stage 2 fallback ke Edge TTS).
    - Kernel otomatis mati setelah selesai menulis `bundle.zip` + `summary.json` (hemat kuota mingguan).
    - LXC memantau status kernel, mengunduh hasil via `kaggle kernels output`, memverifikasi SHA-256, lalu mengekstrak `assets/*.png`, `word_timings.json`, (dan `audio_rvc/*.wav`) ke `episodes/<ep_id>/`.
+
+## Aturan Operasional Permanen (Anti-Stuck `QUEUED`)
+* Jika kernel Kaggle tertahan lama di status **`QUEUED`** (misalnya `> 3 menit`), **hentikan & bersihkan semua sesi aktif/queued terlebih dahulu** sebelum memulai ulang dari awal:
+  ```bash
+  .venv/bin/python -c "import sys; sys.path.insert(0,'scripts'); import pipeline_common; from kaggle.api.kaggle_api_extended import KaggleApi; ..."
+  # atau hapus kernel yang tersangkut lalu push ulang:
+  kaggle kernels delete -y thehanifz/saur-abah-burst-worker
+  ```
+* `scripts/03_kaggle_burst.py` juga menangani deteksi antrean lama untuk melakukan reset sesi bersih sebelum mulai ulang.

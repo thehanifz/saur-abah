@@ -3,12 +3,55 @@ import {
   AbsoluteFill,
   Audio,
   Sequence,
-  staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
 import { CharacterRig } from '../components/CharacterRig';
-import type { SceneRenderProps, VisemeCode, VisemeCue } from '../types';
+import { resolveMediaSrc } from '../media';
+import type { SceneDialogueSegment, SceneRenderProps, VisemeCode, VisemeCue } from '../types';
+
+const EMPHASIS_EMOTIONS = new Set([
+  'complaining',
+  'surprised',
+  'mischievous',
+  'punchline',
+  'closing',
+]);
+
+type ResolvedCam = 'wide' | 'closeup_abah' | 'closeup_cucu';
+
+function getTargetCameraAt(
+  segments: SceneDialogueSegment[],
+  tSec: number,
+  camera: string,
+  cameraMode?: string
+): ResolvedCam {
+  if (cameraMode === 'fixed' && camera !== 'speaker_locked') {
+    return (camera === 'closeup_abah' || camera === 'closeup_cucu') ? camera : 'wide';
+  }
+  const active = segments.find((s) => tSec >= s.startSec && tSec <= s.endSec);
+  if (!active) {
+    return 'wide';
+  }
+  if (
+    active.camera_focus === 'wide' ||
+    active.camera_focus === 'closeup_abah' ||
+    active.camera_focus === 'closeup_cucu'
+  ) {
+    return active.camera_focus;
+  }
+  const emotion = (active.emotion || 'neutral').trim().toLowerCase();
+  if (EMPHASIS_EMOTIONS.has(emotion)) {
+    return active.speaker === 'abah' ? 'closeup_abah' : 'closeup_cucu';
+  }
+  return 'wide';
+}
+
+function getCameraCoords(cam: ResolvedCam): [number, number, number] {
+  if (cam === 'closeup_abah') return [125, 24, 1.15];
+  if (cam === 'closeup_cucu') return [-125, 24, 1.15];
+  return [0, 0, 1.0];
+}
 
 function getActiveViseme(cues: VisemeCue[], localSec: number): VisemeCode {
   for (const cue of cues) {
@@ -33,25 +76,31 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
     (s) => currentSec >= s.startSec && currentSec <= s.endSec
   );
 
-  // Speaker-locked framing: close-up 1.18x on active speaker; wide on gap > 0.6s or intro
-  const useSpeakerLock = camera === 'speaker_locked' || camera_mode !== 'fixed';
-  let effectiveCam: 'wide' | 'closeup_abah' | 'closeup_cucu' =
-    camera === 'speaker_locked' ? 'wide' : camera;
-
-  if (useSpeakerLock && segments.length > 0) {
-    if (activeSegment) {
-      effectiveCam =
-        activeSegment.speaker === 'abah' ? 'closeup_abah' : 'closeup_cucu';
+  // Dynamic framing: wide default, smooth 9-frame ease-in-out 1.15x zoom on emphasis/punchline
+  const transitionFrames = 9;
+  let curCoords = getCameraCoords(getTargetCameraAt(segments, 0, camera, camera_mode));
+  let fromCoords = curCoords;
+  let toCoords = curCoords;
+  let activePreset = getTargetCameraAt(segments, 0, camera, camera_mode);
+  let transFrame = transitionFrames;
+  for (let fi = 0; fi <= frame; fi += 1) {
+    const preset = getTargetCameraAt(segments, fi / fps, camera, camera_mode);
+    if (preset !== activePreset) {
+      fromCoords = curCoords;
+      toCoords = getCameraCoords(preset);
+      activePreset = preset;
+      transFrame = 0;
+    }
+    if (transFrame < transitionFrames) {
+      transFrame += 1;
+      const p = 0.5 * (1 - Math.cos(Math.PI * Math.min(1, transFrame / transitionFrames)));
+      curCoords = [
+        fromCoords[0] + (toCoords[0] - fromCoords[0]) * p,
+        fromCoords[1] + (toCoords[1] - fromCoords[1]) * p,
+        fromCoords[2] + (toCoords[2] - fromCoords[2]) * p,
+      ];
     } else {
-      // Check if we are in a short <= 0.6s gap inside the same speaker or brief beat
-      const prevSeg = [...segments].reverse().find((s) => s.endSec <= currentSec);
-      const nextSeg = segments.find((s) => s.startSec >= currentSec);
-      if (prevSeg && nextSeg && nextSeg.startSec - prevSeg.endSec <= 0.6) {
-        effectiveCam =
-          prevSeg.speaker === 'abah' ? 'closeup_abah' : 'closeup_cucu';
-      } else {
-        effectiveCam = 'wide';
-      }
+      curCoords = toCoords;
     }
   }
 
@@ -65,13 +114,7 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
       ? getActiveViseme(activeSegment.visemes, currentSec - activeSegment.startSec)
       : 'X';
 
-  // Camera transforms (1.18x subtle punch-in per skill_visual_director.md)
-  let camTransform = 'translate(0px, 0px) scale(1)';
-  if (effectiveCam === 'closeup_abah') {
-    camTransform = 'translate(145px, 28px) scale(1.18)';
-  } else if (effectiveCam === 'closeup_cucu') {
-    camTransform = 'translate(-145px, 28px) scale(1.18)';
-  }
+  const camTransform = `translate(${curCoords[0].toFixed(2)}px, ${curCoords[1].toFixed(2)}px) scale(${curCoords[2].toFixed(4)})`;
 
   // Subtle ambient lamp flicker
   const lampPulse = 0.92 + Math.sin(frame / (fps * 1.8)) * 0.04;
@@ -89,7 +132,7 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
           );
           return (
             <Sequence key={seg.line_id} from={fromFrame} durationInFrames={durFrames}>
-              <Audio src={staticFile(seg.audioPublicPath)} />
+              <Audio src={resolveMediaSrc(seg.audioPublicPath)} />
             </Sequence>
           );
         })}
@@ -277,16 +320,7 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
             textAlign: 'center',
           }}
         >
-          <span
-            style={{
-              color: activeSegment.speaker === 'abah' ? '#f6be72' : '#8ed0b5',
-              fontWeight: 700,
-              marginRight: 12,
-            }}
-          >
-            {activeSegment.speaker === 'abah' ? 'Abah:' : 'Raka:'}
-          </span>
-          {activeSegment.text}
+          {activeSegment.displayText ?? activeSegment.text}
         </div>
       )}
     </AbsoluteFill>

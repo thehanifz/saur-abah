@@ -6,10 +6,10 @@ import {
   Sequence,
   interpolate,
   spring,
-  staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
+import { resolveMediaSrc } from '../media';
 import type { SceneRenderProps } from '../types';
 
 export const KineticDiagramScene: React.FC<SceneRenderProps> = ({
@@ -61,7 +61,7 @@ export const KineticDiagramScene: React.FC<SceneRenderProps> = ({
 
       {sfxInPublicPath && (
         <Sequence from={0} durationInFrames={Math.round(1.5 * fps)}>
-          <Audio src={staticFile(sfxInPublicPath)} volume={0.35} />
+          <Audio src={resolveMediaSrc(sfxInPublicPath)} volume={0.35} />
         </Sequence>
       )}
 
@@ -75,7 +75,7 @@ export const KineticDiagramScene: React.FC<SceneRenderProps> = ({
           );
           return (
             <Sequence key={seg.line_id} from={fromFrame} durationInFrames={durFrames}>
-              <Audio src={staticFile(seg.audioPublicPath)} />
+              <Audio src={resolveMediaSrc(seg.audioPublicPath)} />
             </Sequence>
           );
         })}
@@ -147,7 +147,7 @@ export const KineticDiagramScene: React.FC<SceneRenderProps> = ({
         >
           {visual_props.assetPublicPath ? (
             <Img
-              src={staticFile(visual_props.assetPublicPath)}
+              src={resolveMediaSrc(visual_props.assetPublicPath)}
               style={{ width: 390, height: 390, objectFit: 'contain' }}
             />
           ) : (

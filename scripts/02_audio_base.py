@@ -29,8 +29,10 @@ from google import genai
 
 from pipeline_common import (
     clean_subtitle_text,
+    get_display_text,
     get_episode_dir,
     get_runtime_profile,
+    get_tts_text,
     load_manifest,
     run_guarded,
     update_status,
@@ -110,7 +112,7 @@ def build_content_blocks(
 ) -> list[dict[str, Any]]:
     content_blocks: list[dict[str, Any]] = []
     for line in lines:
-        text = (line.get("text") or "").strip()
+        text = get_tts_text(line)
         if not text:
             continue
         speaker = normalize_speaker(line["speaker"])
@@ -407,7 +409,7 @@ def main() -> int:
             nonlocal any_edge_fallback
             any_edge_fallback = True
             mp3_tmp = out_wav.with_suffix(".mp3")
-            words = asyncio.run(synthesize_edge_line(line_d["text"], line_d["speaker"], mp3_tmp))
+            words = asyncio.run(synthesize_edge_line(get_tts_text(line_d), line_d["speaker"], mp3_tmp))
             meta = convert_mp3_to_24k_mono(mp3_tmp, out_wav)
             mp3_tmp.unlink(missing_ok=True)
             return meta, words
@@ -422,7 +424,11 @@ def main() -> int:
                 and scene_wav.stat().st_size > 1024
                 and len(existing_scene_lines) == len(line_dicts)
                 and all(
-                    existing_scene_lines.get(ld["line_id"], {}).get("text") == ld["text"]
+                    (
+                        existing_scene_lines.get(ld["line_id"], {}).get("tts_text")
+                        or existing_scene_lines.get(ld["line_id"], {}).get("text")
+                    )
+                    == get_tts_text(ld)
                     for ld in line_dicts
                 )
             )
@@ -443,18 +449,23 @@ def main() -> int:
                     )
                     meta = ensure_wav_24k_mono(raw_audio, scene_wav)
                     total_dur = meta["duration_sec"]
-                    total_chars = max(1, sum(len(ld["text"]) for ld in line_dicts))
+                    total_chars = max(1, sum(len(get_tts_text(ld)) for ld in line_dicts))
                     cursor = 0.0
                     for li, ld in enumerate(line_dicts):
-                        share = total_dur * (len(ld["text"]) / total_chars)
+                        tts_val = get_tts_text(ld)
+                        disp_val = get_display_text(ld)
+                        share = total_dur * (len(tts_val) / total_chars)
                         end_s = total_dur if li == len(line_dicts) - 1 else round(cursor + share, 4)
                         scene_lines_out.append(
                             {
                                 "line_id": ld["line_id"],
                                 "speaker": ld["speaker"],
-                                "text": ld["text"],
+                                "text": disp_val,
+                                "tts_text": tts_val,
+                                "display_text": disp_val,
                                 "emotion": ld.get("emotion", "neutral"),
                                 "emotion_style": ld.get("emotion_style"),
+                                "camera_focus": ld.get("camera_focus"),
                                 "wav_file": str(scene_wav.relative_to(ep_dir)),
                                 "play_audio": li == 0,
                                 "tts_engine": "gemini_tts",
@@ -491,7 +502,7 @@ def main() -> int:
                     and line_wav.is_file()
                     and line_wav.stat().st_size > 1024
                     and cached
-                    and cached.get("text") == ld["text"]
+                    and (cached.get("tts_text") or cached.get("text")) == get_tts_text(ld)
                 ):
                     meta = inspect_wav(line_wav)
                     words = cached.get("words", [])
@@ -542,9 +553,12 @@ def main() -> int:
                     {
                         "line_id": ld["line_id"],
                         "speaker": ld["speaker"],
-                        "text": ld["text"],
+                        "text": get_display_text(ld),
+                        "tts_text": get_tts_text(ld),
+                        "display_text": get_display_text(ld),
                         "emotion": ld.get("emotion", "neutral"),
                         "emotion_style": ld.get("emotion_style"),
+                        "camera_focus": ld.get("camera_focus"),
                         "wav_file": str(line_wav.relative_to(ep_dir)),
                         "play_audio": True,
                         "tts_engine": engine_used,

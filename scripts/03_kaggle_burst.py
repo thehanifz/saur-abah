@@ -23,6 +23,8 @@ from pathlib import Path
 
 from pipeline_common import (
     ROOT_DIR,
+    clean_subtitle_text,
+    get_tts_text,
     load_manifest,
     load_status,
     update_status,
@@ -36,9 +38,12 @@ def find_kaggle_cli() -> str:
     env_cli = os.environ.get("KAGGLE_CLI", "").strip()
     if env_cli and Path(env_cli).is_file():
         return env_cli
-    venv_cli = Path(sys.executable).resolve().parent / "kaggle"
-    if venv_cli.is_file():
-        return str(venv_cli)
+    for cand in (
+        Path(sys.executable).parent / "kaggle",
+        ROOT_DIR / ".venv" / "bin" / "kaggle",
+    ):
+        if cand.is_file():
+            return str(cand)
     found = shutil.which("kaggle")
     if found:
         return found
@@ -128,7 +133,11 @@ def stage_dataset_dir(
                     copied_wavs.add(arcname)
                 if include_whisper and line.get("play_audio", True):
                     whisper_tasks.append(
-                        {"line_id": line["line_id"], "wav_name": arcname}
+                        {
+                            "line_id": line["line_id"],
+                            "wav_name": arcname,
+                            "text": clean_subtitle_text(get_tts_text(line)),
+                        }
                     )
                 if include_rvc:
                     rvc_tasks.append(
@@ -254,6 +263,13 @@ def _push_kernel_and_wait(
         if st == "COMPLETE":
             return
         if st in ("ERROR", "CANCELLED", "CANCEL_ACKED"):
+            err_dir = ep_dir / "kaggle_err_log"
+            shutil.rmtree(err_dir, ignore_errors=True)
+            err_dir.mkdir(parents=True, exist_ok=True)
+            run_kaggle(["kernels", "output", kernel_slug, "-p", str(err_dir)], timeout=120)
+            for lf in sorted(err_dir.glob("*.log")):
+                print(f"=== KAGGLE LOG TAIL ({lf.name}) ===")
+                print(lf.read_text(errors="replace")[-2000:])
             raise RuntimeError(f"Kernel Kaggle berakhir dengan status {st}")
         time.sleep(poll_interval)
     raise TimeoutError(f"Kernel {kernel_slug} timeout setelah {timeout_sec}s")

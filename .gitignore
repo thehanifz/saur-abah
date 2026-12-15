@@ -4,6 +4,9 @@ episodes/
 assets-shared/audio/*.wav
 remotion-studio/node_modules/
 remotion-studio/public/scene_media/
+studio-web/node_modules/
+studio-web/dist/
+logs/
 __pycache__/
 *.pyc
 .DS_Store

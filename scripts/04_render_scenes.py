@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import time
 from pathlib import Path
@@ -12,6 +13,8 @@ from typing import Any
 
 from fast_compositor import (
     _build_scene_audio_wav,
+    align_display_words_to_timings,
+    detect_speech_spans,
     render_motion_scene,
     render_studio_scene,
 )
@@ -21,6 +24,7 @@ from pipeline_common import (
     check_available_memory_mb,
     clean_subtitle_text,
     cleanup_render_tmp,
+    get_display_text,
     get_runtime_profile,
     load_manifest,
     run_guarded,
@@ -84,6 +88,87 @@ def extract_visemes(ep_dir: Path, line_id: str, wav_path: Path, force: bool) -> 
 
     data = json.loads(viseme_path.read_text(encoding="utf-8"))
     return data.get("mouthCues", [])
+
+
+def find_keyword_speech_time(
+    keyword: str | None,
+    segments: list[dict[str, Any]],
+    line_id: str | None = None,
+) -> float | None:
+    """Locate spoken scene timestamp (sec) for a keyword using aligned words or text ratio."""
+    if not keyword or not keyword.strip():
+        return None
+    kw_tokens = [
+        re.sub(r"[^a-z0-9]", "", tok.lower())
+        for tok in clean_subtitle_text(keyword).split()
+        if re.sub(r"[^a-z0-9]", "", tok.lower())
+    ]
+    if not kw_tokens:
+        return None
+
+    ordered_segs = [
+        s for s in segments if not line_id or s.get("line_id") == line_id
+    ]
+    if line_id and not ordered_segs:
+        ordered_segs = list(segments)
+
+    for seg in ordered_segs:
+        seg_start = float(seg.get("startSec", 0.0))
+        seg_end = float(seg.get("endSec", seg_start))
+        words = seg.get("words") or []
+        if words:
+            norm_words = [
+                (
+                    re.sub(r"[^a-z0-9]", "", str(w.get("word", "")).lower()),
+                    seg_start + float(w.get("startSec", 0.0)),
+                )
+                for w in words
+            ]
+            for i in range(len(norm_words)):
+                if all(
+                    i + k < len(norm_words) and kw_tokens[k] in norm_words[i + k][0]
+                    for k in range(len(kw_tokens))
+                ):
+                    return round(norm_words[i][1], 3)
+
+        disp = clean_subtitle_text(seg.get("displayText") or seg.get("text") or "")
+        if disp:
+            pos = disp.lower().find(keyword.strip().lower())
+            if pos >= 0:
+                frac = pos / max(1, len(disp))
+                return round(seg_start + frac * max(0.2, seg_end - seg_start), 3)
+    return None
+
+
+def _sync_beats_with_speech(
+    beats: list[dict[str, Any]],
+    segments: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Ensure visuals with sync_keyword do not appear before the keyword is spoken."""
+    synced: list[dict[str, Any]] = [dict(b) for b in beats]
+    for idx, beat in enumerate(synced):
+        b_start = float(beat.get("start_sec") or 0.0)
+        b_end = float(beat.get("end_sec") or (b_start + 4.0))
+        if beat.get("sync_keyword"):
+            kw_t = find_keyword_speech_time(beat.get("sync_keyword"), segments, beat.get("line_id"))
+            if kw_t is not None and kw_t > b_start and kw_t < b_end - 0.8:
+                beat["start_sec"] = round(kw_t, 3)
+                if idx > 0 and float(synced[idx - 1].get("end_sec") or 0.0) < beat["start_sec"]:
+                    synced[idx - 1]["end_sec"] = beat["start_sec"]
+                b_start = beat["start_sec"]
+
+        new_els = []
+        for el in beat.get("elements") or []:
+            elc = dict(el)
+            if elc.get("sync_keyword") and elc.get("appear_at_sec") is None:
+                el_kw_t = find_keyword_speech_time(
+                    elc.get("sync_keyword"), segments, beat.get("line_id")
+                )
+                if el_kw_t is not None and el_kw_t < b_end - 0.35:
+                    elc["appear_at_sec"] = round(max(b_start, el_kw_t), 3)
+            new_els.append(elc)
+        beat["elements"] = new_els
+    return synced
 
 
 def _resolve_beats_assets(
@@ -210,6 +295,7 @@ def main() -> None:
             if scene.beats
             else list(scene.visual_props.get("beats", []))
         )
+        manifest_lines_by_id = {dl.line_id: dl for dl in scene.dialogues}
 
         if args.engine == "fast":
             scene_audio_wav = scenes_out_dir / f"scene_{idx:03d}_{scene.scene_id}_audio.wav"
@@ -217,21 +303,40 @@ def main() -> None:
                 segments_props = []
                 for line_info in scene_timing["lines"]:
                     line_id = line_info["line_id"]
+                    m_line = manifest_lines_by_id.get(line_id)
                     play_audio = bool(line_info.get("play_audio", True))
                     wav_src = resolve_dialogue_wav(ep_dir, line_info["wav_file"], line_id)
                     visemes = extract_visemes(ep_dir, line_id, wav_src, args.force)
-                    words = whisper_timings.get(line_id) or line_info.get("words", [])
+                    disp_raw = (
+                        get_display_text(m_line)
+                        if m_line is not None
+                        else str(line_info.get("display_text") or line_info.get("text") or "")
+                    )
+                    disp_clean = clean_subtitle_text(disp_raw)
+                    raw_words = whisper_timings.get(line_id) or line_info.get("words", [])
+                    words = align_display_words_to_timings(disp_clean, raw_words) if raw_words else []
+                    speech_spans = (
+                        []
+                        if words
+                        else detect_speech_spans(
+                            wav_src, float(line_info["end_sec"]) - float(line_info["start_sec"])
+                        )
+                    )
                     segments_props.append(
                         {
                             "line_id": line_id,
                             "speaker": line_info["speaker"],
-                            "text": clean_subtitle_text(line_info["text"]),
-                            "emotion": line_info.get("emotion", "neutral"),
+                            "text": disp_clean,
+                            "displayText": disp_clean,
+                            "rawText": line_info.get("tts_text") or line_info["text"],
+                            "emotion": (m_line.emotion if m_line is not None else line_info.get("emotion", "neutral")),
+                            "camera_focus": (m_line.camera_focus if m_line is not None else line_info.get("camera_focus")),
                             "startSec": line_info["start_sec"],
                             "endSec": line_info["end_sec"],
                             "wavAbsPath": str(wav_src),
                             "playAudio": play_audio,
                             "visemes": visemes,
+                            "speechSpans": speech_spans,
                             "words": words,
                         }
                     )
@@ -242,7 +347,10 @@ def main() -> None:
                     if apath:
                         visual_props["assetAbsPath"] = str(apath)
 
-                resolved_beats = _resolve_beats_assets(raw_beats, ep_dir)
+                resolved_beats = _sync_beats_with_speech(
+                    _resolve_beats_assets(raw_beats, ep_dir),
+                    segments_props,
+                )
                 sfx_path = resolve_sfx(scene.sfx_in) if scene.sfx_in else None
 
                 props_payload = {
@@ -296,6 +404,7 @@ def main() -> None:
                 segments_props = []
                 for line_info in scene_timing["lines"]:
                     line_id = line_info["line_id"]
+                    m_line = manifest_lines_by_id.get(line_id)
                     play_audio = bool(line_info.get("play_audio", True))
                     wav_src = resolve_dialogue_wav(ep_dir, line_info["wav_file"], line_id)
                     audio_public_path = ""
@@ -310,18 +419,29 @@ def main() -> None:
                         else []
                     )
 
+                    disp_raw = (
+                        get_display_text(m_line)
+                        if m_line is not None
+                        else str(line_info.get("display_text") or line_info.get("text") or "")
+                    )
+                    disp_clean = clean_subtitle_text(disp_raw)
+                    raw_words = whisper_timings.get(line_id) or line_info.get("words", [])
+                    words = align_display_words_to_timings(disp_clean, raw_words) if raw_words else []
+
                     segments_props.append(
                         {
                             "line_id": line_id,
                             "speaker": line_info["speaker"],
-                            "text": clean_subtitle_text(line_info["text"]),
-                            "emotion": line_info.get("emotion", "neutral"),
+                            "text": disp_clean,
+                            "displayText": disp_clean,
+                            "emotion": (m_line.emotion if m_line is not None else line_info.get("emotion", "neutral")),
+                            "camera_focus": (m_line.camera_focus if m_line is not None else line_info.get("camera_focus")),
                             "startSec": line_info["start_sec"],
                             "endSec": line_info["end_sec"],
                             "audioPublicPath": audio_public_path,
                             "playAudio": play_audio,
                             "visemes": visemes,
-                            "words": whisper_timings.get(line_id) or line_info.get("words", []),
+                            "words": words,
                         }
                     )
 
@@ -334,8 +454,9 @@ def main() -> None:
                         shutil.copy2(asset_src, asset_dst)
                         visual_props["assetPublicPath"] = f"scene_media/{asset_dst.name}"
 
-                resolved_beats = _resolve_beats_assets(
-                    raw_beats, ep_dir, stage_dir=scene_media_dir
+                resolved_beats = _sync_beats_with_speech(
+                    _resolve_beats_assets(raw_beats, ep_dir, stage_dir=scene_media_dir),
+                    segments_props,
                 )
 
                 sfx_public_path = None

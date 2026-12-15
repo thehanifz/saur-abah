@@ -4,23 +4,25 @@
 Mendukung penuh skill_visual_director.md:
 1. Studio Podcast:
    - Drop-in asset pack di assets-shared/studio/ & characters/{abah,cucu}/
-   - Speaker-locked camera (closeup_abah / closeup_cucu 1.18x saat bicara, wide saat jeda > 0.6s)
+   - Dynamic camera: wide default, smooth ease-in-out 1.15x zoom (8-10 frame) saat kalimat penekanan/punchline, kembali wide saat jeda
    - Auto-blink 4 frame tiap 105f (Abah) & 90f (Cucu), rotasi angguk poros leher 85% (sin(f*0.42)*2deg),
      napas diam (sin(f*0.12)*2.5px), dan mouth_X otomatis saat selesai bicara.
 2. Visual v2 Multi-Beat 2.5D Cutout Story (aturan 3-5 detik):
    - Continuous micro-motion (bg drift 1.00 -> 1.04), transisi snappy (6-10 frame)
-   - Dekomposisi komponen atomik elements[] (drop_spring, slide_in_left, pop_bounce, drive_bounce, callout)
+   - Dekomposisi komponen atomik elements[] (drop_spring, slide_in_left, pop_bounce, drive_bounce, callout), skala 1.35x untuk elemen tunggal
    - Template: blueprint_assembly (center_callout/assembly_attach/hero_drive), process_flow,
      split_contrast (tanpa persentase mengarang), dan data_comparison
-   - Stamp badge anti-spoiler tepat pada appear_at_sec + SFX per beat (-14 dB)
-3. Subtitle Singkat Pause-Aware (word_timings faster-whisper atau jeda diam 'X' Rhubarb).
+   - Stamp badge anti-spoiler & elemen tersinkron keyword/suara + SFX per beat (-12 dB)
+3. Subtitle Singkat Pause-Aware tanpa nama pembicara (word_timings faster-whisper atau jeda diam 'X' Rhubarb).
 """
 
 from __future__ import annotations
 
+from difflib import SequenceMatcher
 import json
 import math
 import os
+import re
 import subprocess
 import tempfile
 import textwrap
@@ -32,6 +34,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from pipeline_common import (
     ASSETS_SHARED_DIR,
     SAFE_RUN_SH,
+    STUDIO_EMPHASIS_EMOTIONS,
     check_available_memory_mb,
     clean_subtitle_text,
     get_runtime_profile,
@@ -61,6 +64,11 @@ def _ease_out_cubic(t: float) -> float:
     return 1.0 - (1.0 - t) ** 3
 
 
+def _ease_in_out_cosine(t: float) -> float:
+    t = max(0.0, min(1.0, t))
+    return 0.5 * (1.0 - math.cos(math.pi * t))
+
+
 def _snappy_spring(t: float) -> float:
     """Fast damped spring approximation (6-10 frames snappy entrance, minimal overshoot)."""
     t = max(0.0, min(1.0, t))
@@ -75,7 +83,7 @@ def select_studio_camera(
     camera: str = "speaker_locked",
     camera_mode: str = "speaker_locked",
 ) -> str:
-    """Return active camera preset ('wide', 'closeup_abah', or 'closeup_cucu')."""
+    """Return active studio camera preset: wide by default, 1.15x speaker closeup only on emphasis/punchline."""
     if camera_mode == "fixed" and camera != "speaker_locked":
         return camera
 
@@ -84,22 +92,79 @@ def select_studio_camera(
 
     for seg in segments:
         if float(seg["startSec"]) <= t_sec <= float(seg["endSec"]):
-            return "closeup_abah" if seg.get("speaker") == "abah" else "closeup_cucu"
+            explicit = str(seg.get("camera_focus") or "").strip().lower()
+            if explicit in ("wide", "closeup_abah", "closeup_cucu"):
+                return explicit
+            emotion = str(seg.get("emotion") or "neutral").strip().lower()
+            if emotion in STUDIO_EMPHASIS_EMOTIONS:
+                return "closeup_abah" if seg.get("speaker") == "abah" else "closeup_cucu"
+            return "wide"
 
-    # Between segments: hold speaker camera only if gap <= 0.6s and not opening intro
-    prev_seg = None
-    next_seg = None
-    for seg in segments:
-        if float(seg["endSec"]) <= t_sec:
-            prev_seg = seg
-        elif float(seg["startSec"]) >= t_sec and next_seg is None:
-            next_seg = seg
-
-    if prev_seg and next_seg:
-        gap = float(next_seg["startSec"]) - float(prev_seg["endSec"])
-        if gap <= 0.6:
-            return "closeup_abah" if prev_seg.get("speaker") == "abah" else "closeup_cucu"
     return "wide"
+
+
+def _camera_crop_box_for_preset(
+    cam_name: str,
+    layout: dict[str, Any],
+) -> tuple[float, float, float, float]:
+    """Compute (x0, y0, cw, ch) viewport for a camera preset, clamping closeup zoom around speaker."""
+    cameras = layout.get("cameras", {})
+    cam_cfg = cameras.get(cam_name, cameras.get("wide", {"cx": WIDTH / 2, "cy": HEIGHT / 2, "zoom": 1.0}))
+    zoom = float(cam_cfg.get("zoom", 1.0))
+    if cam_name == "wide" or zoom <= 1.001:
+        return (0.0, 0.0, float(WIDTH), float(HEIGHT))
+    # Cap/target speaker punch-in at 1.15x unless layout explicitly customizes smaller zoom
+    zoom = min(zoom, 1.15) if zoom > 1.15 else zoom
+    cx = float(cam_cfg.get("cx", WIDTH / 2))
+    cy = float(cam_cfg.get("cy", HEIGHT / 2))
+    cw = WIDTH / zoom
+    ch = HEIGHT / zoom
+    x0 = max(0.0, min(WIDTH - cw, cx - cw / 2.0))
+    y0 = max(0.0, min(HEIGHT - ch, cy - ch / 2.0))
+    return (x0, y0, cw, ch)
+
+
+def compute_studio_camera_boxes(
+    segments: list[dict[str, Any]],
+    total_frames: int,
+    fps: int,
+    layout: dict[str, Any],
+    camera: str = "speaker_locked",
+    camera_mode: str = "speaker_locked",
+    transition_frames: int = 9,
+) -> list[tuple[float, float, float, float]]:
+    """Build smooth eased (8-10 frame) viewport trajectory across all frames of a studio scene."""
+    raw_targets = [
+        select_studio_camera(segments, fi / fps, camera, camera_mode)
+        for fi in range(total_frames)
+    ]
+    if total_frames <= 0:
+        return []
+
+    boxes: list[tuple[float, float, float, float]] = []
+    cur_box = _camera_crop_box_for_preset(raw_targets[0], layout)
+    from_box = cur_box
+    to_box = cur_box
+    active_target = raw_targets[0]
+    trans_frame = transition_frames
+
+    for target in raw_targets:
+        if target != active_target:
+            from_box = cur_box
+            to_box = _camera_crop_box_for_preset(target, layout)
+            active_target = target
+            trans_frame = 0
+
+        if trans_frame < transition_frames:
+            trans_frame += 1
+            p = _ease_in_out_cosine(trans_frame / float(transition_frames))
+            cur_box = tuple(
+                from_box[i] + (to_box[i] - from_box[i]) * p for i in range(4)
+            )  # type: ignore[assignment]
+        else:
+            cur_box = to_box
+        boxes.append(cur_box)
+    return boxes
 
 
 def compute_character_rig_state(
@@ -159,9 +224,161 @@ def _chunk_words_to_phrases(
     return phrases
 
 
+def detect_speech_spans(wav_path: Path, duration_sec: float) -> list[tuple[float, float]]:
+    """Detect real non-silent speech intervals in a WAV using ffmpeg silencedetect."""
+    if not wav_path.is_file() or duration_sec <= 0:
+        return [(0.0, max(0.1, duration_sec))]
+    proc = subprocess.run(
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-i",
+            str(wav_path),
+            "-af",
+            "silencedetect=noise=-32dB:d=0.20",
+            "-f",
+            "null",
+            "-",
+        ],
+        text=True,
+        capture_output=True,
+    )
+    output = proc.stderr or ""
+    silences: list[tuple[float, float]] = []
+    cur_start: float | None = None
+    for line in output.splitlines():
+        m_start = re.search(r"silence_start:\s*([0-9.]+)", line)
+        if m_start:
+            cur_start = float(m_start.group(1))
+            continue
+        m_end = re.search(r"silence_end:\s*([0-9.]+)", line)
+        if m_end and cur_start is not None:
+            silences.append((cur_start, float(m_end.group(1))))
+            cur_start = None
+    if cur_start is not None:
+        silences.append((cur_start, duration_sec))
+
+    spans: list[tuple[float, float]] = []
+    cursor = 0.0
+    for s_start, s_end in silences:
+        if s_start - cursor >= 0.08:
+            spans.append((round(cursor, 3), round(s_start, 3)))
+        cursor = max(cursor, s_end)
+    if duration_sec - cursor >= 0.08:
+        spans.append((round(cursor, 3), round(duration_sec, 3)))
+    return spans or [(0.0, round(duration_sec, 3))]
+
+
+def _tokenize_with_vocal_weights(raw_text: str) -> list[tuple[str, int, bool]]:
+    """Split raw text into phrase units, preserving <laugh>/<sigh> weights for timing alignment."""
+    units: list[tuple[str, int, bool]] = []
+    parts = re.split(r"(<[^>]+>)", raw_text)
+    for part in parts:
+        part = part.strip()
+        if not part:
+            continue
+        if part.startswith("<") and part.endswith(">"):
+            tag = part.lower()
+            weight = 18 if "laugh" in tag else 12
+            units.append((part, weight, True))
+        else:
+            cleaned = clean_subtitle_text(part)
+            if not cleaned:
+                continue
+            for ph in _chunk_words_to_phrases(cleaned.split()):
+                units.append((ph, max(4, len(ph)), False))
+    return units
+
+
+def merge_hyphen_word_timings(words_meta: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Merge Whisper tokens split around hyphens (e.g. 'temen' + '-temen.') into single tokens."""
+    merged: list[dict[str, Any]] = []
+    join_next = False
+    for item in words_meta:
+        w = str(item.get("word", "")).strip()
+        if not w:
+            continue
+        w_start = float(item["startSec"])
+        w_end = float(item["endSec"])
+        if merged and (w.startswith("-") or join_next):
+            prev = merged[-1]
+            prev["word"] = f"{prev['word']}{w}"
+            prev["endSec"] = max(float(prev["endSec"]), w_end)
+        else:
+            merged.append({"word": w, "startSec": w_start, "endSec": w_end})
+        join_next = w.endswith("-")
+    return merged
+
+
+def align_display_words_to_timings(
+    display_text: str,
+    raw_words: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Map canonical display_text tokens onto faster-whisper speech timestamps."""
+    merged = merge_hyphen_word_timings(raw_words)
+    if not merged:
+        return []
+    cleaned_disp = clean_subtitle_text(display_text)
+    disp_tokens = [t for t in cleaned_disp.split() if t]
+    if not disp_tokens:
+        return merged
+    if len(disp_tokens) == len(merged):
+        return [
+            {
+                "word": disp_tokens[i],
+                "startSec": merged[i]["startSec"],
+                "endSec": merged[i]["endSec"],
+            }
+            for i in range(len(disp_tokens))
+        ]
+
+    src_norm = [re.sub(r"[^a-z0-9]", "", str(m["word"]).lower()) for m in merged]
+    dst_norm = [re.sub(r"[^a-z0-9]", "", t.lower()) for t in disp_tokens]
+    matcher = SequenceMatcher(None, src_norm, dst_norm)
+    out: list[dict[str, Any]] = []
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        d_count = j2 - j1
+        if d_count == 0:
+            continue
+        if tag == "equal" and (i2 - i1) == d_count:
+            for k in range(d_count):
+                out.append(
+                    {
+                        "word": disp_tokens[j1 + k],
+                        "startSec": merged[i1 + k]["startSec"],
+                        "endSec": merged[i1 + k]["endSec"],
+                    }
+                )
+            continue
+        if i2 > i1:
+            t_start = float(merged[i1]["startSec"])
+            t_end = float(merged[i2 - 1]["endSec"])
+        elif out:
+            t_start = float(out[-1]["endSec"])
+            t_end = float(merged[i1]["startSec"]) if i1 < len(merged) else t_start + 0.15 * d_count
+        else:
+            t_start = 0.0
+            t_end = float(merged[0]["startSec"]) if merged else 0.15 * d_count
+        span = max(0.05 * d_count, t_end - t_start)
+        step = span / d_count
+        for k in range(d_count):
+            ws = t_start + k * step
+            we = ws + step
+            out.append(
+                {
+                    "word": disp_tokens[j1 + k],
+                    "startSec": round(ws, 3),
+                    "endSec": round(we, 3),
+                }
+            )
+    return out
+
+
 def build_subtitle_cues(seg: dict[str, Any]) -> list[dict[str, Any]]:
-    """Produce short phrase cues synced to faster-whisper words or Rhubarb speech pauses."""
-    text = clean_subtitle_text(seg.get("text", ""))
+    """Produce short phrase cues synced to faster-whisper words or silencedetect speech spans."""
+    display_src = seg.get("displayText") or seg.get("text") or seg.get("rawText") or ""
+    raw_text = seg.get("rawText") or display_src
+    text = clean_subtitle_text(display_src)
     if not text:
         return []
 
@@ -171,13 +388,14 @@ def build_subtitle_cues(seg: dict[str, Any]) -> list[dict[str, Any]]:
     words_meta = seg.get("words") or []
 
     if words_meta:
+        aligned_words = align_display_words_to_timings(text, words_meta)
         cues: list[dict[str, Any]] = []
         buf_words: list[str] = []
-        buf_start = seg_start + float(words_meta[0]["startSec"])
+        buf_start = seg_start + float(aligned_words[0]["startSec"])
         prev_end = buf_start
         buf_len = 0
 
-        for item in words_meta:
+        for item in aligned_words:
             w = str(item.get("word", "")).strip()
             if not w:
                 continue
@@ -186,12 +404,12 @@ def build_subtitle_cues(seg: dict[str, Any]) -> list[dict[str, Any]]:
             gap = w_start - prev_end
             would_len = buf_len + (1 if buf_words else 0) + len(w)
 
-            if buf_words and (gap >= 0.18 or len(buf_words) >= 5 or would_len > 36):
+            if buf_words and not w.startswith("-") and (gap >= 0.18 or len(buf_words) >= 5 or would_len > 36):
                 cues.append(
                     {
                         "start": buf_start,
                         "end": max(buf_start + 0.15, prev_end + 0.06),
-                        "text": " ".join(buf_words),
+                        "text": clean_subtitle_text(" ".join(buf_words)),
                         "speaker": speaker,
                     }
                 )
@@ -210,7 +428,7 @@ def build_subtitle_cues(seg: dict[str, Any]) -> list[dict[str, Any]]:
                     {
                         "start": buf_start,
                         "end": max(buf_start + 0.15, w_end + 0.05),
-                        "text": " ".join(buf_words),
+                        "text": clean_subtitle_text(" ".join(buf_words)),
                         "speaker": speaker,
                     }
                 )
@@ -222,48 +440,50 @@ def build_subtitle_cues(seg: dict[str, Any]) -> list[dict[str, Any]]:
                 {
                     "start": buf_start,
                     "end": max(buf_start + 0.15, prev_end + 0.05),
-                    "text": " ".join(buf_words),
+                    "text": clean_subtitle_text(" ".join(buf_words)),
                     "speaker": speaker,
                 }
             )
         if cues:
             return cues
 
-    phrases = _chunk_words_to_phrases(text.split())
-    if not phrases:
+    units = _tokenize_with_vocal_weights(raw_text)
+    if not units:
         return []
 
-    visemes = seg.get("visemes") or []
-    speech_spans: list[tuple[float, float]] = []
-    cur_start: float | None = None
-    cur_end: float | None = None
+    speech_spans: list[tuple[float, float]] = [
+        (float(s[0]), float(s[1])) for s in (seg.get("speechSpans") or [])
+    ]
 
-    for cue in visemes:
-        val = cue.get("value", "X")
-        cs = float(cue["start"])
-        ce = float(cue["end"])
-        if val != "X":
-            if cur_start is None:
-                cur_start, cur_end = cs, ce
-            elif cs - (cur_end or cs) <= 0.18:
-                cur_end = ce
+    if not speech_spans:
+        visemes = seg.get("visemes") or []
+        cur_start: float | None = None
+        cur_end: float | None = None
+        for cue in visemes:
+            val = cue.get("value", "X")
+            cs = float(cue["start"])
+            ce = float(cue["end"])
+            if val != "X":
+                if cur_start is None:
+                    cur_start, cur_end = cs, ce
+                elif cs - (cur_end or cs) <= 0.18:
+                    cur_end = ce
+                else:
+                    speech_spans.append((cur_start, cur_end or cur_start))
+                    cur_start, cur_end = cs, ce
             else:
-                speech_spans.append((cur_start, cur_end or cur_start))
-                cur_start, cur_end = cs, ce
-        else:
-            if cur_start is not None and (ce - cs) >= 0.18:
-                speech_spans.append((cur_start, cur_end or cur_start))
-                cur_start, cur_end = None, None
-
-    if cur_start is not None:
-        speech_spans.append((cur_start, cur_end or cur_start))
+                if cur_start is not None and (ce - cs) >= 0.18:
+                    speech_spans.append((cur_start, cur_end or cur_start))
+                    cur_start, cur_end = None, None
+        if cur_start is not None:
+            speech_spans.append((cur_start, cur_end or cur_start))
 
     local_dur = max(0.3, seg_end - seg_start)
     if not speech_spans:
         speech_spans = [(0.0, local_dur)]
 
     total_speech = sum(max(0.05, e - s) for s, e in speech_spans)
-    total_chars = max(1, sum(len(p) for p in phrases))
+    total_weight = max(1, sum(w for _, w, _ in units))
 
     def speech_frac_to_local_sec(frac: float) -> float:
         target = max(0.0, min(1.0, frac)) * total_speech
@@ -276,11 +496,13 @@ def build_subtitle_cues(seg: dict[str, Any]) -> list[dict[str, Any]]:
         return speech_spans[-1][1]
 
     cues_out: list[dict[str, Any]] = []
-    char_cursor = 0
-    for ph in phrases:
-        f0 = char_cursor / total_chars
-        char_cursor += len(ph)
-        f1 = char_cursor / total_chars
+    w_cursor = 0
+    for ph, weight, is_vocal_tag in units:
+        f0 = w_cursor / total_weight
+        w_cursor += weight
+        f1 = w_cursor / total_weight
+        if is_vocal_tag:
+            continue
         t0 = seg_start + speech_frac_to_local_sec(f0)
         t1 = seg_start + speech_frac_to_local_sec(f1)
         cues_out.append(
@@ -297,7 +519,7 @@ def build_subtitle_cues(seg: dict[str, Any]) -> list[dict[str, Any]]:
 def _draw_subtitle_pill(
     canvas: Image.Image,
     cue: dict[str, Any],
-    show_speaker_prefix: bool = True,
+    show_speaker_prefix: bool = False,
 ) -> None:
     text = cue["text"]
     speaker = cue.get("speaker", "abah")
@@ -388,7 +610,7 @@ def _build_scene_audio_wav(
     duration_sec: float,
     out_wav: Path,
 ) -> None:
-    """Mix dialogue WAVs + sfx_in + per-beat SFX (-14 dB) into 48kHz stereo scene WAV."""
+    """Mix dialogue WAVs + sfx_in + per-beat SFX (-12 dB) into 48kHz stereo scene WAV."""
     inputs: list[str] = []
     filters: list[str] = []
     mix_labels: list[str] = []
@@ -412,7 +634,7 @@ def _build_scene_audio_wav(
     if sfx_in_path and sfx_in_path.is_file():
         inputs.extend(["-i", str(sfx_in_path)])
         filters.append(
-            f"[{idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=-14dB[sfx_in]"
+            f"[{idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=-12dB[sfx_in]"
         )
         mix_labels.append("[sfx_in]")
         idx += 1
@@ -425,7 +647,7 @@ def _build_scene_audio_wav(
         inputs.extend(["-i", bsfx])
         filters.append(
             f"[{idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
-            f"volume=-14dB,adelay={b_delay_ms}|{b_delay_ms}[bsfx{b_idx}]"
+            f"volume=-12dB,adelay={b_delay_ms}|{b_delay_ms}[bsfx{b_idx}]"
         )
         mix_labels.append(f"[bsfx{b_idx}]")
         idx += 1
@@ -647,6 +869,19 @@ def _open_ffmpeg_pipe(
     )
 
 
+def _crop_to_camera_box(
+    img: Image.Image,
+    x0: float,
+    y0: float,
+    cw: float,
+    ch: float,
+) -> Image.Image:
+    if abs(cw - WIDTH) < 0.5 and abs(ch - HEIGHT) < 0.5 and abs(x0) < 0.5 and abs(y0) < 0.5:
+        return img
+    cropped = img.crop((x0, y0, x0 + cw, y0 + ch))
+    return cropped.resize((WIDTH, HEIGHT), Image.Resampling.BILINEAR)
+
+
 def _crop_to_camera(img: Image.Image, cx: float, cy: float, zoom: float) -> Image.Image:
     if abs(zoom - 1.0) < 1e-3:
         return img.copy()
@@ -755,11 +990,18 @@ def render_studio_scene(
     duration_sec = float(scene_props["durationSec"])
     total_frames = max(1, int(math.ceil(duration_sec * fps)))
 
-    needed_cams: set[str] = set()
-    for fi in range(total_frames):
-        needed_cams.add(select_studio_camera(segments, fi / fps, camera, camera_mode))
-
-    cam_cache = _build_camera_preset_cache(layout, bg_full, desk_full, ep_title, needed_cams)
+    # Precompute smooth eased (9-frame ~0.375s) studio viewport boxes & wide character sprites once
+    cam_boxes = compute_studio_camera_boxes(
+        segments,
+        total_frames,
+        fps,
+        layout,
+        camera=camera,
+        camera_mode=camera_mode,
+        transition_frames=9,
+    )
+    wide_cache = _build_camera_preset_cache(layout, bg_full, desk_full, "", {"wide"})
+    wide_preset = wide_cache["wide"]
 
     subtitle_cues: list[dict[str, Any]] = []
     for seg in segments:
@@ -784,19 +1026,16 @@ def render_studio_scene(
                     active_cue = cue
                     break
 
-            cam_name = select_studio_camera(segments, t_sec, camera, camera_mode)
-            preset = cam_cache[cam_name]
-            zoom = preset["zoom"]
-            frame_img = preset["bg"].copy()
+            frame_img = wide_preset["bg"].copy()
 
             for spk in ("abah", "cucu"):
-                pack = preset["chars"][spk]
+                pack = wide_preset["chars"][spk]
                 parts = pack["parts"]
                 bx, by = pack["x"], pack["y"]
                 is_speaking = active_seg is not None and active_seg.get("speaker") == spk
 
                 rig = compute_character_rig_state(frame_idx, is_speaking, spk)
-                breathe_dy = int(round(rig["breathe_dy"] * zoom))
+                breathe_dy = int(round(rig["breathe_dy"]))
                 eyes_key = "eyes_closed" if rig["blink_closed"] else "eyes_open"
 
                 viseme = "X"
@@ -825,10 +1064,28 @@ def render_studio_scene(
 
                 frame_img.alpha_composite(head_layer, (bx, by + breathe_dy))
 
-            frame_img.alpha_composite(preset["desk"], (0, 0))
+            frame_img.alpha_composite(wide_preset["desk"], (0, 0))
+
+            x0, y0, cw, ch = cam_boxes[frame_idx]
+            frame_img = _crop_to_camera_box(frame_img, x0, y0, cw, ch)
+
+            if ep_title:
+                bdraw = ImageDraw.Draw(frame_img, "RGBA")
+                bfont = get_font(20, bold=True)
+                bb = bdraw.textbbox((0, 0), ep_title, font=bfont)
+                bw = (bb[2] - bb[0]) + 36
+                bh = (bb[3] - bb[1]) + 20
+                bdraw.rounded_rectangle(
+                    [42, 32, 42 + bw, 32 + bh],
+                    radius=12,
+                    fill=(24, 16, 12, 185),
+                    outline=(246, 213, 159, 85),
+                    width=1,
+                )
+                bdraw.text((60, 41), ep_title, font=bfont, fill=(246, 213, 159, 255))
 
             if active_cue:
-                _draw_subtitle_pill(frame_img, active_cue, show_speaker_prefix=True)
+                _draw_subtitle_pill(frame_img, active_cue, show_speaker_prefix=False)
 
             proc.stdin.write(frame_img.convert("RGB").tobytes())
 
@@ -956,6 +1213,12 @@ def _draw_wrapped_text(
     return y
 
 
+def compute_element_scale(base_scale: float, element_count: int) -> float:
+    """Boost single focal element by 1.35x so solo motion-graphic objects fill mobile screens cleanly."""
+    single_boost = 1.35 if element_count == 1 else 1.0
+    return float(base_scale) * single_boost
+
+
 def _render_beat_elements(
     frame_img: Image.Image,
     beat: dict[str, Any],
@@ -968,6 +1231,7 @@ def _render_beat_elements(
     accent_col = (217, 134, 67, 255) if is_dark else (181, 82, 51, 255)
     card_fill = (32, 42, 39, 235) if is_dark else (255, 249, 238, 240)
     text_col = (247, 239, 226, 255) if is_dark else (38, 27, 20, 255)
+    beat_start_sec = float(beat.get("start_sec", 0.0))
 
     for idx, el in enumerate(elements):
         key = str(el.get("assetAbsPath") or el.get("asset_id") or "")
@@ -975,12 +1239,19 @@ def _render_beat_elements(
         if cutout is None:
             continue
 
-        delay = idx * 0.12
+        if el.get("appear_at_sec") is not None:
+            delay = max(0.0, float(el["appear_at_sec"]) - beat_start_sec)
+        else:
+            delay = idx * 0.12
+        if b_elapsed < delay:
+            continue
+
         el_t = max(0.0, min(1.0, (b_elapsed - delay) / 0.28))
         sp = _snappy_spring(el_t)
 
         anim = el.get("enter_anim", "drop_spring")
-        base_scale = float(el.get("scale", 1.0))
+        # Element cutouts are cached at 460px for crispness; normalize against 340px baseline
+        base_scale = compute_element_scale(float(el.get("scale", 1.0)), len(elements)) * (340.0 / 460.0)
         dx = 0.0
         dy = 0.0
         sc = base_scale
@@ -1009,7 +1280,7 @@ def _render_beat_elements(
         cx = int(round(float(el.get("x", 960)) + dx))
         cy = int(round(float(el.get("y", 540)) + dy))
         px = max(16, min(WIDTH - nw - 16, cx - nw // 2))
-        py = max(140, min(HEIGHT - nh - 110, cy - nh // 2))
+        py = max(145, min(HEIGHT - nh - 125, cy - nh // 2))
         frame_img.alpha_composite(scaled, (px, py))
 
         callout = el.get("callout")
@@ -1100,7 +1371,7 @@ def render_motion_scene(
     for b in beats:
         _cache_asset(b.get("asset_id"), b.get("assetAbsPath"), box=430)
         for el in b.get("elements") or []:
-            _cache_asset(el.get("asset_id"), el.get("assetAbsPath"), box=340)
+            _cache_asset(el.get("asset_id"), el.get("assetAbsPath"), box=460)
         for side in ("contrast_left", "contrast_right"):
             col = b.get(side)
             if isinstance(col, dict):

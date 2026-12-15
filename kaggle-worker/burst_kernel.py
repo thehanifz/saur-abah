@@ -63,7 +63,7 @@ else:
     ).to("cuda:0")
     pipe.enable_attention_slicing()
 
-rembg_sess = new_session("u2net", providers=[("CUDAExecutionProvider", {"device_id": 0}), "CPUExecutionProvider"])
+rembg_sess = new_session("u2net")
 
 t0 = time.time()
 for idx, task in enumerate(assets, start=1):
@@ -103,28 +103,72 @@ whisper_tasks = meta.get("whisper_tasks", [])
 rvc_tasks = meta.get("rvc_tasks", [])
 
 if whisper_tasks:
+    import wave
+    import numpy as np
     from faster_whisper import WhisperModel
+
+    def _load_wav_16k_float32(wav_path: pathlib.Path) -> np.ndarray:
+        with wave.open(str(wav_path), "rb") as wf:
+            sr = wf.getframerate()
+            ch = wf.getnchannels()
+            raw = wf.readframes(wf.getnframes())
+        arr = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+        if ch > 1:
+            arr = arr.reshape(-1, ch).mean(axis=1)
+        if sr != 16000 and len(arr) > 0:
+            new_len = max(1, int(round(len(arr) * 16000.0 / sr)))
+            x_old = np.linspace(0.0, 1.0, num=len(arr), endpoint=False)
+            x_new = np.linspace(0.0, 1.0, num=new_len, endpoint=False)
+            arr = np.interp(x_new, x_old, arr).astype(np.float32)
+        return arr
+
     model_size = meta.get("whisper_model", "medium")
-    model = WhisperModel(model_size, device="cuda", compute_type="float16")
-    word_timings = {}
-    t0 = time.time()
-    for idx, task in enumerate(whisper_tasks, start=1):
-        wav_path = in_dir / task["wav_name"]
-        if not wav_path.is_file():
-            continue
-        segments, _ = model.transcribe(str(wav_path), language="id", word_timestamps=True)
-        words = []
-        for seg in segments:
-            for w in getattr(seg, "words", []) or []:
-                words.append({
-                    "word": w.word.strip(),
-                    "startSec": round(float(w.start), 4),
-                    "endSec": round(float(w.end), 4),
-                })
-        word_timings[task["line_id"]] = words
-        print(f"gpu1-whisper: {idx}/{len(whisper_tasks)} ({time.time() - t0:.1f}s)", flush=True)
+    def _run_whisper_on(dev: str, ctype: str) -> dict:
+        m = WhisperModel(model_size, device=dev, compute_type=ctype)
+        out_map = {}
+        t_start = time.time()
+        for idx, task in enumerate(whisper_tasks, start=1):
+            wav_path = in_dir / task["wav_name"]
+            if not wav_path.is_file():
+                continue
+            audio_16k = _load_wav_16k_float32(wav_path)
+            try:
+                segments, _ = m.transcribe(
+                    audio_16k,
+                    language="id",
+                    word_timestamps=True,
+                    vad_filter=True,
+                    initial_prompt=task.get("text") or None,
+                )
+                seg_list = list(segments)
+            except Exception:
+                segments, _ = m.transcribe(
+                    audio_16k,
+                    language="id",
+                    word_timestamps=True,
+                    vad_filter=False,
+                    initial_prompt=task.get("text") or None,
+                )
+                seg_list = list(segments)
+            words = []
+            for seg in seg_list:
+                for w in getattr(seg, "words", []) or []:
+                    words.append({
+                        "word": w.word.strip(),
+                        "startSec": round(float(w.start), 4),
+                        "endSec": round(float(w.end), 4),
+                    })
+            out_map[task["line_id"]] = words
+            print(f"gpu1-whisper ({dev}): {idx}/{len(whisper_tasks)} ({time.time() - t_start:.1f}s)", flush=True)
+        del m
+        return out_map
+
+    try:
+        word_timings = _run_whisper_on("cuda", "float16")
+    except Exception as exc:
+        print(f"gpu1-whisper: CUDA float16 gagal saat inferensi ({exc}), fallback CPU int8...", flush=True)
+        word_timings = _run_whisper_on("cpu", "int8")
     (out_root / "word_timings.json").write_text(json.dumps(word_timings, indent=2, ensure_ascii=False), encoding="utf-8")
-    del model
     torch.cuda.empty_cache()
 
 if rvc_tasks:
@@ -216,6 +260,10 @@ def main() -> None:
 
     env1 = dict(os.environ)
     env1["CUDA_VISIBLE_DEVICES"] = "1" if ngpu >= 2 else "0"
+    nv_libs = [str(p) for p in pathlib.Path("/usr/local").rglob("nvidia/*/lib") if p.is_dir()]
+    if nv_libs:
+        cur_ld = env1.get("LD_LIBRARY_PATH", "")
+        env1["LD_LIBRARY_PATH"] = ":".join(nv_libs + ([cur_ld] if cur_ld else []))
     p1 = subprocess.Popen(
         [sys.executable, "/tmp/gpu1_worker.py", str(meta_path), str(in_dir), str(work_out)],
         env=env1, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,

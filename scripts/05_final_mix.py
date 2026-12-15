@@ -36,8 +36,8 @@ def build_master_filter_complex(
         "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,asplit=2[dlg_mix][dlg_sc];"
         f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={room_tone_db:.1f}dB[rt];"
         f"[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={bgm_db:.1f}dB,"
-        f"afade=t=in:ss=0:d=0.8{fade_out}[bgm_raw];"
-        "[bgm_raw][dlg_sc]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=450[bgm_ducked];"
+        f"afade=t=in:ss=0:d=2.2:curve=qsin{fade_out}[bgm_raw];"
+        "[bgm_raw][dlg_sc]sidechaincompress=threshold=0.012:ratio=8:attack=12:release=550[bgm_ducked];"
         "[dlg_mix][rt][bgm_ducked]amix=inputs=3:duration=first:dropout_transition=0:normalize=0,"
         "alimiter=limit=0.95[aout]"
     )
