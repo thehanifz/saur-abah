@@ -1,0 +1,47 @@
+---
+name: editorial-svg-motion
+description: Panduan gerak, komposisi 2D SVG/CSS, dan anti-monoton untuk scene motion graphic Remotion `saur-abah` (24fps, 16:9 & 9:16, ramah LXC 2-core / RAM <= 6 GB). Gunakan saat menyusun manifest visual, membangun komponen beat di `remotion-studio`, atau merancang aset SVG prosedural tanpa WebGL.
+---
+
+# Editorial SVG Motion (`saur-abah`)
+
+## 1. Kontrak Teknis & Batasan Keras
+- **Sumber Token:** Wajib patuh pada `DESIGN.md` (warna `paper_warm`, `sage_nostalgia`, `sunset_sepia`, `dark_editorial`, tipografi `Liberation Sans` / `DejaVu Sans`, safe area 5%).
+- **Frame Rate:** Hitung semua frame pada **24 fps** (`1s = 24f`, transisi standar `9f` = `0.375s`, beat `48f–132f`).
+- **Budget LXC (2 core CPU, RAM <= 6 GB, `--concurrency=2`):**
+  - **DILARANG** memakai WebGL, Three.js, CSS `backdrop-filter`, `filter: blur()` besar animasi per frame, SVG `<feTurbulence>`, atau runner eksternal (Bun/Playwright tambahan).
+  - Animasi hanya boleh mengandalkan `transform` (`translate`, `scale`, `rotate`), `opacity`, `clipPath`, dan atribut SVG ringan (`strokeDashoffset`, `strokeDasharray`).
+
+## 2. Hukum Rasa Gerak (*Motion Feel*)
+1. **Snappy Entrance, Nol Membal Berlebihan:**
+   - Default masuk: `spring({ fps, frame, config: { damping: 18, stiffness: 200, mass: 0.9 } })`.
+   - Untuk elemen pop/stamp penekanan: `damping: 14, stiffness: 240`.
+   - **DILARANG** animasi masuk memakai kurva linear atau `ease-in` lambat.
+2. **Stagger Terstruktur:**
+   - Elemen bersaudara (headline -> visual utama -> callout/label -> poin pendukung) masuk berurutan dengan jeda **`4f` (`~167ms`)** agar mata penonton dipandu, tidak muncul serentak.
+3. **Transisi Antar-Beat (`9f` Overlap, Anti-Hard-Cut):**
+   - `BeatTransitionLayer` hanya membungkus layer visual beat—**dilarang** merender ulang `<Audio>` atau subtitle selama window overlap `9f`.
+   - Rotasikan transisi di setiap pergantian beat:
+     - `paper_wipe` (sapuan kertas diagonal/horizontal + garis tepi tinta)
+     - `zoom_through` (beat lama membesar tipis & memudar, beat baru masuk dari kedalaman)
+     - `card_flip_slide` (geser lateral cepat + rotasi `±2.5deg`)
+     - `iris_ink` (bukaan lingkaran/elips tinta)
+     - `curtain_split` (belah tengah, khusus masuk ke `split_contrast`)
+4. **Gerak Sekunder & Pivot (*Hinge + Lag*):**
+   - Komponen SVG multi-bagian wajib menentukan titik engsel (`transformOrigin` eksplisit di sendi/dasar objek).
+   - Bagian pengikut (*follower*) diberi fase tunda (`lag` `3f–5f`) atau osilasi sinus halus (`±1.5deg–3deg`) agar benda terasa hidup, bukan PNG beku.
+
+## 3. Aturan Anti-Teks Polos & Anti-Monoton
+- **Dilarang beat hanya teks + 1 PNG di pedestal kotak/lingkaran polos.** Setiap beat `motion_graphic` wajib memadukan minimal 1 elemen bergerak aktif:
+  - `highlighter_swipe` pada kata kunci headline (sinkron dengan `highlight_word` / `highlight_at_sec`),
+  - `leader_callout` / `blueprint_callout` (garis panah siku SVG menggambar ke label bagian benda),
+  - `diagram_flow` (node kotak + panah penghubung SVG tergambar bertahap),
+  - `map_route` / `timeline_track` (jalur putus-putus atau rel waktu bergerak), atau
+  - `vox_collage` / `cutout` (bayangan kertas bertumpuk + stiker sudut tanpa kotak pedestal kaku).
+- **Aturan Rotasi Otomatis:** Tidak boleh ada 2 beat berurutan dengan `layout` yang sama, dan tidak boleh ada 2 beat berurutan dengan `transition` yang sama.
+
+## 4. Mode Visual *Clean-Room* (2D SVG Editorial)
+- **Paper Cutout (`frame_style: "cutout"`):** Layer gambar/SVG diberi border kertas `#FAF4EA` (`6–8px`), rotasi mikro (`-2deg..2deg`), dan double-layer shadow offset hangat tanpa blur berat.
+- **Blueprint / Diagram (`diagram_flow`, `blueprint_callout`):** Garis konstruksi `2px` dashed + titik simpul (`circle r=4`) + panah tergambar via `strokeDashoffset`.
+- **Map & Timeline (`map_route`, `timeline_track`):** Jalur perjalanan atau kronologi tahun digerakkan via progres `strokeDashoffset` + penanda aktif yang *pulse* halus.
+- **Quote Highlight (`quote_highlight`):** Kartu kutipan editorial besar dengan aksen tanda kutip tinta, highlight kata kunci, dan stempel waktu/konteks.

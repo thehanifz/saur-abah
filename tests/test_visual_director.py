@@ -477,4 +477,92 @@ def test_muse_standard_tts_and_bracket_subtitle_cleanup() -> None:
     assert clean_subtitle_text(formatted) == "Zaman dulu mah seru!"
 
 
+def test_editorial_svg_motion_diversify_and_schema() -> None:
+    raw = {
+        "episode_id": "test_div",
+        "title": "Uji Variasi Motion",
+        "fps": 24,
+        "resolution": [1920, 1080],
+        "assets_to_generate": [],
+        "scenes": [
+            {
+                "scene_id": "s01",
+                "type": "motion_graphic",
+                "template": "process_flow",
+                "bg_theme": "paper_warm",
+                "beats": [
+                    {
+                        "beat_id": "b01",
+                        "start_sec": 0.0,
+                        "end_sec": 3.5,
+                        "transition": "paper_wipe",
+                        "headline": "Mobil Kulit Jeruk",
+                        "layout": "center_callout",
+                        "elements": [{"asset_id": "a1", "pivot": "50% 80%", "secondary_motion": "pendulum"}],
+                    },
+                    {
+                        "beat_id": "b02",
+                        "start_sec": 3.5,
+                        "end_sec": 7.0,
+                        "transition": "paper_wipe",
+                        "headline": "Rakit Dengan Bambu",
+                        "layout": "center_callout",
+                        "elements": [{"asset_id": "a2", "frame_style": "cutout"}],
+                    },
+                    {
+                        "beat_id": "b03",
+                        "start_sec": 7.0,
+                        "end_sec": 10.5,
+                        "transition": "zoom_through",
+                        "headline": "Rute Desa Abah",
+                        "layout": "map_route",
+                        "route_stops": [
+                            {"label": "Saung", "x": 20, "y": 60},
+                            {"label": "Pasar", "x": 80, "y": 40},
+                        ],
+                    },
+                    {
+                        "beat_id": "b04",
+                        "start_sec": 10.5,
+                        "end_sec": 14.0,
+                        "headline": "Komponen Roda",
+                        "layout": "blueprint_callout",
+                        "callouts": [{"label": "Sandal Jepit", "anchor_x": 880, "anchor_y": 540, "side": "left"}],
+                    },
+                    {
+                        "beat_id": "b05",
+                        "start_sec": 14.0,
+                        "end_sec": 17.5,
+                        "headline": "Alur Mainan",
+                        "layout": "diagram_flow",
+                        "flow_nodes": [{"title": "Potong"}, {"title": "Rakit"}],
+                    },
+                    {
+                        "beat_id": "b06",
+                        "start_sec": 17.5,
+                        "end_sec": 21.0,
+                        "headline": "Linimasa Permainan",
+                        "layout": "timeline_track",
+                        "milestones": [{"marker": "1985", "title": "Mainan Kayu"}],
+                    },
+                ],
+                "dialogues": [{"line_id": "d1", "speaker": "abah", "text": "Dulu mainan bikin sendiri."}],
+            }
+        ],
+    }
+
+    diversified = manifest_mod.diversify_visual_beats(raw)
+    beats = diversified["scenes"][0]["beats"]
+    # b02 tidak boleh pakai transition/layout identik dengan b01
+    assert beats[1]["transition"] != beats[0]["transition"]
+    assert beats[1]["layout"] == "vox_collage"
+    assert beats[1]["frame_style"] == "cutout"
+    assert beats[0]["highlight_word"] == "Jeruk"
+
+    m = EpisodeManifest.model_validate(diversified)
+    issues = manifest_mod.validate_visual_director_rules(m)
+    assert issues == [], f"Seharusnya lolos audit visual, dapat: {issues}"
+
+
+
 

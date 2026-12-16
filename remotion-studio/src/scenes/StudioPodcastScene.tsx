@@ -9,6 +9,7 @@ import {
 import { CharacterRig } from '../components/CharacterRig';
 import { resolveMediaSrc } from '../media';
 import { getActiveSubtitleText } from '../subtitles';
+import { buildSubtitleBoxStyle, DESIGN_RADII, FONT_STACK, SAFE_AREA } from '../theme';
 import type { SceneDialogueSegment, SceneRenderProps, VisemeCode, VisemeCue } from '../types';
 
 const EMPHASIS_EMOTIONS = new Set([
@@ -341,51 +342,31 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
         </svg>
       </div>
 
-      {/* Subtle episode badge top-left */}
+      {/* Subtle episode badge top-left inside 5% safe area */}
       <div
         style={{
           position: 'absolute',
-          top: 34,
-          left: 44,
-          backgroundColor: 'rgba(24, 16, 12, 0.72)',
-          border: '1px solid rgba(246, 213, 159, 0.3)',
-          borderRadius: 12,
-          padding: '10px 18px',
-          color: '#f6d59f',
-          fontFamily: 'sans-serif',
+          top: isVertical ? 60 : SAFE_AREA.marginY,
+          left: isVertical ? 48 : SAFE_AREA.marginX,
+          backgroundColor: 'rgba(24, 16, 12, 0.78)',
+          border: '1.5px solid rgba(246, 213, 159, 0.34)',
+          borderRadius: DESIGN_RADII.sm,
+          padding: '10px 20px',
+          color: '#F6D59F',
+          fontFamily: FONT_STACK,
           fontSize: 20,
-          fontWeight: 600,
+          fontWeight: 700,
+          letterSpacing: '0.02em',
         }}
       >
         {episode_title}
       </div>
 
-      {/* Active dialogue subtitle (short anti-spoiler phrase synced to word timings) */}
+      {/* Active dialogue subtitle (DESIGN.md typography & safe area) */}
       {(() => {
         const subText = getActiveSubtitleText(activeSegment, currentSec);
         if (!subText) return null;
-        return (
-          <div
-            style={{
-              position: 'absolute',
-              bottom: isVertical ? 140 : 44,
-              left: '50%',
-              transform: 'translateX(-50%)',
-              maxWidth: isVertical ? '88%' : 1380,
-              backgroundColor: 'rgba(18, 12, 9, 0.84)',
-              border: '1px solid rgba(246, 213, 159, 0.25)',
-              borderRadius: 16,
-              padding: '16px 28px',
-              color: '#faf4ea',
-              fontFamily: 'sans-serif',
-              fontSize: isVertical ? 34 : 30,
-              lineHeight: 1.35,
-              textAlign: 'center',
-            }}
-          >
-            {subText}
-          </div>
-        );
+        return <div style={buildSubtitleBoxStyle(isVertical)}>{subText}</div>;
       })()}
     </AbsoluteFill>
   );

@@ -45,6 +45,45 @@ export interface DiagramPoint {
   detail: string;
 }
 
+export type SecondaryMotionType =
+  | 'none'
+  | 'bob'
+  | 'pendulum'
+  | 'steam'
+  | 'tilt_idle'
+  | 'drive_bounce';
+
+export type BeatFrameStyle = 'pedestal' | 'cutout' | 'minimal';
+
+export interface BeatCallout {
+  label: string;
+  anchor_x: number;
+  anchor_y: number;
+  side?: 'left' | 'right';
+  appear_at_sec?: number;
+}
+
+export interface FlowNodeItem {
+  title: string;
+  subtitle?: string;
+  icon?: string;
+  appear_at_sec?: number;
+}
+
+export interface RouteStopItem {
+  label: string;
+  x: number;
+  y: number;
+  note?: string;
+}
+
+export interface TimelineMilestoneItem {
+  marker: string;
+  title: string;
+  detail?: string;
+  active?: boolean;
+}
+
 export interface BeatElement {
   asset_id?: string;
   assetPublicPath?: string;
@@ -57,10 +96,20 @@ export interface BeatElement {
   widget?: string;
   sync_keyword?: string;
   appear_at_sec?: number;
+  pivot?: string;
+  secondary_motion?: SecondaryMotionType;
+  frame_style?: BeatFrameStyle;
 }
 
 export interface ActionFxSpec {
-  type: 'draw_circle' | 'cross_out' | 'signal_cut' | 'rain_drops' | 'coin_drop' | 'highlight_arrow';
+  type:
+    | 'draw_circle'
+    | 'cross_out'
+    | 'signal_cut'
+    | 'rain_drops'
+    | 'coin_drop'
+    | 'highlight_arrow'
+    | 'highlighter_swipe';
   sync_keyword?: string;
   trigger_sec?: number;
   label?: string;
@@ -100,7 +149,14 @@ export interface VisualBeat {
   assetPublicPath?: string;
   motion?: string;
   sync_keyword?: string;
+  highlight_word?: string;
+  highlight_at_sec?: number;
+  frame_style?: BeatFrameStyle;
   elements?: BeatElement[];
+  callouts?: BeatCallout[];
+  flow_nodes?: FlowNodeItem[];
+  route_stops?: RouteStopItem[];
+  milestones?: TimelineMilestoneItem[];
   bars?: ScaleBarItem[];
   points?: DiagramPoint[];
   contrast_left?: ContrastColumn;

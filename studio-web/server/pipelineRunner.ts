@@ -511,12 +511,24 @@ export function updateSceneManifest(
       beat_id?: string;
       headline?: string;
       sub_label?: string;
+      layout?: string;
+      transition?: string;
+      frame_style?: string;
+      highlight_word?: string;
+      highlight_at_sec?: number;
       sync_keyword?: string;
       theme?: string;
+      callouts?: Array<Record<string, any>>;
+      flow_nodes?: Array<Record<string, any>>;
+      route_stops?: Array<Record<string, any>>;
+      milestones?: Array<Record<string, any>>;
       elements?: Array<{
         asset_id?: string;
         callout?: string;
         sync_keyword?: string;
+        pivot?: string;
+        secondary_motion?: string;
+        frame_style?: string;
       }>;
     }>;
   }
@@ -566,7 +578,25 @@ export function updateSceneManifest(
       if (!upd) return;
       if (typeof upd.headline === 'string') b.headline = upd.headline;
       if (typeof upd.sub_label === 'string') b.sub_label = upd.sub_label;
+      if (typeof upd.layout === 'string' && upd.layout.trim()) b.layout = upd.layout.trim();
+      if (typeof upd.transition === 'string' && upd.transition.trim()) {
+        b.transition = upd.transition.trim();
+      }
+      if (typeof upd.frame_style === 'string' && upd.frame_style.trim()) {
+        b.frame_style = upd.frame_style.trim();
+      }
+      if (typeof upd.highlight_word === 'string') {
+        if (upd.highlight_word.trim()) b.highlight_word = upd.highlight_word.trim();
+        else delete b.highlight_word;
+      }
+      if (typeof upd.highlight_at_sec === 'number' && Number.isFinite(upd.highlight_at_sec)) {
+        b.highlight_at_sec = upd.highlight_at_sec;
+      }
       if (typeof upd.theme === 'string' && upd.theme) b.theme = upd.theme;
+      if (Array.isArray(upd.callouts)) b.callouts = upd.callouts;
+      if (Array.isArray(upd.flow_nodes)) b.flow_nodes = upd.flow_nodes;
+      if (Array.isArray(upd.route_stops)) b.route_stops = upd.route_stops;
+      if (Array.isArray(upd.milestones)) b.milestones = upd.milestones;
       if (typeof upd.sync_keyword === 'string') {
         if (upd.sync_keyword.trim()) b.sync_keyword = upd.sync_keyword.trim();
         else delete b.sync_keyword;

@@ -4,14 +4,15 @@ Dokumen ringkas ini WAJIB dibaca dan dipatuhi oleh setiap AI partner sebelum men
 
 ---
 
-## 1. 6 Dokumen & Skill Wajib Dibaca Lebih Dulu
+## 1. 7 Dokumen & Skill Wajib Dibaca Lebih Dulu
 
-1. [system_constraints_hardware_guardrails.md](system_constraints_hardware_guardrails.md) — Batas keras CPU (2 core), RAM (<= 6 GB), dan arsitektur GPU Kaggle Dual-T4.
-2. [prd_cerita_dari_abah.md](prd_cerita_dari_abah.md) — Arsitektur 5 Stage, rasio 30% Studio Saung : 70% Motion Graphic, dan kontrak episode.
-3. [pengaturan_generate_naskah_dan_voice.md](pengaturan_generate_naskah_dan_voice.md) — Standar Muse (14–16 scene @ 50–60s, `1 WAV/scene`, `Temperature 1.0`, *Satu suara satu style*, tag `[emosi]`).
-4. [skill_voice_director_tts.md](skill_voice_director_tts.md) — Kontrak dialog (`Abah` memanggil `Jang`, `Cucu` memanggil `Bah`/`Abah`, 75–85% Indonesia + 15–25% Sunda, `tts_text` aksen `é` vs `display_text` bersih).
-5. [skill_visual_director.md](skill_visual_director.md) — 5 Hukum Visual (`beats[]` 2.0–5.5s, *Noun & Action Coverage*, `action_fx`, anti-spoiler, variasi latar & cutaway Saung berkala).
-6. [.agents/skills/kaggle-burst-operations/SKILL.md](.agents/skills/kaggle-burst-operations/SKILL.md) — Runbook Kaggle Dual-T4 (`QUEUED > 30 menit`, path `.venv/bin/kaggle` tanpa `.resolve()`, invarian `float16`).
+1. [DESIGN.md](DESIGN.md) — Sistem desain visual & gerak resmi (*Cerita dari Abah*: kanvas 24fps, safe area 5%, palet 4 tema, tipografi 1080p, karakter, layout, dan motion tokens).
+2. [system_constraints_hardware_guardrails.md](system_constraints_hardware_guardrails.md) — Batas keras CPU (2 core), RAM (<= 6 GB), dan arsitektur GPU Kaggle Dual-T4.
+3. [prd_cerita_dari_abah.md](prd_cerita_dari_abah.md) — Arsitektur 5 Stage, rasio 30% Studio Saung : 70% Motion Graphic, dan kontrak episode.
+4. [pengaturan_generate_naskah_dan_voice.md](pengaturan_generate_naskah_dan_voice.md) — Standar Muse (14–16 scene @ 50–60s, `1 WAV/scene`, `Temperature 1.0`, *Satu suara satu style*, tag `[emosi]`).
+5. [skill_voice_director_tts.md](skill_voice_director_tts.md) — Kontrak dialog (`Abah` memanggil `Jang`, `Cucu` memanggil `Bah`/`Abah`, 75–85% Indonesia + 15–25% Sunda, `tts_text` aksen `é` vs `display_text` bersih).
+6. [skill_visual_director.md](skill_visual_director.md) — 5 Hukum Visual (`beats[]` 2.0–5.5s, *Noun & Action Coverage*, `action_fx`, anti-spoiler, variasi latar & cutaway Saung berkala).
+7. [.agents/skills/kaggle-burst-operations/SKILL.md](.agents/skills/kaggle-burst-operations/SKILL.md) — Runbook Kaggle Dual-T4 (`QUEUED > 30 menit`, path `.venv/bin/kaggle` tanpa `.resolve()`, invarian `float16`).
 
 ---
 
@@ -58,13 +59,14 @@ Dokumen ringkas ini WAJIB dibaca dan dipatuhi oleh setiap AI partner sebelum men
 ## 4. Template Prompt Siap Pakai untuk AI Lain
 
 ```text
-Baca 6 file panduan wajib di repo /mnt/nvme/saur-abah terlebih dahulu:
-1. panduan-muse.md
-2. system_constraints_hardware_guardrails.md
-3. pengaturan_generate_naskah_dan_voice.md
-4. skill_voice_director_tts.md
-5. skill_visual_director.md
-6. .agents/skills/kaggle-burst-operations/SKILL.md
+Baca 7 file panduan wajib di repo /mnt/nvme/saur-abah terlebih dahulu:
+1. DESIGN.md
+2. panduan-muse.md
+3. system_constraints_hardware_guardrails.md
+4. pengaturan_generate_naskah_dan_voice.md
+5. skill_voice_director_tts.md
+6. skill_visual_director.md
+7. .agents/skills/kaggle-burst-operations/SKILL.md
 
 Patuhi seluruh batasan hardware (safe_run.sh, 2 core, no local ML libs), standar suara Muse (Temperature 1.0, Satu suara satu style, tag [emosi]), dan 5 Hukum Visual (noun/action coverage, action_fx, max 30m QUEUED reset). Jangan sentuh layanan di luar saur-abah atau bocorkan .env.
 

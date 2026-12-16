@@ -153,6 +153,9 @@ class BeatElement(BaseModel):
     widget: str | None = None
     sync_keyword: str | None = None
     appear_at_sec: float | None = Field(default=None, ge=0.0)
+    pivot: str | None = None
+    secondary_motion: str | None = None
+    frame_style: str | None = None
 
     @field_validator("asset_id")
     @classmethod
@@ -170,6 +173,7 @@ class ActionFxSpec(BaseModel):
         "rain_drops",
         "coin_drop",
         "highlight_arrow",
+        "highlighter_swipe",
     ]
     sync_keyword: str | None = None
     trigger_sec: float | None = Field(default=None, ge=0.0)
@@ -187,12 +191,15 @@ class VisualBeat(BaseModel):
     line_id: str | None = None
     start_sec: float | None = Field(default=None, ge=0.0)
     end_sec: float | None = Field(default=None, gt=0.0)
-    transition: str = "slide_up_snappy"
+    transition: str = "paper_wipe"
     sfx: str | None = None
     kicker: str | None = None
     headline: str | None = None
     sub_label: str | None = None
     keyword: str | None = None
+    highlight_word: str | None = None
+    highlight_at_sec: float | None = Field(default=None, ge=0.0)
+    frame_style: str | None = None
     note: str | None = None
     card_points: list[str] = Field(default_factory=list)
     layout: str = "center_callout"
@@ -202,6 +209,10 @@ class VisualBeat(BaseModel):
     motion: str = "zoom_in"
     sync_keyword: str | None = None
     elements: list[BeatElement] = Field(default_factory=list)
+    callouts: list[dict[str, Any]] = Field(default_factory=list)
+    flow_nodes: list[dict[str, Any]] = Field(default_factory=list)
+    route_stops: list[dict[str, Any]] = Field(default_factory=list)
+    milestones: list[dict[str, Any]] = Field(default_factory=list)
     bars: list[dict[str, Any]] = Field(default_factory=list)
     points: list[dict[str, Any]] = Field(default_factory=list)
     contrast_left: dict[str, Any] | None = None

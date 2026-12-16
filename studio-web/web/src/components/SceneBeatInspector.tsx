@@ -13,18 +13,78 @@ interface BeatElementDraft {
   asset_id: string;
   callout: string;
   sync_keyword: string;
+  pivot?: string;
+  secondary_motion?: string;
+  frame_style?: string;
 }
 
 interface BeatDraft {
   beat_id: string;
   headline: string;
   sub_label: string;
+  layout: string;
+  transition: string;
   theme: string;
+  frame_style: string;
+  highlight_word: string;
+  highlight_at_sec?: number;
   sync_keyword: string;
   start_sec: number;
   end_sec: number;
   elements: BeatElementDraft[];
+  callouts?: Array<Record<string, any>>;
+  flow_nodes?: Array<Record<string, any>>;
+  route_stops?: Array<Record<string, any>>;
+  milestones?: Array<Record<string, any>>;
+  note?: string;
+  kicker?: string;
+  card_points?: string[];
+  bars?: Array<Record<string, any>>;
+  points?: Array<Record<string, any>>;
+  contrast_left?: Record<string, any> | null;
+  contrast_right?: Record<string, any> | null;
+  action_fx?: Record<string, any> | null;
+  stamp_badge?: Record<string, any> | null;
 }
+
+const LAYOUT_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: 'center_callout', label: 'Center Callout' },
+  { value: 'multi_element', label: 'Multi Element' },
+  { value: 'editorial_card', label: 'Editorial Card' },
+  { value: 'split_contrast', label: 'Split Contrast' },
+  { value: 'data_comparison', label: 'Data Comparison' },
+  { value: 'process_flow', label: 'Process Flow' },
+  { value: 'studio_cutback', label: 'Studio Cutback' },
+  { value: 'vox_collage', label: 'Vox Collage (Cutout)' },
+  { value: 'blueprint_callout', label: 'Blueprint Callout (Leader Line)' },
+  { value: 'diagram_flow', label: 'Diagram Flow (Sebab-Akibat)' },
+  { value: 'map_route', label: 'Map Route (Peta Rute)' },
+  { value: 'timeline_track', label: 'Timeline Track (Linimasa)' },
+  { value: 'quote_highlight', label: 'Quote Highlight (Kutipan)' },
+];
+
+const TRANSITION_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: 'paper_wipe', label: 'Paper Wipe' },
+  { value: 'zoom_through', label: 'Zoom Through' },
+  { value: 'card_flip_slide', label: 'Card Flip Slide' },
+  { value: 'iris_ink', label: 'Iris Ink' },
+  { value: 'curtain_split', label: 'Curtain Split' },
+  { value: 'slide_up_snappy', label: 'Slide Up Snappy' },
+  { value: 'pop_snap', label: 'Pop Snap' },
+];
+
+const THEME_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: 'paper_warm', label: 'Kertas Hangat' },
+  { value: 'sage_nostalgia', label: 'Sage Nostalgia' },
+  { value: 'sunset_sepia', label: 'Senja Sepia' },
+  { value: 'dark_editorial', label: 'Gelap Editorial' },
+];
+
+const FRAME_STYLE_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: 'pedestal', label: 'Pedestal Standar' },
+  { value: 'cutout', label: 'Paper Cutout' },
+  { value: 'minimal', label: 'Minimal (Tanpa Bingkai)' },
+];
 
 interface SceneBeatInspectorProps {
   episodeId: string;
@@ -99,7 +159,12 @@ export const SceneBeatInspector: React.FC<SceneBeatInspectorProps> = ({
       beat_id: String(b.beat_id || `b${String(idx + 1).padStart(2, '0')}`),
       headline: String(b.headline || ''),
       sub_label: String(b.sub_label || ''),
+      layout: String(b.layout || 'center_callout'),
+      transition: String(b.transition || 'paper_wipe'),
       theme: String(b.theme || activeScene.bg_theme || 'paper_warm'),
+      frame_style: String(b.frame_style || 'pedestal'),
+      highlight_word: String(b.highlight_word || ''),
+      ...(typeof b.highlight_at_sec === 'number' ? { highlight_at_sec: b.highlight_at_sec } : {}),
       sync_keyword: String(b.sync_keyword || ''),
       start_sec: Number(b.start_sec ?? 0),
       end_sec: Number(b.end_sec ?? 0),
@@ -107,7 +172,23 @@ export const SceneBeatInspector: React.FC<SceneBeatInspectorProps> = ({
         asset_id: String(el.asset_id || ''),
         callout: String(el.callout || ''),
         sync_keyword: String(el.sync_keyword || ''),
+        ...(el.pivot ? { pivot: String(el.pivot) } : {}),
+        ...(el.secondary_motion ? { secondary_motion: String(el.secondary_motion) } : {}),
+        ...(el.frame_style ? { frame_style: String(el.frame_style) } : {}),
       })),
+      ...(Array.isArray(b.callouts) ? { callouts: b.callouts } : {}),
+      ...(Array.isArray(b.flow_nodes) ? { flow_nodes: b.flow_nodes } : {}),
+      ...(Array.isArray(b.route_stops) ? { route_stops: b.route_stops } : {}),
+      ...(Array.isArray(b.milestones) ? { milestones: b.milestones } : {}),
+      ...(typeof b.note === 'string' ? { note: b.note } : {}),
+      ...(typeof b.kicker === 'string' ? { kicker: b.kicker } : {}),
+      ...(Array.isArray(b.card_points) ? { card_points: b.card_points } : {}),
+      ...(Array.isArray(b.bars) ? { bars: b.bars } : {}),
+      ...(Array.isArray(b.points) ? { points: b.points } : {}),
+      ...(b.contrast_left !== undefined ? { contrast_left: b.contrast_left } : {}),
+      ...(b.contrast_right !== undefined ? { contrast_right: b.contrast_right } : {}),
+      ...(b.action_fx !== undefined ? { action_fx: b.action_fx } : {}),
+      ...(b.stamp_badge !== undefined ? { stamp_badge: b.stamp_badge } : {}),
     }));
     setBeats(bList);
   }, [activeScene]);
@@ -259,9 +340,101 @@ export const SceneBeatInspector: React.FC<SceneBeatInspectorProps> = ({
                         );
                       }}
                     >
-                      <option value="paper_warm">Kertas Hangat</option>
-                      <option value="dark_editorial">Gelap Editorial</option>
+                      {!THEME_OPTIONS.some((t) => t.value === b.theme) && (
+                        <option value={b.theme}>{b.theme}</option>
+                      )}
+                      {THEME_OPTIONS.map((t) => (
+                        <option key={t.value} value={t.value}>
+                          {t.label}
+                        </option>
+                      ))}
                     </select>
+                  </div>
+
+                  <div className="subrow-grid">
+                    <div>
+                      <label className="field-label">Layout Beat</label>
+                      <select
+                        value={b.layout}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setBeats((prev) =>
+                            prev.map((item, i) => (i === bIdx ? { ...item, layout: val } : item))
+                          );
+                        }}
+                      >
+                        {!LAYOUT_OPTIONS.some((l) => l.value === b.layout) && (
+                          <option value={b.layout}>{b.layout}</option>
+                        )}
+                        {LAYOUT_OPTIONS.map((l) => (
+                          <option key={l.value} value={l.value}>
+                            {l.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="field-label">Transisi Masuk</label>
+                      <select
+                        value={b.transition}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setBeats((prev) =>
+                            prev.map((item, i) =>
+                              i === bIdx ? { ...item, transition: val } : item
+                            )
+                          );
+                        }}
+                      >
+                        {!TRANSITION_OPTIONS.some((tr) => tr.value === b.transition) && (
+                          <option value={b.transition}>{b.transition}</option>
+                        )}
+                        {TRANSITION_OPTIONS.map((tr) => (
+                          <option key={tr.value} value={tr.value}>
+                            {tr.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="subrow-grid">
+                    <div>
+                      <label className="field-label">Gaya Bingkai</label>
+                      <select
+                        value={b.frame_style}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setBeats((prev) =>
+                            prev.map((item, i) =>
+                              i === bIdx ? { ...item, frame_style: val } : item
+                            )
+                          );
+                        }}
+                      >
+                        {FRAME_STYLE_OPTIONS.map((fs) => (
+                          <option key={fs.value} value={fs.value}>
+                            {fs.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="field-label">Stabilo Kata Kunci</label>
+                      <input
+                        type="text"
+                        placeholder="Kata di judul (opsional)"
+                        value={b.highlight_word}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setBeats((prev) =>
+                            prev.map((item, i) =>
+                              i === bIdx ? { ...item, highlight_word: val } : item
+                            )
+                          );
+                        }}
+                      />
+                    </div>
                   </div>
 
                   <label className="field-label">Judul Besar Beat</label>

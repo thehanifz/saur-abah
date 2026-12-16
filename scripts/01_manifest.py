@@ -14,6 +14,79 @@ from pipeline_common import (
 )
 
 
+TRANSITION_POOL = [
+    "paper_wipe",
+    "zoom_through",
+    "card_flip_slide",
+    "iris_ink",
+    "curtain_split",
+]
+
+THEME_POOL = [
+    "paper_warm",
+    "sage_nostalgia",
+    "sunset_sepia",
+    "dark_editorial",
+]
+
+
+def diversify_visual_beats(raw: dict) -> dict:
+    """Auto-diversify transitions, cutout framing, and themes to avoid monotonous beats."""
+    scenes = raw.get("scenes")
+    if not isinstance(scenes, list):
+        return raw
+
+    tr_cursor = 0
+    for sc in scenes:
+        if not isinstance(sc, dict) or sc.get("type") != "motion_graphic":
+            continue
+        beats = sc.get("beats")
+        if not isinstance(beats, list) or not beats:
+            continue
+
+        prev_transition = None
+        prev_layout = None
+        for idx, b in enumerate(beats):
+            if not isinstance(b, dict):
+                continue
+            layout = str(b.get("layout") or "center_callout")
+            if layout == "split_contrast" and not b.get("transition"):
+                b["transition"] = "curtain_split"
+
+            cur_tr = str(b.get("transition") or "").strip()
+            if not cur_tr or cur_tr == prev_transition:
+                cand = TRANSITION_POOL[tr_cursor % len(TRANSITION_POOL)]
+                tr_cursor += 1
+                if cand == prev_transition:
+                    cand = TRANSITION_POOL[tr_cursor % len(TRANSITION_POOL)]
+                    tr_cursor += 1
+                if layout == "split_contrast" and prev_transition != "curtain_split":
+                    cand = "curtain_split"
+                b["transition"] = cand
+            prev_transition = b["transition"]
+
+            # Avoid two consecutive generic center_callout pedestal beats
+            if idx > 0 and layout == "center_callout" and prev_layout == "center_callout":
+                if b.get("elements"):
+                    b["layout"] = "vox_collage"
+                    b.setdefault("frame_style", "cutout")
+                elif b.get("note"):
+                    b["layout"] = "quote_highlight"
+            elif layout == "center_callout" and not b.get("frame_style") and idx % 2 == 1:
+                b["frame_style"] = "cutout"
+
+            # Add subtle highlight_word suggestion if headline has >= 3 words and none set
+            headline = str(b.get("headline") or "").strip()
+            if headline and not b.get("highlight_word") and not b.get("keyword"):
+                words = [w.strip(".,!?:;\"'") for w in headline.split() if len(w.strip(".,!?:;\"'")) >= 4]
+                if words:
+                    b["highlight_word"] = words[-1]
+
+            prev_layout = b.get("layout") or layout
+
+    return raw
+
+
 def build_smoke10_manifest(episode_id: str) -> dict:
     return {
         "episode_id": episode_id,
@@ -254,10 +327,35 @@ def validate_visual_director_rules(manifest: EpisodeManifest) -> list[str]:
 
         scene_unique_assets: set[str] = set()
         has_studio_cutback = False
+        layout_streak = 0
+        prev_beat_layout = None
+        transition_streak = 0
+        prev_beat_transition = None
 
         for b_idx, beat in enumerate(beats, start=1):
             b_dict = beat.model_dump() if hasattr(beat, "model_dump") else dict(beat)
             b_id = b_dict.get("beat_id") or f"b{b_idx:02d}"
+            cur_layout = str(b_dict.get("layout") or "center_callout")
+            cur_tr = str(b_dict.get("transition") or "paper_wipe")
+            if cur_layout == prev_beat_layout and cur_layout != "studio_cutback":
+                layout_streak += 1
+            else:
+                layout_streak = 1
+            prev_beat_layout = cur_layout
+            if layout_streak >= 3:
+                issues.append(
+                    f"[Hukum 5] {scene.scene_id}/{b_id} memakai layout '{cur_layout}' 3x berturut-turut; variasikan ke vox_collage/blueprint_callout/diagram_flow/map_route/timeline_track."
+                )
+
+            if cur_tr == prev_beat_transition:
+                transition_streak += 1
+            else:
+                transition_streak = 1
+            prev_beat_transition = cur_tr
+            if transition_streak >= 3:
+                issues.append(
+                    f"[Hukum 5] {scene.scene_id}/{b_id} memakai transition '{cur_tr}' 3x berturut-turut; rotasikan transisi antar-beat."
+                )
             s_t = b_dict.get("start_sec")
             e_t = b_dict.get("end_sec")
             if s_t is not None and e_t is not None:
@@ -354,6 +452,7 @@ def main() -> None:
         else:
             raw = build_slice60_manifest(args.episode_id)
 
+        raw = diversify_visual_beats(raw)
         manifest = EpisodeManifest.model_validate(raw)
         manifest_path.write_text(
             json.dumps(manifest.model_dump(), indent=2, ensure_ascii=False),
