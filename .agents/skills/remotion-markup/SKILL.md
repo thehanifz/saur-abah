@@ -141,7 +141,7 @@ Use [sequencing](sequencing.md) to choose the timing boundary and
 
 ## Maps
 
-See [Remotion Maps](./remotion-maps/REFERENCE.md) if wanting to include maps in the video.
+Skipped in `saur-abah` (no Mapbox/WebGL maps); use `MapRouteWidget` 2D SVG (`layout: "map_route"`) instead.
 
 ## Text highlights and annotations
 
@@ -170,19 +170,9 @@ See [audio.md](audio.md) for advanced audio features like trimming, volume, spee
 
 See [cropping.md](cropping.md) if needing to crop the visible rectangle of a component.
 
-## Video matting
-
-For background removal, text behind a subject, background blur or replacement,
-and effects applied only to a subject, read [video-matting.md](video-matting.md).
-Generate reusable foreground layers with `@remotion/video-matting` before composing them.
-
 ## Transitions
 
 See [transitions.md](transitions.md) for scene transition patterns.
-
-## Motion blur
-
-When adding motion blur or a movement trail, read [motion-blur.md](motion-blur.md) for `<HtmlInCanvasMotionBlur>`, transition `motionBlur`, Studio controls, and preview requirements.
 
 ## Visual and pixel effects
 
@@ -206,10 +196,6 @@ Ordinary HTML elements, `<Interactive.*>` DOM wrappers, `<AbsoluteFill>`, and
 `<Sequence>` do not accept `effects` directly. To apply effects to their content,
 wrap them in `<HtmlInCanvas>` and put the `effects` prop on the wrapper.
 
-For other elements, prefer regular HTML and CSS where suitable. Consider wrapping
-a group in [`<HtmlInCanvas>`](html-in-canvas.md) when post-processing the whole
-group is appropriate and the environment supports it.
-
 Read [effects.md](effects.md) before applying an effect for imports, parameters,
 and setup. It also covers reusable custom effects with `createEffect()` when no
 built-in effect matches.
@@ -232,10 +218,6 @@ Read [color-correction.md](color-correction.md) for primary adjustments with
 `colorCorrection()`, tonal mapping with `levels()` or `curves()`, their Studio
 editors, and 3D `.cube` color grades with `lut()`.
 
-## 3D content
-
-See [./3d.md](./3d.md) for 3D content in Remotion using Three.js and React Three Fiber.
-
 ## Sound effects
 
 When needing to use sound effects, load the [./sfx.md](./sfx.md) file for more information.
@@ -244,17 +226,9 @@ When needing to use sound effects, load the [./sfx.md](./sfx.md) file for more i
 
 When needing to visualize audio (spectrum bars, waveforms, bass-reactive effects), load the [./audio-visualization.md](./audio-visualization.md) file for more information.
 
-## Maps
-
-For static maps, animated routes and markers, geographic explainers, Mapbox, MapLibre, MapTiler, GeoJSON, or 3D geographic flyovers, load [Remotion Maps](./remotion-maps/REFERENCE.md).
-
 ## Captions
 
 When dealing with captions or subtitles, load the Remotion Captions (`remotion-captions` skill) skill for more information.
-
-## Arabic and right-to-left text
-
-For Arabic, Persian, Urdu or Hebrew text, read [arabic-text.md](arabic-text.md): set the base direction, animate by word, and split letters only in a way that keeps them joined.
 
 ## Google Fonts
 
@@ -271,10 +245,6 @@ See [gifs.md](gifs.md) for how to display GIFs synchronized with Remotion's time
 ## Advanced Images
 
 See [images.md](images.md) for sizing and positioning images, dynamic image paths, and getting image dimensions.
-
-## Lottie animations
-
-See [lottie.md](lottie.md) for embedding Lottie animations in Remotion.
 
 ## Timing
 

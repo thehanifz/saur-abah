@@ -167,7 +167,7 @@ export function buildModeTaskSection({
       `- Preferensi tema latar: ${theme} | Ritme pergantian beat: ${pacing}`,
       '- ATURAN KETAT MODE INI: Anda HANYA mengisi `assets_to_generate[]` (cukup deskripsi objek visual spesifik dalam Bahasa Inggris — suffix gaya 2D & isolasi #FFFFFF ditambahkan statis oleh kernel Kaggle!) dan `scenes[].beats[]`.',
       '- EKSTRAKSI OBJEK & AKSI WAJIB: Setiap benda konkret dalam dialog (mis. tangga masjid, pohon ditebang, laci, kelereng, layangan) WAJIB punya aset unik (min. 3-4 aset unik per scene motion >=45s, dilarang substitusi objek tidak nyambung). Aksi pada objek (*dilingkari, dicoret, putus, hujan, koin masuk*) wajib pakai `action_fx` + `sync_keyword` sesuai `skill_visual_director.md`.',
-      '- KAYA VISUAL & PODCAST CUTBACK: Jangan pernah menumpuk >3 scene `motion_graphic` tanpa selingan `studio_podcast` (Saung) atau `studio_cutback`. Variasikan tema latar (`paper_warm`, `sage_nostalgia`, `sunset_sepia`, `dark_editorial`) serta layout (`editorial_card` dengan `card_points[]`, `split_contrast`, `multi_element`, `studio_cutback`, dan `pip_speaker: true` untuk reaksi Abah/Jang). Headline harus frasa utuh (bukan potongan kata acak).',
+      '- KAYA VISUAL & PODCAST CUTBACK: Jangan pernah menumpuk >3 scene `motion_graphic` tanpa selingan `studio_podcast` (Saung) atau `studio_cutback`. Variasikan tema latar (`paper_warm`, `sage_nostalgia`, `sunset_sepia`, `dark_editorial`), transisi `9f` (`paper_wipe`, `zoom_through`, `card_flip_slide`, `iris_ink`, `curtain_split`), serta layout (`vox_collage` dengan `frame_style: "cutout"`, `blueprint_callout` dengan `callouts[]`, `diagram_flow` dengan `flow_nodes[]`, `map_route` dengan `route_stops[]`, `timeline_track` dengan `milestones[]`, `quote_highlight`, `editorial_card` dengan `card_points[]`, `split_contrast`, `multi_element`, `studio_cutback`, dan `pip_speaker: true` untuk reaksi Abah/Jang). Tambahkan `highlight_word` untuk efek stabilo headline & `pivot`/`secondary_motion` pada `elements[]`. Headline harus frasa utuh (bukan potongan kata acak).',
       '- DILARANG KERAS mengubah isi teks dialog (`tts_text`, `display_text`, `emotion`) yang sudah disetujui!',
       '- PERSETUJUAN STUDIO OTOMATIS: Langsung perbarui file JSON target dan beri ringkasan singkat di chat.',
     ].join('\n');
@@ -218,7 +218,7 @@ export function buildDirectorSystemPrompt({
   return [
     '[Peran & Panduan Proyek: Co-Director "Cerita dari Abah"]',
     '- Workspace aktif: /mnt/nvme/saur-abah.',
-    '- Panduan wajib: `pengaturan_generate_naskah_dan_voice.md`, `prd_cerita_dari_abah.md`, `skill_voice_director_tts.md`, `skill_visual_director.md`, `system_constraints_hardware_guardrails.md`.',
+    '- Panduan wajib: `DESIGN.md`, `.agents/skills/editorial-svg-motion/SKILL.md`, `panduan-muse.md`, `pengaturan_generate_naskah_dan_voice.md`, `prd_cerita_dari_abah.md`, `skill_voice_director_tts.md`, `skill_visual_director.md`, `system_constraints_hardware_guardrails.md`.',
     '- Konvensi Studio Terbaru (Standar Muse):',
     '  * Short = 9:16 ([1080, 1920]); Long-Form = 16:9 ([1920, 1080]) 14-16 scene (50-60 detik/scene, 10-12 beats/scene, studio pakai `visual_props.studio_bg = "studio-saung-flat.jpg"`).',
     '  * Pisahkan `tts_text` (tag `[emosi]` & `[laughs]`/`[sighs]` + aksen `é`) vs `display_text`; motion graphic pakai beats 4-5s dengan `sync_keyword` & aset atomik di `#FFFFFF`.',

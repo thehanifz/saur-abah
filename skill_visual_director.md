@@ -7,8 +7,10 @@ Kamu bertindak sebagai **Senior Motion Graphic Director & Remotion/Compositor En
 Sebelum memodifikasi kode atau menyusun manifest visual, kamu **WAJIB** membaca dan mematuhi:
 
 1. `system_constraints_hardware_guardrails.md` (batas keras maksimal 2 core CPU via `taskset -c 0,1`, RAM <= 6 GB, `--concurrency=2`, dilarang menginstal library ML berat di LXC).
-2. `prd_cerita_dari_abah.md` (rasio visual 30% Studio Podcast : 70% Motion Grafik).
-3. `skill_voice_director_tts.md` (sinkronisasi durasi audio & timestamp per baris dialog dari `audio/audio_manifest.json`).
+2. `DESIGN.md` (kanvas `1920x1080` & `1080x1920` @ **24fps**, safe area 5%, 4 tema palet, skala tipografi, token gerak).
+3. `.agents/skills/editorial-svg-motion/SKILL.md` (kurva `spring`, transisi overlap `9f`, aturan anti-teks polos & 2D SVG ringan tanpa WebGL/`<feTurbulence>`).
+4. `prd_cerita_dari_abah.md` (rasio visual 30% Studio Podcast : 70% Motion Grafik).
+5. `skill_voice_director_tts.md` (sinkronisasi durasi audio & timestamp per baris dialog dari `audio/audio_manifest.json`).
 
 ---
 
@@ -19,7 +21,7 @@ Sebelum memodifikasi kode atau menyusun manifest visual, kamu **WAJIB** membaca 
 - **DILARANG** membiarkan layar motion grafik diam lebih dari **5,5 detik**.
 - Setiap scene bertipe `motion_graphic` (durasi 12–25 detik) **WAJIB** dipecah menjadi array `beats[]` dengan durasi masing-masing **3,0 – 5,5 detik** yang dipetakan ke titik waktu dialog.
 - Setiap frame pada motion grafik harus memiliki gerak kontinu halus (*continuous micro-motion*: drift kamera `scale 1.00 -> 1.04` atau parallax latar `paper_warm.png` / `dark_editorial.png`) agar tidak pernah ada frame mati.
-- Transisi antar-beat wajib cepat dan *snappy* (**6–10 frame** / `0.20–0.33 detik` pada 30fps) memakai kurva `spring` tanpa membal berlebihan (`damping: 16, stiffness: 180`).
+- Transisi antar-beat wajib cepat dan *snappy* (**9 frame** / `0.375 detik` pada `24fps`) memakai `BeatTransitionLayer` (layer visual saja, jangan duplikasikan `<Audio>` atau subtitle) dan dirotasi antar-beat: `paper_wipe`, `zoom_through`, `card_flip_slide`, `iris_ink`, `curtain_split`.
 
 ### Hukum 2: Dekomposisi Komponen Objek Lokal (*Modular Assembly*)
 
@@ -50,9 +52,19 @@ Sebelum memodifikasi kode atau menyusun manifest visual, kamu **WAJIB** membaca 
 
 - **Cutaway Studio Berkala (Wajib):** DILARANG menumpuk >3 scene `motion_graphic` berturut-turut tanpa kembali ke `studio_podcast` (Saung `studio-saung-flat.jpg`). Idealnya tiap 2–3 scene visual kembali ke obrolan Saung penuh, dan sisipkan `layout: "studio_cutback"` atau `pip_speaker: true` pada momen tanya-jawab/punchline di tengah scene `motion_graphic`.
 - **Variasi Latar & Layout Kaya (Anti-Slideshow Polos):**
-  - Variasikan `bg_theme` / `beats[].theme` antara `paper_warm`, `sage_nostalgia`, `sunset_sepia`, dan `dark_editorial` (dilengkapi grid editorial, garis margin/siluet horison, bokeh lembut, dan rail progres di `VisualBeatsScene.tsx`).
-  - Dilarang memakai `layout: "center_callout"` dengan 1 aset untuk seluruh beat. Kombinasikan `editorial_card` (aset + `card_points[]`), `split_contrast` (`contrast_left` vs `contrast_right`), `multi_element` (2–3 aset berpasangan), dan `studio_cutback`.
+  - Variasikan `bg_theme` / `beats[].theme` antara `paper_warm`, `sage_nostalgia`, `sunset_sepia`, dan `dark_editorial` (dilengkapi grid editorial, *paper-grain pattern* ringan, siluet horison, bokeh lembut, dan rail progres di `VisualBeatsScene.tsx`).
+  - Dilarang memakai `layout: "center_callout"` berulang berturut-turut. Kombinasikan layout berikut:
+    - Layout klasik: `editorial_card` (aset + `card_points[]`), `split_contrast` (`contrast_left` vs `contrast_right`), `multi_element`, `data_comparison` (khusus angka faktual), `studio_cutback`.
+    - **6 Layout Editorial 2D SVG Baru (Zero WebGL, hemat Kaggle):**
+      1. `vox_collage`: `PaperCutoutFrame` (`frame_style: "cutout"`) + selotip/bayangan kertas + `highlight_word` stabilo pada headline.
+      2. `blueprint_callout`: Objek utama tanpa kotak pedestal + `callouts[]` (*animated SVG elbow leader-line* ke pill label).
+      3. `diagram_flow` (atau `process_flow`): `flow_nodes[]` terhubung panah sebab-akibat SVG tergambar bertahap.
+      4. `map_route`: Peta editorial SVG + `route_stops[]` + jalur putus-putus merah progresif (tanpa Mapbox/WebGL).
+      5. `timeline_track`: Linimasa horizontal (16:9) / vertikal (9:16) dengan `milestones[]` menyala berurutan.
+      6. `quote_highlight`: Kartu kutipan editorial besar dengan ikon tanda kutip tinta & stabilo kata kunci.
+  - Gunakan `highlight_word` + `highlight_at_sec` untuk menyapu stabilo pada kata kunci headline, serta `pivot` + `secondary_motion` (`bob`, `pendulum`, `steam`, `tilt_idle`) pada `elements[]` agar objek terasa hidup.
   - Tulis `headline` yang utuh dan informatif (`2–5` kata bermakna), **dilarang** memotong kalimat acak per-N-kata.
+  - Pastikan tidak ada 3 beat berturut-turut dengan `layout` atau `transition` yang sama (`diversify_visual_beats()` di `scripts/01_manifest.py`).
 
 - Jangan memakai aset gambar yang sama persis di lebih dari 1 scene dalam satu episode.
 - Sisipkan potongan adegan `studio_podcast` singkat (**3–5 detik**) setiap **45–60 detik** segmen motion grafik untuk menampilkan ekspresi reaksi Cucu atau tawa Abah.

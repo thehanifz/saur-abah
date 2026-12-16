@@ -4,15 +4,16 @@ Dokumen ringkas ini WAJIB dibaca dan dipatuhi oleh setiap AI partner sebelum men
 
 ---
 
-## 1. 7 Dokumen & Skill Wajib Dibaca Lebih Dulu
+## 1. 8 Dokumen & Skill Wajib Dibaca Lebih Dulu
 
 1. [DESIGN.md](DESIGN.md) — Sistem desain visual & gerak resmi (*Cerita dari Abah*: kanvas 24fps, safe area 5%, palet 4 tema, tipografi 1080p, karakter, layout, dan motion tokens).
-2. [system_constraints_hardware_guardrails.md](system_constraints_hardware_guardrails.md) — Batas keras CPU (2 core), RAM (<= 6 GB), dan arsitektur GPU Kaggle Dual-T4.
-3. [prd_cerita_dari_abah.md](prd_cerita_dari_abah.md) — Arsitektur 5 Stage, rasio 30% Studio Saung : 70% Motion Graphic, dan kontrak episode.
-4. [pengaturan_generate_naskah_dan_voice.md](pengaturan_generate_naskah_dan_voice.md) — Standar Muse (14–16 scene @ 50–60s, `1 WAV/scene`, `Temperature 1.0`, *Satu suara satu style*, tag `[emosi]`).
-5. [skill_voice_director_tts.md](skill_voice_director_tts.md) — Kontrak dialog (`Abah` memanggil `Jang`, `Cucu` memanggil `Bah`/`Abah`, 75–85% Indonesia + 15–25% Sunda, `tts_text` aksen `é` vs `display_text` bersih).
-6. [skill_visual_director.md](skill_visual_director.md) — 5 Hukum Visual (`beats[]` 2.0–5.5s, *Noun & Action Coverage*, `action_fx`, anti-spoiler, variasi latar & cutaway Saung berkala).
-7. [.agents/skills/kaggle-burst-operations/SKILL.md](.agents/skills/kaggle-burst-operations/SKILL.md) — Runbook Kaggle Dual-T4 (`QUEUED > 30 menit`, path `.venv/bin/kaggle` tanpa `.resolve()`, invarian `float16`).
+2. [.agents/skills/editorial-svg-motion/SKILL.md](.agents/skills/editorial-svg-motion/SKILL.md) — Aturan gerak `24fps`, transisi overlap `9f`, 6 layout 2D SVG editorial, dan larangan WebGL/`<feTurbulence>`.
+3. [system_constraints_hardware_guardrails.md](system_constraints_hardware_guardrails.md) — Batas keras CPU (2 core), RAM (<= 6 GB), dan arsitektur GPU Kaggle Dual-T4.
+4. [prd_cerita_dari_abah.md](prd_cerita_dari_abah.md) — Arsitektur 5 Stage, rasio 30% Studio Saung : 70% Motion Graphic, dan kontrak episode.
+5. [pengaturan_generate_naskah_dan_voice.md](pengaturan_generate_naskah_dan_voice.md) — Standar Muse (14–16 scene @ 50–60s, `1 WAV/scene`, `Temperature 1.0`, *Satu suara satu style*, tag `[emosi]`).
+6. [skill_voice_director_tts.md](skill_voice_director_tts.md) — Kontrak dialog (`Abah` memanggil `Jang`, `Cucu` memanggil `Bah`/`Abah`, 75–85% Indonesia + 15–25% Sunda, `tts_text` aksen `é` vs `display_text` bersih).
+7. [skill_visual_director.md](skill_visual_director.md) — 5 Hukum Visual (`beats[]` 2.0–5.5s, *Noun & Action Coverage*, `action_fx`, anti-spoiler, variasi layout & cutaway Saung berkala).
+8. [.agents/skills/kaggle-burst-operations/SKILL.md](.agents/skills/kaggle-burst-operations/SKILL.md) — Runbook Kaggle Dual-T4 (`QUEUED > 30 menit`, path `.venv/bin/kaggle` tanpa `.resolve()`, invarian `float16`).
 
 ---
 
@@ -35,7 +36,8 @@ Dokumen ringkas ini WAJIB dibaca dan dipatuhi oleh setiap AI partner sebelum men
 * Scene `studio_podcast` wajib memakai `"visual_props": {"studio_bg": "studio-saung-flat.jpg"}` dan kamera `speaker_locked`. Jangan menumpuk `> 3` scene `motion_graphic` tanpa kembali ke `studio_podcast` penuh atau menyisipkan `studio_cutback` / `pip_speaker: true`.
 * **Noun & Action Coverage:** Setiap kata benda/adegan konkret yang terucap di dialog wajib punya `asset_id` unik di `assets_to_generate[]` (min. 3–4 aset unik per scene motion >=45s, **tanpa mengulang aset lintas scene**).
 * **Prompt Aset Ringkas:** `STYLE_SUFFIX` & latar putih solid `#FFFFFF` sudah tersimpan **statis di [kaggle-worker/burst_kernel.py](kaggle-worker/burst_kernel.py)**. Di `assets_to_generate[]`, cukup tulis deskripsi fisik objek tunggal berbahasa Inggris secara spesifik.
-* **Aksi & Grafik Presisi Lokal:** Jangan mengandalkan gambar statis kedap-kedip untuk aksi atau teks padat (mis. kalender). Gunakan `beats[].action_fx` (`draw_circle`, `cross_out`, `signal_cut`, `rain_drops`, `coin_drop`, `highlight_arrow`) yang tersinkron `sync_keyword` ke `word_timings.json`, serta `widget: "calendar_dec_2026"` untuk kalender vektor presisi di Remotion.
+* **Variasi Layout 2D SVG & Transisi `9f` (Hemat Kaggle):** Utamakan layout editorial Remotion (`vox_collage`, `blueprint_callout`, `diagram_flow`, `map_route`, `timeline_track`, `quote_highlight`, `editorial_card`, `split_contrast`, `studio_cutback`) dengan rotasi transisi `9f` (`paper_wipe`, `zoom_through`, `card_flip_slide`, `iris_ink`, `curtain_split`), `highlight_word` stabilo pada headline, serta `frame_style: "cutout"` & `pivot`/`secondary_motion` (`bob`, `pendulum`, `steam`, `tilt_idle`). Kaggle cukup dipakai untuk ilustrasi objek/adegan organik yang sulit dibuat via SVG.
+* **Aksi & Grafik Presisi Lokal:** Jangan mengandalkan gambar statis kedap-kedip untuk aksi atau teks padat (mis. kalender). Gunakan `beats[].action_fx` (`draw_circle`, `cross_out`, `signal_cut`, `rain_drops`, `coin_drop`, `highlight_arrow`, `highlighter_swipe`) yang tersinkron `sync_keyword` ke `word_timings.json`, serta `widget: "calendar_dec_2026"` untuk kalender vektor presisi di Remotion.
 * Setelah mengunduh PNG dari Kaggle, selalu audit rasio alpha & periksa hasilnya secara visual. Jika `rembg` gagal pada objek kaca/putih atau gambar berteks acak, ganti dengan render vektor SVG→PNG transparan lokal via Chromium headless atau komposit aset lokal yang sudah ada.
 
 ### D. Operasi Kaggle
@@ -59,16 +61,17 @@ Dokumen ringkas ini WAJIB dibaca dan dipatuhi oleh setiap AI partner sebelum men
 ## 4. Template Prompt Siap Pakai untuk AI Lain
 
 ```text
-Baca 7 file panduan wajib di repo /mnt/nvme/saur-abah terlebih dahulu:
+Baca 8 file panduan wajib di repo /mnt/nvme/saur-abah terlebih dahulu:
 1. DESIGN.md
-2. panduan-muse.md
-3. system_constraints_hardware_guardrails.md
-4. pengaturan_generate_naskah_dan_voice.md
-5. skill_voice_director_tts.md
-6. skill_visual_director.md
-7. .agents/skills/kaggle-burst-operations/SKILL.md
+2. .agents/skills/editorial-svg-motion/SKILL.md
+3. panduan-muse.md
+4. system_constraints_hardware_guardrails.md
+5. pengaturan_generate_naskah_dan_voice.md
+6. skill_voice_director_tts.md
+7. skill_visual_director.md
+8. .agents/skills/kaggle-burst-operations/SKILL.md
 
-Patuhi seluruh batasan hardware (safe_run.sh, 2 core, no local ML libs), standar suara Muse (Temperature 1.0, Satu suara satu style, tag [emosi]), dan 5 Hukum Visual (noun/action coverage, action_fx, max 30m QUEUED reset). Jangan sentuh layanan di luar saur-abah atau bocorkan .env.
+Patuhi seluruh batasan hardware (safe_run.sh, 2 core, no local ML libs, no WebGL/feTurbulence), standar suara Muse (Temperature 1.0, Satu suara satu style, tag [emosi]), aturan gerak editorial SVG (transisi 9f, 6 layout 2D baru, highlight_word), dan 5 Hukum Visual (noun/action coverage, action_fx, max 30m QUEUED reset). Jangan sentuh layanan di luar saur-abah atau bocorkan .env.
 
 Tugas Anda sekarang: <tulis tugas di sini>
 ```
