@@ -476,6 +476,40 @@ def test_muse_standard_tts_and_bracket_subtitle_cleanup() -> None:
     # Subtitle & word cleanup wajib membuang tag kurung siku maupun <...>
     assert clean_subtitle_text(formatted) == "Zaman dulu mah seru!"
 
+    # Sanitasi label emosi dalam (...) dan prefix complaining/animatif
+    noisy = audio_mod.format_muse_tts_text(
+        {
+            "emotion": "complaining",
+            "tts_text": "complaining/animatif: (complaining) Abah mah dulu (tahun 1998) <laugh> susah sinyal!",
+        }
+    )
+    assert noisy == "[complaining, animated] Abah mah dulu (tahun 1998) [laughs] susah sinyal!"
+
+    # Kata "Abah" di awal kalimat biasa tanpa titik dua tidak boleh terpotong
+    plain_abah = audio_mod.format_muse_tts_text(
+        {"emotion": "warm", "tts_text": "(warm) Abah mah santai saja, Jang."}
+    )
+    assert plain_abah == "[warm] Abah mah santai saja, Jang."
+
+
+def test_shared_objects_lookup_priority(tmp_path: Path) -> None:
+    ep_dir = tmp_path / "ep_shared"
+    (ep_dir / "assets").mkdir(parents=True)
+    shared_obj = render_mod.ASSETS_SHARED_DIR / "objects" / "_unit_shared_item.svg"
+    try:
+        shared_obj.parent.mkdir(parents=True, exist_ok=True)
+        shared_obj.write_text("<svg/>", encoding="utf-8")
+        # Fallback to shared object when episode folder lacks it
+        resolved = render_mod.resolve_visual_asset(ep_dir, "_unit_shared_item")
+        assert resolved == shared_obj
+        # Episode-specific asset overrides shared library
+        ep_override = ep_dir / "assets" / "_unit_shared_item.png"
+        ep_override.write_bytes(b"\x89PNG\r\n\x1a\n")
+        assert render_mod.resolve_visual_asset(ep_dir, "_unit_shared_item") == ep_override
+    finally:
+        if shared_obj.exists():
+            shared_obj.unlink()
+
 
 def test_editorial_svg_motion_diversify_and_schema() -> None:
     raw = {

@@ -23,6 +23,7 @@ from pathlib import Path
 
 from align_scene_whisper import realign_episode_from_scene_whisper
 from pipeline_common import (
+    ASSETS_SHARED_DIR,
     ROOT_DIR,
     clean_subtitle_text,
     get_tts_text,
@@ -167,7 +168,7 @@ def stage_dataset_dir(
     batch_meta = {
         "episode_id": ep_dir.name,
         "image_backend": os.environ.get("IMAGE_BACKEND", "sdxl"),
-        "whisper_model": os.environ.get("WHISPER_MODEL", "medium"),
+        "whisper_model": os.environ.get("WHISPER_MODEL", "large-v3"),
         "rvc_models_dir": os.environ.get("RVC_MODELS_DIR", "/kaggle/input/abah-rvc-models"),
         "rvc_allow_passthrough": os.environ.get("RVC_ALLOW_PASSTHROUGH", "1") == "1",
         "assets": [a.model_dump() for a in manifest_assets],
@@ -181,6 +182,15 @@ def stage_dataset_dir(
     return stage_dir
 
 
+def has_reusable_asset(ep_dir: Path, asset_id: str) -> bool:
+    """True when asset exists in episode folder OR shared objects library."""
+    for base_dir in (ep_dir / "assets", ASSETS_SHARED_DIR / "objects"):
+        for ext in ("png", "jpg", "jpeg", "webp", "svg"):
+            if (base_dir / f"{asset_id}.{ext}").is_file():
+                return True
+    return False
+
+
 def expected_outputs_present(
     ep_dir: Path,
     manifest_assets: list,
@@ -188,7 +198,7 @@ def expected_outputs_present(
     require_rvc: bool,
 ) -> bool:
     for asset in manifest_assets:
-        if not (ep_dir / "assets" / f"{asset.asset_id}.png").is_file():
+        if not has_reusable_asset(ep_dir, asset.asset_id):
             return False
     if require_rvc:
         for scene_data in timings.get("scenes", {}).values():
@@ -389,15 +399,11 @@ def main() -> None:
         elif args.force_assets:
             pending_assets = manifest.assets_to_generate
         else:
-            assets_dir = ep_dir / "assets"
-            missing = []
-            for spec in manifest.assets_to_generate:
-                found = any(
-                    (assets_dir / f"{spec.asset_id}.{ext}").is_file()
-                    for ext in ("png", "jpg", "jpeg", "webp")
-                )
-                if not found:
-                    missing.append(spec)
+            missing = [
+                spec
+                for spec in manifest.assets_to_generate
+                if not has_reusable_asset(ep_dir, spec.asset_id)
+            ]
             pending_assets = missing
 
         stage_dir = stage_dataset_dir(

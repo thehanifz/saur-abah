@@ -1,8 +1,13 @@
 import React from 'react';
-import { resolveMediaSrc } from '../../media';
 import type { ThemePalette } from '../../theme';
 import type { SceneDialogueSegment } from '../../types';
-import { CharacterRig } from '../CharacterRig';
+import { AbahSvgRig } from '../studio/AbahSvgRig';
+import { CucuSvgRig } from '../studio/CucuSvgRig';
+import {
+  SaungFarSceneryLayer,
+  SaungStructureLayer,
+  SaungSvgDefs,
+} from '../studio/SaungBackdropLayers';
 import { getVisemeAt } from './motionPrimitives';
 
 interface MiniHostPipProps {
@@ -27,6 +32,12 @@ export const MiniHostPip: React.FC<MiniHostPipProps> = ({
     ? getVisemeAt(activeSegment.visemes ?? [], currentSec - activeSegment.startSec)
     : 'X';
   const size = isVertical ? 148 : 176;
+  const tSec = frame / Math.max(1, fps);
+  // Center crop cleanly around Abah's Makutawangsa iket + face (478, 500) or Cucu's (1440, 500)
+  const focusX = speaker === 'abah' ? 478 : 1440;
+  const focusY = 500;
+  const zoom = 1.52;
+  const viewTransform = `translate(160, 160) scale(${zoom}) translate(${-focusX}, ${-focusY})`;
 
   return (
     <div
@@ -45,27 +56,33 @@ export const MiniHostPip: React.FC<MiniHostPipProps> = ({
       }}
     >
       <svg viewBox="0 0 320 320" width="100%" height="100%">
-        <image
-          href={resolveMediaSrc('studio-saung-flat.jpg')}
-          x={-160}
-          y={-40}
-          width={640}
-          height={360}
-          preserveAspectRatio="xMidYMid slice"
-          opacity={0.92}
-        />
-        <g transform="translate(160, 215)">
-          <CharacterRig
-            speaker={speaker}
-            viseme={viseme}
-            frame={frame}
-            fps={fps}
-            isSpeaking={Boolean(activeSegment)}
-            emotion={activeSegment?.emotion}
-            scale={0.82}
-            seated
-            facing={speaker === 'abah' ? 'right' : 'left'}
-          />
+        <SaungSvgDefs idPrefix="pip" />
+        <g transform={viewTransform}>
+          <SaungFarSceneryLayer tSec={tSec} idPrefix="pip" />
+          <SaungStructureLayer tSec={tSec} idPrefix="pip" />
+          {speaker === 'abah' ? (
+            <AbahSvgRig
+              frame={frame}
+              fps={fps}
+              isSpeaking={Boolean(activeSegment)}
+              viseme={viseme}
+              emotion={activeSegment?.emotion}
+              gimmick={activeSegment?.gimmick}
+              includeChair
+              idPrefix="pip"
+            />
+          ) : (
+            <CucuSvgRig
+              frame={frame}
+              fps={fps}
+              isSpeaking={Boolean(activeSegment)}
+              viseme={viseme}
+              emotion={activeSegment?.emotion}
+              gimmick={activeSegment?.gimmick}
+              includeChair
+              idPrefix="pip"
+            />
+          )}
         </g>
       </svg>
       <div

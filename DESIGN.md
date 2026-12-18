@@ -1,5 +1,5 @@
 ---
-name: Cerita dari Abah Video Design System
+name: POVcast Motion Video Design System
 description: Warm nostalgic Indonesian 2D vector podcast & editorial motion-graphic look and motion rules for Remotion renders (`saur-abah`).
 canvas:
   width: 1920
@@ -70,7 +70,7 @@ motion:
 
 ## Overview
 
-`Cerita dari Abah` pairs cozy bamboo-saung storytelling between an elderly Indonesian grandfather (*Abah*) and his grandchild (*Jang*) with crisp, nostalgic editorial motion graphics. The visual language favors warm paper tones, bold dark-brown ink outlines, and calm readable pacing over glossy neon or sterile corporate templates. When any choice is unclear, choose readability on mobile screens over decorative clutter.
+`POVcast Motion` pairs cozy bamboo-saung storytelling between an elderly Indonesian grandfather (*Abah*) and his grandchild (*Ujang / Jang*) with crisp, nostalgic editorial motion graphics. The visual language favors warm paper tones, bold dark-brown ink outlines, and calm readable pacing over glossy neon or sterile corporate templates. When any choice is unclear, choose readability on mobile screens over decorative clutter.
 
 ## Canvas and Safe Area
 
@@ -107,13 +107,13 @@ motion:
 
 ## Characters
 
-- **Abah (`from code`: `CharacterRig.tsx`):** 75-year-old Sundanese-Indonesian grandfather; terracotta-brown shirt (`#8B4A2B`), dark peci with gold trim, round glasses, grey mustache/hair sides; seated 3/4 facing right (`translate(450, 560)` on `studio_bg`, `scale=1.18`, desktop camera zoom `[969, -78, 1.9]`). Speak rules live in `skill_voice_director_tts.md`.
-- **Cucu / Jang (`from code`: `CharacterRig.tsx`):** Early-20s co-host; forest-green top (`#355E53`), dark hair; seated 3/4 facing left (`translate(1470, 560)` on `studio_bg`, `scale=1.18`, desktop camera zoom `[-969, -78, 1.9]`).
+- **Abah (`from code`: `AbahSvgRig.tsx`):** 75-year-old Sundanese-Indonesian grandfather; terracotta-brown Sundanese koko/pangsi shirt (`#6E472B`, collar `#EFE3D3`), dark Sundanese **Makutawangsa / iket kepala** (`#26201D` with gold batik trim `#C99B52` & side knot), round glasses with lens shine, thick white eyebrows & mustache; seated 3/4 facing right (`translate(465, 595)` inside `SaungStudioSvg`, camera closeup `pan [430, 35] zoom 1.85x`). Articulated FK arm supports `rest`, `explain`, `sip_tea`, `wave`, `thumbs_up`. Speak rules live in `skill_voice_director_tts.md`.
+- **Cucu / Jang (`from code`: `CucuSvgRig.tsx`):** Early-20s co-host; sage-green tee (`#3D6B52`) with open warm-ochre overshirt (`#B87D4B`), dark jambul hair; seated 3/4 facing left (`translate(1455, 600)` inside `SaungStudioSvg`, camera closeup `pan [-430, 35] zoom 1.85x`).
 
 ## Scene Layouts
 
 Exact schema enum values (`scripts/pipeline_common.py`, `remotion-studio/src/types.ts`):
-- **`studio_podcast` (`StudioPodcastScene.tsx`):** Full bamboo saung (`studio-saung-flat.jpg`) with speaker-locked zoom (`9f`), Rhubarb lip-sync, eye blink (`105f`/`90f`), and hand gestures. Required at opening, closing, and every 2–3 motion scenes.
+- **`studio_podcast` (`StudioPodcastScene.tsx` / `SaungStudioSvg.tsx`):** 4-layer parallax pure-SVG bamboo saung (`0.28x` sunset rice fields, `0.94x` 1-point perspective bamboo saung, `1.00x` rattan chairs + articulated `AbahSvgRig`/`CucuSvgRig`, `1.07x` wood table + boom mics + gorengan + steaming tea), speaker-locked `9f` camera (`1.0x` wide / `1.85x` closeup), Rhubarb lip-sync, eye blink, and FK arm gimmicks. Required at opening, closing, and every 2–3 motion scenes.
 - **`editorial_card` (`VisualBeatsScene.tsx`):** Two-column balanced card (`rounded: 28px`) alternating asset pedestal left/right per beat with `1–3` numbered `card_points[]`.
 - **`multi_element` (`VisualBeatsScene.tsx`):** Two or three paired/sequenced asset pedestals (`rounded: 32px`, `350px` box on 1080p) with staggered `4f` reveal.
 - **`split_contrast` (`VisualBeatsScene.tsx`):** Side-by-side comparison (`contrast_left` green border `#356659` vs `contrast_right` terracotta `#993D22`), zero invented percentage bars.

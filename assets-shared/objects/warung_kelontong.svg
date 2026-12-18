@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <ellipse cx="200" cy="346" rx="140" ry="20" fill="#261B14" opacity="0.16"/>
+  <rect x="74" y="148" width="252" height="190" rx="12" fill="#F4ECDC" stroke="#261B14" stroke-width="8"/>
+  <!-- Awning -->
+  <path d="M56 148 L80 86 L320 86 L344 148 Z" fill="#993D22" stroke="#261B14" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M112 86 L102 148 M168 86 L164 148 M232 86 L236 148 M288 86 L298 148" stroke="#FFF8EF" stroke-width="14"/>
+  <path d="M56 148 L344 148" stroke="#261B14" stroke-width="8"/>
+  <!-- Window & QRIS sticker -->
+  <rect x="98" y="174" width="128" height="92" rx="8" fill="#D5E4DC" stroke="#261B14" stroke-width="6"/>
+  <rect x="246" y="176" width="54" height="72" rx="6" fill="#FFF9EF" stroke="#261B14" stroke-width="5"/>
+  <rect x="256" y="186" width="34" height="34" fill="#261B14"/>
+  <rect x="262" y="192" width="10" height="10" fill="#FFF9EF"/>
+  <rect x="274" y="204" width="10" height="10" fill="#FFF9EF"/>
+  <rect x="256" y="228" width="34" height="10" rx="4" fill="#993D22"/>
+  <rect x="88" y="266" width="148" height="22" rx="6" fill="#8C5430" stroke="#261B14" stroke-width="5"/>
+</svg>

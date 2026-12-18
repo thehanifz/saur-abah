@@ -91,7 +91,7 @@ export const StudioSidebar: React.FC<StudioSidebarProps> = ({
     <aside className={`studio-sidebar ${collapsed ? 'collapsed' : ''}`} aria-label="Menu Studio">
       {/* a) Header Brand Ringkas */}
       <div className="sidebar-brand-row">
-        {!collapsed && <div className="brand-title">Cerita dari Abah</div>}
+        {!collapsed && <div className="brand-title">POVcast Motion</div>}
         <button
           type="button"
           className="btn-icon"

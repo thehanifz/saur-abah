@@ -185,7 +185,7 @@ export const ActionFxOverlay: React.FC<ActionFxOverlayProps> = ({
           zIndex: 6,
         }}
       >
-        Rp100
+        {fx.label || 'Rp100'}
       </div>
     );
   }

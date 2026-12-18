@@ -158,21 +158,22 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
     x: c.x + (pt.x - c.x) * Math.cos(a) - (pt.y - c.y) * Math.sin(a),
     y: c.y + (pt.x - c.x) * Math.sin(a) + (pt.y - c.y) * Math.cos(a),
   });
-  const shoulderNear = {x: dir * 62, y: 128};
-  const elbowNear = rot({x: dir * 118, y: 232}, shoulderNear, -Math.abs(gesture) * 0.5 * dir);
+  const shoulderNear = {x: -dir * 72, y: 126};
+  const elbowNear = rot({x: -dir * 82, y: 222}, shoulderNear, -Math.abs(gesture) * 0.45 * dir);
   const handNear = rot(
-    rot({x: dir * 74, y: 272}, {x: dir * 118, y: 232}, -Math.abs(gesture) * 0.55 * dir),
-    shoulderNear, -Math.abs(gesture) * 0.5 * dir);
-  const shoulderFar = {x: -dir * 78, y: 135};
-  const elbowFar = rot({x: -dir * 96, y: 228}, shoulderFar, -Math.abs(gestureFar) * 0.4 * dir);
+    rot({x: dir * 48, y: 254}, {x: -dir * 82, y: 222}, -Math.abs(gesture) * 0.55 * dir),
+    shoulderNear, -Math.abs(gesture) * 0.45 * dir);
+  const shoulderFar = {x: dir * 64, y: 126};
+  const elbowFar = rot({x: dir * 82, y: 214}, shoulderFar, -Math.abs(gestureFar) * 0.4 * dir);
   const handFar = rot(
-    rot({x: dir * 16, y: 272}, {x: -dir * 96, y: 228}, -Math.abs(gestureFar) * 0.45 * dir),
+    rot({x: dir * 118, y: 244}, {x: dir * 82, y: 214}, -Math.abs(gestureFar) * 0.45 * dir),
     shoulderFar, -Math.abs(gestureFar) * 0.4 * dir);
 
   // Colors
   const skin = isAbah ? '#eab994' : '#f1c7a4';
   const skinShadow = isAbah ? '#d8a27b' : '#dfae88';
   const shirt = isAbah ? '#8b4a2b' : '#355e53';
+  const shirtShadow = isAbah ? '#6f381f' : '#26463d';
   const collar = isAbah ? '#b56e45' : '#4a7a6d';
   const lipColor = isAbah ? '#7d4537' : '#8a4c42';
 
@@ -181,25 +182,29 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
       {seated && dir !== 0 ? (
         <g>
           {/* Proper seated figure, 3/4 toward the other chair */}
-          {/* Far leg */}
-          <path d={`M ${-dir * 55} 245 L ${dir * 95} 262 L ${dir * 92} 398`} stroke={isAbah ? '#4a3220' : '#1c332c'} strokeWidth={54} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          <ellipse cx={dir * 112} cy={408} rx={34} ry={13} fill={skinShadow} />
-          {/* Torso leaning toward facing direction */}
+          {/* Far arm rendered BEHIND torso with solid shadow color (no chest overlap) */}
+          <path d={`M ${shoulderFar.x} ${shoulderFar.y} Q ${elbowFar.x + dir * 8} ${(shoulderFar.y + elbowFar.y) / 2}, ${elbowFar.x} ${elbowFar.y}`} stroke={shirtShadow} strokeWidth={34} strokeLinecap="round" fill="none" />
+          <path d={`M ${elbowFar.x} ${elbowFar.y} L ${handFar.x} ${handFar.y}`} stroke={shirtShadow} strokeWidth={30} strokeLinecap="round" fill="none" />
+          <circle cx={handFar.x} cy={handFar.y} r={16} fill={skinShadow} />
+
+          {/* Far leg tucked cleanly inside chair seat */}
+          <path d={`M ${-dir * 28} 252 Q ${dir * 45} 254, ${dir * 78} 266 L ${dir * 76} 388`} stroke={isAbah ? '#463020' : '#1b312a'} strokeWidth={40} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <ellipse cx={dir * 94} cy={396} rx={28} ry={11} fill={skinShadow} />
+
+          {/* Near leg cleanly contoured without wide trapezoid overhang */}
+          <path d={`M ${-dir * 42} 254 Q ${dir * 38} 258, ${dir * 92} 270 L ${dir * 90} 394`} stroke={isAbah ? '#5a3d28' : '#23423a'} strokeWidth={44} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <ellipse cx={dir * 110} cy={402} rx={32} ry={12} fill={skin} />
+
+          {/* Torso leaning toward facing direction with curved hem */}
           <path
-            d={`M ${-dir * 118} 268 C ${-dir * 128} 180, ${-dir * 105} 115, ${-dir * 55} 92 C ${-dir * 15} 76, ${dir * 55} 78, ${dir * 88} 100 C ${dir * 118} 140, ${dir * 112} 210, ${dir * 92} 268 Z`}
+            d={`M ${-dir * 108} 260 C ${-dir * 120} 176, ${-dir * 102} 114, ${-dir * 54} 92 C ${-dir * 14} 76, ${dir * 52} 78, ${dir * 82} 102 C ${dir * 108} 142, ${dir * 104} 206, ${dir * 82} 260 Q ${dir * 0} 276, ${-dir * 108} 260 Z`}
             fill={shirt}
           />
-          {/* Near leg: thigh forward, shin down, foot flat */}
-          <path d={`M ${-dir * 35} 252 L ${dir * 132} 268 L ${dir * 128} 402`} stroke={isAbah ? '#5a3d28' : '#23423a'} strokeWidth={60} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          <ellipse cx={dir * 152} cy={414} rx={38} ry={14} fill={skin} />
-          {/* Far arm: arm gestures from shoulder */}
-          <path d={`M ${shoulderFar.x} ${shoulderFar.y} Q ${elbowFar.x - dir * 14} ${(shoulderFar.y + elbowFar.y) / 2}, ${elbowFar.x} ${elbowFar.y}`} stroke={shirt} strokeWidth={40} strokeLinecap="round" fill="none" opacity={0.82} />
-          <path d={`M ${elbowFar.x} ${elbowFar.y} L ${handFar.x} ${handFar.y}`} stroke={shirt} strokeWidth={36} strokeLinecap="round" fill="none" opacity={0.82} />
-          {/* Near arm: arm gestures from shoulder */}
-          <path d={`M ${shoulderNear.x} ${shoulderNear.y} Q ${elbowNear.x - dir * 10} ${(shoulderNear.y + elbowNear.y) / 2}, ${elbowNear.x} ${elbowNear.y}`} stroke={shirt} strokeWidth={46} strokeLinecap="round" fill="none" />
-          <path d={`M ${elbowNear.x} ${elbowNear.y} L ${handNear.x} ${handNear.y}`} stroke={shirt} strokeWidth={40} strokeLinecap="round" fill="none" />
-          <circle cx={handNear.x} cy={handNear.y} r={19} fill={skin} />
-          <circle cx={handFar.x} cy={handFar.y} r={17} fill={skinShadow} />
+
+          {/* Near arm anchored on outer shoulder edge (zero chest bump) */}
+          <path d={`M ${shoulderNear.x} ${shoulderNear.y} Q ${elbowNear.x - dir * 10} ${(shoulderNear.y + elbowNear.y) / 2}, ${elbowNear.x} ${elbowNear.y}`} stroke={shirt} strokeWidth={38} strokeLinecap="round" fill="none" />
+          <path d={`M ${elbowNear.x} ${elbowNear.y} L ${handNear.x} ${handNear.y}`} stroke={shirt} strokeWidth={34} strokeLinecap="round" fill="none" />
+          <circle cx={handNear.x} cy={handNear.y} r={18} fill={skin} />
         </g>
       ) : (
         <path

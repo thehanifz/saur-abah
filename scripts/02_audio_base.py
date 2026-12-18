@@ -108,9 +108,43 @@ def build_line_style(
     return profiles[speaker]["base_style"]
 
 
+_DIRECTION_WORDS_RE = re.compile(
+    r"\b(complaining|animated|animatif|warm|curious|nostalgic|surprised|thoughtful|"
+    r"reflective|mischievous|playful|chuckling|laugh(?:ing|s)?|sigh(?:ing|s)?|"
+    r"gasp(?:ing|s)?|short\s+pause|neutral|nada(?:nya)?|gaya|ekspresi|emosi|"
+    r"kesal|hangat|santai|pelan|berbisik|tertawa|senyum)\b",
+    re.I,
+)
+_LEADING_STYLE_PREFIX_RE = re.compile(
+    r"^(?:(?:(?:complaining|animated|animatif|warm|curious|nostalgic|surprised|thoughtful|"
+    r"reflective|mischievous|playful|chuckling|neutral)"
+    r"\s*[/,|]\s*(?:complaining|animated|animatif|warm|curious|nostalgic|surprised|"
+    r"thoughtful|reflective|mischievous|playful|chuckling|neutral)+(?:\s*[:\-–—]\s*|\s+))"
+    r"|(?:(?:complaining|animated|animatif|warm|curious|nostalgic|surprised|thoughtful|"
+    r"reflective|mischievous|playful|chuckling|neutral|abah|cucu|jang)\s*[:\-–—]\s*))",
+    re.I,
+)
+
+
+def sanitize_tts_directions(raw: str) -> str:
+    """Hapus label emosi dalam tanda kurung (...) dan prefix gaya nyasar pada tts_text."""
+    text = raw.strip()
+    text = re.sub(
+        r"\(\s*([^()]{1,80})\s*\)",
+        lambda m: " " if _DIRECTION_WORDS_RE.search(m.group(1)) else m.group(0),
+        text,
+    )
+    text = re.sub(r"^\s*\([^()]{1,60}\)\s*", "", text)
+    prev = None
+    while text != prev:
+        prev = text
+        text = _LEADING_STYLE_PREFIX_RE.sub("", text).strip()
+    return re.sub(r"\s{2,}", " ", text).strip()
+
+
 def format_muse_tts_text(line_dict: dict[str, Any]) -> str:
     """Normalisasi tag vokal ke kurung siku & sisipkan [emosi] di awal baris bila belum ada."""
-    text = get_tts_text(line_dict)
+    text = sanitize_tts_directions(get_tts_text(line_dict))
     if not text:
         return ""
     has_leading_bracket = text.lstrip().startswith("[")
@@ -123,7 +157,7 @@ def format_muse_tts_text(line_dict: dict[str, Any]) -> str:
             tag = f"[{short_emotion}]"
         if tag:
             text = f"{tag} {text}"
-    return text
+    return re.sub(r"\s{2,}", " ", text).strip()
 
 
 def build_content_blocks(

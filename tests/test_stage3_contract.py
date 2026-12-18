@@ -213,10 +213,207 @@ def test_kaggle_queue_auto_reset_after_threshold() -> None:
     print("[PASS] Kaggle QUEUED > 30 menit otomatis stop/delete & restart")
 
 
+def test_cutout_edge_cleanup_and_shared_objects_skip() -> None:
+    from PIL import Image
+    import prepare_uploaded_asset as prep
+
+    # White background + gray halo around a solid dark square
+    img = Image.new("RGBA", (24, 24), (255, 255, 255, 255))
+    for y in range(6, 18):
+        for x in range(6, 18):
+            img.putpixel((x, y), (40, 40, 40, 255))
+    # Simulate pale gray semi-transparent halo at border
+    img.putpixel((5, 10), (210, 210, 210, 140))
+
+    cleaned = prep.strip_white_background(img, erode_px=1)
+    assert cleaned.getpixel((0, 0))[3] == 0
+    assert cleaned.getpixel((5, 10))[3] == 0
+    assert cleaned.getpixel((11, 11))[3] == 255
+
+    src = (ROOT_DIR / "kaggle-worker" / "burst_kernel.py").read_text(encoding="utf-8")
+    assert "alpha_matting=True" in src
+    assert "width=1024, height=1024" in src
+    assert "_refine_cutout_rgba" in src
+
+    # Shared object in assets-shared/objects/ satisfies has_reusable_asset
+    with tempfile.TemporaryDirectory() as tmp:
+        ep_dir = Path(tmp) / "ep_x"
+        (ep_dir / "assets").mkdir(parents=True)
+        shared_obj = kaggle_burst.ASSETS_SHARED_DIR / "objects" / "_unit_test_dummy.png"
+        try:
+            shared_obj.parent.mkdir(parents=True, exist_ok=True)
+            shared_obj.write_bytes(b"\x89PNG\r\n\x1a\n")
+            assert kaggle_burst.has_reusable_asset(ep_dir, "_unit_test_dummy") is True
+            assert kaggle_burst.has_reusable_asset(ep_dir, "_missing_dummy") is False
+        finally:
+            if shared_obj.exists():
+                shared_obj.unlink()
+
+
+def test_whisper_alignment_never_crushes_unanchored_line() -> None:
+    from align_scene_whisper import align_scene_lines_from_whisper
+
+    lines = [
+        {"line_id": "d001", "speaker": "cucu", "tts_text": "Kalau bayar pakai dompet fisik bah tiap buka dompet langsung terasa menipis"},
+        {"line_id": "d002", "speaker": "abah", "tts_text": "Oh pantesan abah mah kalau lembaran merah biru di dompet tinggal satu langsung ngerem"},
+        {"line_id": "d003", "speaker": "cucu", "tts_text": "Persis bah karena tidak ada rasa kehilangan fisik otak menganggap cuma mindahin angka"},
+    ]
+    # Simulate hallucinated middle section where only line 1 and line 3 align cleanly (total 34s)
+    wh_words = [
+        {"word": "Kalau", "startSec": 0.2, "endSec": 0.6},
+        {"word": "bayar", "startSec": 0.6, "endSec": 1.0},
+        {"word": "pakai", "startSec": 1.0, "endSec": 1.4},
+        {"word": "dompet", "startSec": 1.4, "endSec": 1.8},
+        {"word": "fisik", "startSec": 1.8, "endSec": 2.2},
+        {"word": "langsung", "startSec": 2.3, "endSec": 2.8},
+        {"word": "menipis", "startSec": 9.8, "endSec": 10.4},
+        # Spurious hallucinated single match near 22s
+        {"word": "bah", "startSec": 22.0, "endSec": 22.3},
+        {"word": "Persis", "startSec": 23.0, "endSec": 23.5},
+        {"word": "karena", "startSec": 23.6, "endSec": 24.0},
+        {"word": "otak", "startSec": 25.0, "endSec": 25.5},
+        {"word": "menganggap", "startSec": 26.0, "endSec": 27.0},
+        {"word": "angka", "startSec": 32.0, "endSec": 33.2},
+    ]
+    updated, _ = align_scene_lines_from_whisper(lines, wh_words, 34.0)
+    assert len(updated) == 3
+    assert updated[1]["duration_sec"] >= 8.0, f"Middle line crushed: {updated[1]}"
+    assert round(sum(u["duration_sec"] for u in updated), 3) == 34.0
+
+
+def test_av_sync_audit_gate() -> None:
+    from audit_av_sync import audit_episode_av_sync
+
+    with tempfile.TemporaryDirectory() as tmp:
+        ep_dir = Path(tmp) / "ep_sync_test"
+        ep_dir.mkdir(parents=True)
+        manifest = {
+            "episode_id": "ep_sync_test",
+            "title": "Test Sync",
+            "scenes": [
+                {
+                    "scene_id": "s01",
+                    "type": "motion_graphic",
+                    "dialogues": [
+                        {
+                            "line_id": "d001",
+                            "speaker": "cucu",
+                            "tts_text": "Sekarang bayar pakai QRIS di POVcast Motion.",
+                            "display_text": "Sekarang bayar pakai QRIS di POVcast Motion.",
+                        },
+                        {
+                            "line_id": "d002",
+                            "speaker": "abah",
+                            "tts_text": "Nah éta pisan, Jang.",
+                            "display_text": "Nah eta pisan, Jang.",
+                        },
+                    ],
+                    "beats": [
+                        {
+                            "beat_id": "b01",
+                            "start_sec": 0.0,
+                            "end_sec": 5.0,
+                            "layout": "vox_collage",
+                            "headline": "Bayar Pakai QRIS",
+                            "highlight_word": "QRIS",
+                            "highlight_at_sec": 1.0,
+                            "elements": [],
+                        },
+                        {
+                            "beat_id": "b02",
+                            "start_sec": 5.0,
+                            "end_sec": 8.0,
+                            "layout": "studio_cutback",
+                            "cutback_speaker": "abah",
+                            "headline": "Nah Eta Pisan",
+                            "elements": [],
+                        },
+                    ],
+                }
+            ],
+        }
+        timings = {
+            "scenes": {
+                "s01": {
+                    "duration_sec": 8.0,
+                    "lines": [
+                        {
+                            "line_id": "d001",
+                            "speaker": "cucu",
+                            "start_sec": 0.0,
+                            "end_sec": 5.0,
+                            "duration_sec": 5.0,
+                            "display_text": "Sekarang bayar pakai QRIS di POVcast Motion.",
+                        },
+                        {
+                            "line_id": "d002",
+                            "speaker": "abah",
+                            "start_sec": 5.0,
+                            "end_sec": 8.0,
+                            "duration_sec": 3.0,
+                            "display_text": "Nah eta pisan, Jang.",
+                        },
+                    ],
+                }
+            }
+        }
+        wt = {
+            "d001": [
+                {"word": "Sekarang", "startSec": 0.0, "endSec": 0.5},
+                {"word": "bayar", "startSec": 0.6, "endSec": 1.1},
+                {"word": "pakai", "startSec": 1.2, "endSec": 1.8},
+                {"word": "QRIS", "startSec": 2.4, "endSec": 2.9},
+                {"word": "di", "startSec": 3.0, "endSec": 3.2},
+                {"word": "POVcast", "startSec": 3.3, "endSec": 4.0},
+                {"word": "Motion.", "startSec": 4.1, "endSec": 4.9},
+            ],
+            "d002": [
+                {"word": "Nah", "startSec": 0.2, "endSec": 0.6},
+                {"word": "eta", "startSec": 0.7, "endSec": 1.2},
+                {"word": "pisan", "startSec": 1.3, "endSec": 1.9},
+                {"word": "Jang.", "startSec": 2.0, "endSec": 2.7},
+            ],
+        }
+        (ep_dir / "episode_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        (ep_dir / "timings.json").write_text(json.dumps(timings), encoding="utf-8")
+        (ep_dir / "word_timings.json").write_text(json.dumps(wt), encoding="utf-8")
+
+        bad_rep = audit_episode_av_sync(ep_dir)
+        codes = {e["code"] for e in bad_rep["errors"]}
+        assert "BAD_PHONETIC_QRIS" in codes
+        assert "BAD_PHONETIC_POVCAST" in codes
+        assert "EARLY_VISUAL_LEAD" in codes
+        assert "EARLY_HIGHLIGHT_TRIGGER" in codes
+
+        manifest["scenes"][0]["dialogues"][0]["tts_text"] = (
+            "Sekarang jokes bapak-bapak bayar pakai kyuris di pofkes mousyen."
+        )
+        manifest["scenes"][0]["beats"][0]["sync_keyword"] = "Sekarang"
+        manifest["scenes"][0]["beats"][0]["highlight_at_sec"] = 2.4
+        manifest["scenes"][0]["sfx_in"] = "sfx_tidak_ada_xyz"
+        (ep_dir / "episode_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        joke_rep = audit_episode_av_sync(ep_dir)
+        assert any(e["code"] == "META_JOKE_VALIDATION" for e in joke_rep["errors"])
+        assert any(e["code"] == "MISSING_SFX_ASSET" for e in joke_rep["errors"])
+
+        # Fix phonetics, remove meta joke validation, & use real SFX ID
+        manifest["scenes"][0]["dialogues"][0]["tts_text"] = (
+            "Sekarang bayar pakai kyuris di pofkes mousyen."
+        )
+        manifest["scenes"][0]["sfx_in"] = "paper_flip"
+        (ep_dir / "episode_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+        ok_rep = audit_episode_av_sync(ep_dir)
+        assert ok_rep["passed"] is True, f"Expected 0 sync errors, got: {ok_rep}"
+
+
 if __name__ == "__main__":
     test_kaggle_kernel_guardrails_static()
     test_zip_slip_and_bundle_extraction()
     test_dataset_staging_and_sha256()
     test_pause_aware_subtitles()
     test_kaggle_queue_auto_reset_after_threshold()
+    test_cutout_edge_cleanup_and_shared_objects_skip()
+    test_whisper_alignment_never_crushes_unanchored_line()
+    test_av_sync_audit_gate()
     print("ALL_STAGE3_AND_SUBTITLE_TESTS_PASSED")

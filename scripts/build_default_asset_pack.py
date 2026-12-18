@@ -197,8 +197,8 @@ def build_studio_pack(studio_dir: Path) -> None:
   <rect width="1920" height="1080" fill="url(#wallGrad)"/>
   <g opacity="0.28">{slats}</g>
   <g transform="translate(960, 185)">
-    <rect x="-215" y="-46" width="430" height="88" rx="18" fill="#231712" stroke="#d99b52" stroke-width="3" opacity="0.9"/>
-    <text x="0" y="10" text-anchor="middle" fill="#f6d59f" font-size="34" font-weight="700" font-family="DejaVu Sans, sans-serif" letter-spacing="2">CERITA DARI ABAH</text>
+    <rect x="-215" y="-46" width="430" height="88" rx="18" fill="#3B2618" stroke="#d99b52" stroke-width="3" opacity="0.95"/>
+    <text x="0" y="10" text-anchor="middle" fill="#FAF4EA" font-size="32" font-weight="800" font-family="DejaVu Sans, sans-serif" letter-spacing="2">POVCAST MOTION</text>
   </g>
   <g transform="translate(830, 310)" opacity="0.85">
     <rect x="0" y="0" width="260" height="14" rx="4" fill="#5b3a27"/>

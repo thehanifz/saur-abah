@@ -90,7 +90,7 @@ def diversify_visual_beats(raw: dict) -> dict:
 def build_smoke10_manifest(episode_id: str) -> dict:
     return {
         "episode_id": episode_id,
-        "title": "Smoke Test 10 Detik — Cerita dari Abah",
+        "title": "Smoke Test 10 Detik — POVcast Motion",
         "fps": 24,
         "resolution": [1920, 1080],
         "assets_to_generate": [],
@@ -433,6 +433,11 @@ def main() -> None:
         action="store_true",
         help="Gagal dengan exit code non-zero jika ada pelanggaran 5 Hukum Visual",
     )
+    parser.add_argument(
+        "--strict-sync",
+        action="store_true",
+        help="Jalankan audit 4-pass sinkronisasi AV/Whisper/TTS dan gagal jika ada error",
+    )
     args = parser.parse_args()
 
     ep_dir = get_episode_dir(args.episode_id)
@@ -466,6 +471,20 @@ def main() -> None:
     if args.strict_visual and visual_issues:
         raise SystemExit(2)
 
+    from audit_av_sync import audit_episode_av_sync
+
+    sync_report = audit_episode_av_sync(ep_dir)
+    print(
+        f"[SYNC-AUDIT:{'PASS' if sync_report['passed'] else 'FAIL'}] "
+        f"{sync_report['episode_id']} errors={sync_report['error_count']}"
+    )
+    for err in sync_report["errors"]:
+        print(
+            f"  [P{err['pass']}:{err['code']}] {err['scene_id']}/{err['target_id']}: {err['message']}"
+        )
+    if args.strict_sync and not sync_report["passed"]:
+        raise SystemExit(2)
+
     update_status(
         ep_dir,
         "01_manifest",
@@ -474,6 +493,7 @@ def main() -> None:
             "preset": args.preset if not args.input else "custom",
             "scene_count": len(manifest.scenes),
             "visual_issues": visual_issues,
+            "sync_error_count": sync_report["error_count"],
         },
     )
 

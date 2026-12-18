@@ -149,7 +149,8 @@ export function buildModeTaskSection({
       isDraft
         ? `- Mode Draf Baru: Buat otomatis \`title\` episode yang menarik dan set \`"episode_id": "draft_preview"\`, \`"fps": 24\`, \`"resolution": ${isLong ? '[1920, 1080]' : '[1080, 1920]'}\`, \`"assets_to_generate": []\`, lalu isi lengkap array \`scenes[]\`.`
         : '- Pertahankan `episode_id` yang sudah ada.',
-      '- ATURAN KETAT MODE INI: Fokus menulis `scenes[].dialogues[]` (`line_id`, `speaker`, `emotion`, `tts_text`, `display_text`, `pause_after_ms`) serta kerangka `scene_id`, `scene_role`, `visual_props.studio_bg`, dan `type` (`studio_podcast` / `motion_graphic`).',
+      '- ATURAN KETAT MODE INI: Fokus menulis `scenes[].dialogues[]` (`line_id`, `speaker`, `emotion`, `gimmick`, `tts_text`, `display_text`, `pause_after_ms`) serta kerangka `scene_id`, `scene_role`, `visual_props.studio_bg`, dan `type` (`studio_podcast` / `motion_graphic`).',
+      '- OPENING & DINAMIKA 2 ARAH (WAJIB): Scene 1 (`s01`) DILARANG langsung menanyakan inti topik di baris pertama—awali dengan basa-basi & bercanda hangat suasana Saung lebih dulu baru mengalir ke premis. Podcast bersifat obrolan general 2 arah: bukan melulu Cucu bertanya dan Abah menjawab, melainkan **Cucu (`Jang`) juga aktif menjelaskan** teknologi modern/konsep digital yang di luar pemahaman generasi Abah.',
       '- Panggilan karakter WAJIB konsisten: Abah memanggil Cucu `"Jang"` (bukan Ka/Raka), Cucu memanggil Abah `"Bah"`/`"Abah"`. Gaya 75-85% Indonesia santai + 15-25% Sunda akrab (Abah ~20-25% hangat, Cucu ~10% anak muda Bandung; penjelasan fakta tetap Indonesia nasional).',
       '- Standar Muse (`Satu suara satu style` + Temperature `1.0`): Di `tts_text` gunakan tag emosi & vokal kurung siku (`[warm]`, `[nostalgic, warm]`, `[playful, chuckling]`, `[laughs]`, `[sighs]`, `[gasps]`, `[short pause]`) + aksen `é` (`téh`, `waé`, `éta`, `capé`), eja angka. Di `display_text`, tulis bersih tanpa tag `[...]` maupun aksen `é`.',
       '- JANGAN membuat detail `beats[]` atau `assets_to_generate[]` pada mode ini agar naskah siap direview dan diedit kreator lebih dulu.',
@@ -216,7 +217,7 @@ export function buildDirectorSystemPrompt({
       : `- Mode draf/aman: HANYA baca panduan dan tulis/edit file draf/manifest JSON target (jangan eksekusi script pipeline sebelum naskah disetujui).`;
 
   return [
-    '[Peran & Panduan Proyek: Co-Director "Cerita dari Abah"]',
+    '[Peran & Panduan Proyek: Co-Director "POVcast Motion" (saur-abah)]',
     '- Workspace aktif: /mnt/nvme/saur-abah.',
     '- Panduan wajib: `DESIGN.md`, `.agents/skills/editorial-svg-motion/SKILL.md`, `panduan-muse.md`, `pengaturan_generate_naskah_dan_voice.md`, `prd_cerita_dari_abah.md`, `skill_voice_director_tts.md`, `skill_visual_director.md`, `system_constraints_hardware_guardrails.md`.',
     '- Konvensi Studio Terbaru (Standar Muse):',

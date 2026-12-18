@@ -59,6 +59,8 @@ def _gen_wav(args: list[str], out_path: Path) -> None:
 
 
 def ensure_shared_assets() -> None:
+    objects_dir = ASSETS_SHARED_DIR / "objects"
+    objects_dir.mkdir(parents=True, exist_ok=True)
     placeholders_dir = ASSETS_SHARED_DIR / "placeholders"
     placeholders_dir.mkdir(parents=True, exist_ok=True)
     (placeholders_dir / "clock_melting.svg").write_text(CLOCK_MELTING_SVG, encoding="utf-8")
@@ -125,6 +127,23 @@ def ensure_shared_assets() -> None:
         ],
         audio_dir / "sparkle_warm.wav",
     )
+
+    # 7. Fallbacks for expanded thematic SFX bank (real CC0/MIT WAVs are preserved when present)
+    extra_fallbacks = {
+        "card_snap": ["-f", "lavfi", "-i", "anoisesrc=color=white:amplitude=0.25:duration=0.18", "-af", "highpass=f=900,afade=t=out:st=0.04:d=0.14"],
+        "brush_ink": ["-f", "lavfi", "-i", "anoisesrc=color=pink:amplitude=0.22:duration=0.25", "-af", "bandpass=f=1800:width_type=h:w=700,afade=t=out:st=0.06:d=0.19"],
+        "whoosh_curtain": ["-f", "lavfi", "-i", "anoisesrc=color=pink:amplitude=0.3:duration=0.65", "-af", "bandpass=f=650:width_type=h:w=420,afade=t=in:ss=0:d=0.15,afade=t=out:st=0.25:d=0.40"],
+        "coin_clink": ["-f", "lavfi", "-i", "sine=frequency=1318.5:duration=0.45", "-af", "afade=t=in:ss=0:d=0.01,afade=t=out:st=0.08:d=0.37,volume=0.35"],
+        "scan_beep": ["-f", "lavfi", "-i", "sine=frequency=1046.5:duration=0.28", "-af", "afade=t=in:ss=0:d=0.01,afade=t=out:st=0.12:d=0.16,volume=0.30"],
+        "notif_ping": ["-f", "lavfi", "-i", "sine=frequency=880:duration=0.45", "-af", "afade=t=in:ss=0:d=0.01,afade=t=out:st=0.10:d=0.35,volume=0.30"],
+        "stamp_thud": ["-f", "lavfi", "-i", "sine=frequency=120:duration=0.22", "-af", "afade=t=in:ss=0:d=0.005,afade=t=out:st=0.04:d=0.18,volume=0.45"],
+        "marker_swipe": ["-f", "lavfi", "-i", "anoisesrc=color=white:amplitude=0.2:duration=0.28", "-af", "bandpass=f=1600:width_type=h:w=800,afade=t=in:ss=0:d=0.03,afade=t=out:st=0.12:d=0.16"],
+        "marker_cross": ["-f", "lavfi", "-i", "sine=frequency=240:duration=0.35", "-af", "afade=t=in:ss=0:d=0.01,afade=t=out:st=0.10:d=0.25,volume=0.32"],
+        "marker_circle": ["-f", "lavfi", "-i", "sine=frequency=740:duration=0.32", "-af", "afade=t=in:ss=0:d=0.01,afade=t=out:st=0.08:d=0.24,volume=0.32"],
+        "glitch_cut": ["-f", "lavfi", "-i", "anoisesrc=color=white:amplitude=0.24:duration=0.35", "-af", "bandpass=f=1100:width_type=h:w=600,afade=t=out:st=0.10:d=0.25"],
+    }
+    for sfx_name, ff_args in extra_fallbacks.items():
+        _gen_wav(ff_args, audio_dir / f"{sfx_name}.wav")
 
 
 if __name__ == "__main__":

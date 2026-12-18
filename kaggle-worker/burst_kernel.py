@@ -37,6 +37,8 @@ if not assets:
     print("gpu0: 0 assets, skip", flush=True)
     sys.exit(0)
 
+from PIL import Image, ImageFilter
+import numpy as np
 from rembg import new_session, remove
 
 if backend == "flux_nf4":
@@ -80,12 +82,42 @@ def _compose_asset_prompt(raw_prompt: str) -> str:
     return f"{clean}, {STYLE_SUFFIX}" if clean else STYLE_SUFFIX
 
 
+def _refine_cutout_rgba(img: Image.Image, erode_px: int = 1) -> Image.Image:
+    """Erode outermost fringe and decontaminate gray/white halo pixels on RGBA cutouts."""
+    rgba = img.convert("RGBA")
+    arr = np.array(rgba, dtype=np.uint8)
+    alpha = Image.fromarray(arr[:, :, 3], mode="L")
+    for _ in range(max(0, erode_px)):
+        alpha = alpha.filter(ImageFilter.MinFilter(3))
+    a_np = np.array(alpha, dtype=np.uint8)
+
+    # Cut faint shadow wisps and clean low-saturation gray/white halos on translucent border
+    a_np[a_np < 28] = 0
+    rgb = arr[:, :, :3].astype(np.int16)
+    c_max = rgb.max(axis=2)
+    c_min = rgb.min(axis=2)
+    low_chroma = (c_max - c_min) <= 28
+    pale_fringe = (a_np > 0) & (a_np < 235) & low_chroma & (c_min >= 180)
+    a_np[pale_fringe] = 0
+
+    # Decontaminate remaining semi-transparent edge pixels toward crisp ink/subject tone
+    semi = (a_np >= 28) & (a_np < 245)
+    if np.any(semi):
+        af = a_np[semi].astype(np.float32) / 255.0
+        # Un-premultiply against white background (#FFFFFF) and clamp safely
+        unmixed = (arr[:, :, :3][semi].astype(np.float32) - (1.0 - af[:, None]) * 255.0) / np.maximum(af[:, None], 0.15)
+        arr[:, :, :3][semi] = np.clip(unmixed, 0, 255).astype(np.uint8)
+
+    arr[:, :, 3] = a_np
+    return Image.fromarray(arr, mode="RGBA")
+
+
 t0 = time.time()
 for idx, task in enumerate(assets, start=1):
     final_prompt = _compose_asset_prompt(task.get("prompt", ""))
     with torch.inference_mode():
         if backend == "flux_nf4":
-            img = pipe(prompt=final_prompt, num_inference_steps=4, guidance_scale=0.0, width=768, height=768).images[0]
+            img = pipe(prompt=final_prompt, num_inference_steps=4, guidance_scale=0.0, width=1024, height=1024).images[0]
         else:
             img = pipe(
                 prompt=final_prompt,
@@ -96,7 +128,18 @@ for idx, task in enumerate(assets, start=1):
                 height=1024,
             ).images[0]
     if task.get("remove_bg", True):
-        img = remove(img, session=rembg_sess)
+        try:
+            img = remove(
+                img,
+                session=rembg_sess,
+                alpha_matting=True,
+                alpha_matting_foreground_threshold=245,
+                alpha_matting_background_threshold=18,
+                alpha_matting_erode_size=12,
+            )
+        except Exception:
+            img = remove(img, session=rembg_sess)
+        img = _refine_cutout_rgba(img, erode_px=1)
     img.save(out_dir / f"{task['asset_id']}.png", format="PNG")
     print(f"gpu0: {idx}/{len(assets)} assets ({time.time() - t0:.1f}s)", flush=True)
     if idx % 10 == 0:
@@ -132,13 +175,27 @@ if whisper_tasks:
         if ch > 1:
             arr = arr.reshape(-1, ch).mean(axis=1)
         if sr != 16000 and len(arr) > 0:
-            new_len = max(1, int(round(len(arr) * 16000.0 / sr)))
-            x_old = np.linspace(0.0, 1.0, num=len(arr), endpoint=False)
-            x_new = np.linspace(0.0, 1.0, num=new_len, endpoint=False)
-            arr = np.interp(x_new, x_old, arr).astype(np.float32)
+            try:
+                import math
+                from scipy.signal import resample_poly
+                g = math.gcd(16000, sr)
+                arr = resample_poly(arr, 16000 // g, sr // g).astype(np.float32)
+            except Exception:
+                if sr > 16000:
+                    kernel_w = max(2, int(round(sr / 16000.0)))
+                    kernel = np.ones(kernel_w, dtype=np.float32) / float(kernel_w)
+                    arr = np.convolve(arr, kernel, mode="same")
+                new_len = max(1, int(round(len(arr) * 16000.0 / sr)))
+                x_old = np.linspace(0.0, 1.0, num=len(arr), endpoint=False)
+                x_new = np.linspace(0.0, 1.0, num=new_len, endpoint=False)
+                arr = np.interp(x_new, x_old, arr).astype(np.float32)
         return arr
 
-    model_size = meta.get("whisper_model", "medium")
+    _PODCAST_PROMPT = (
+        "Podcast bahasa Indonesia santai dengan logat Sunda antara Abah dan Cucu. "
+        "Contoh istilah: Abah, Jang, teh, mah, atuh, sok, QRIS, rupiah."
+    )
+    model_size = meta.get("whisper_model", "large-v3")
     def _run_whisper_on(dev: str, ctype: str) -> dict:
         m = WhisperModel(model_size, device=dev, compute_type=ctype)
         out_map = {}
@@ -148,24 +205,17 @@ if whisper_tasks:
             if not wav_path.is_file():
                 continue
             audio_16k = _load_wav_16k_float32(wav_path)
-            try:
-                segments, _ = m.transcribe(
-                    audio_16k,
-                    language="id",
-                    word_timestamps=True,
-                    vad_filter=True,
-                    initial_prompt=task.get("text") or None,
-                )
-                seg_list = list(segments)
-            except Exception:
-                segments, _ = m.transcribe(
-                    audio_16k,
-                    language="id",
-                    word_timestamps=True,
-                    vad_filter=False,
-                    initial_prompt=task.get("text") or None,
-                )
-                seg_list = list(segments)
+            segments, _ = m.transcribe(
+                audio_16k,
+                language="id",
+                word_timestamps=True,
+                vad_filter=False,
+                condition_on_previous_text=False,
+                compression_ratio_threshold=2.2,
+                no_speech_threshold=0.6,
+                initial_prompt=_PODCAST_PROMPT,
+            )
+            seg_list = list(segments)
             words = []
             for seg in seg_list:
                 for w in getattr(seg, "words", []) or []:

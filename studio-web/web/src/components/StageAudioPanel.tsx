@@ -72,8 +72,32 @@ function buildBlockStyleText(
   return profiles[spkKey].baseStyle;
 }
 
+const DIRECTION_WORDS_RE =
+  /\b(complaining|animated|animatif|warm|curious|nostalgic|surprised|thoughtful|reflective|mischievous|playful|chuckling|laugh(?:ing|s)?|sigh(?:ing|s)?|gasp(?:ing|s)?|short\s+pause|neutral|nada(?:nya)?|gaya|ekspresi|emosi|kesal|hangat|santai|pelan|berbisik|tertawa|senyum)\b/i;
+
+const LEADING_STYLE_PREFIX_RE =
+  /^(?:(?:(?:complaining|animated|animatif|warm|curious|nostalgic|surprised|thoughtful|reflective|mischievous|playful|chuckling|neutral)\s*[/,|]\s*(?:complaining|animated|animatif|warm|curious|nostalgic|surprised|thoughtful|reflective|mischievous|playful|chuckling|neutral)+(?:\s*[:\-–—]\s*|\s+))|(?:(?:complaining|animated|animatif|warm|curious|nostalgic|surprised|thoughtful|reflective|mischievous|playful|chuckling|neutral|abah|cucu|jang)\s*[:\-–—]\s*))/i;
+
+function sanitizeTtsDirections(raw: string): string {
+  let out = raw.trim();
+  // Strip parenthetical emotion/direction notes like (complaining), (animatif), (nada kesal)
+  out = out.replace(/\(\s*([^()]{1,80})\s*\)/g, (full, inner: string) => {
+    if (DIRECTION_WORDS_RE.test(inner)) return ' ';
+    return full;
+  });
+  // Strip stray leading parentheses at the very start of line even if non-standard wording
+  out = out.replace(/^\s*\([^()]{1,60}\)\s*/g, '');
+  // Strip stray emotion/speaker prefixes like "complaining/animatif:" or "complaining:"
+  let prev = '';
+  while (out !== prev) {
+    prev = out;
+    out = out.replace(LEADING_STYLE_PREFIX_RE, '').trim();
+  }
+  return out.replace(/\s{2,}/g, ' ').trim();
+}
+
 function buildVerbatimSpeechText(seg: SceneDialogueSegment): string {
-  let text = String(seg.ttsText || seg.displayText || seg.text || '').trim();
+  let text = sanitizeTtsDirections(String(seg.ttsText || seg.displayText || seg.text || ''));
   if (!text) return '';
   const hasLeadingBracket = text.startsWith('[');
   text = text
@@ -88,7 +112,7 @@ function buildVerbatimSpeechText(seg: SceneDialogueSegment): string {
       text = `${mapped} ${text}`;
     }
   }
-  return text;
+  return text.replace(/\s{2,}/g, ' ').trim();
 }
 
 async function copyTextSafe(text: string): Promise<boolean> {

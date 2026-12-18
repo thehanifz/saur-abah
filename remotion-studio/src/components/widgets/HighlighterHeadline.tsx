@@ -88,7 +88,7 @@ export const HighlighterHeadline: React.FC<HighlighterHeadlineProps> = ({
           marginBottom: 10,
         }}
       >
-        {kicker || 'CERITA DARI ABAH'}
+        {kicker || 'POVCAST MOTION'}
       </div>
       <h1
         style={{

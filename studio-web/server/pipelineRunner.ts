@@ -65,6 +65,42 @@ function cleanText(raw: string): string {
     .replace(/(?<=\w)\s+-(?=\w)|(?<=\w)-\s+(?=\w)/g, '-');
 }
 
+function normalizeAlignToken(raw: string): string {
+  const cleaned = raw.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (cleaned === 'kyuris' || cleaned === 'curis') return 'qris';
+  return cleaned;
+}
+
+function tokenSimilarity(a: string, b: string): number {
+  if (!a || !b) return 0;
+  if (a === b) return 1.0;
+  const aNum = a.replace(/^rp/, '');
+  const bNum = b.replace(/^rp/, '');
+  if (aNum && aNum === bNum) return 0.95;
+  if (/^\d+$/.test(aNum) && /^\d+$/.test(bNum) && (aNum.includes(bNum) || bNum.includes(aNum))) {
+    return 0.75;
+  }
+  if ((aNum.endsWith('000') && b === 'ribu') || (bNum.endsWith('000') && a === 'ribu')) {
+    return 0.7;
+  }
+  if (Math.min(a.length, b.length) >= 3 && (a.includes(b) || b.includes(a))) {
+    return 0.65;
+  }
+  const la = a.length;
+  const lb = b.length;
+  const dp = new Array<number>(lb + 1).fill(0);
+  for (let i = 1; i <= la; i += 1) {
+    let prev = 0;
+    for (let j = 1; j <= lb; j += 1) {
+      const tmp = dp[j];
+      dp[j] = a[i - 1] === b[j - 1] ? prev + 1 : Math.max(dp[j], dp[j - 1]);
+      prev = tmp;
+    }
+  }
+  const ratio = (2 * dp[lb]) / (la + lb);
+  return ratio >= 0.45 ? ratio * 0.85 : 0;
+}
+
 function resolveWordTimingsWithDisplay(
   displayText: string,
   rawWords: Array<{ word: string; startSec: number; endSec: number }>
@@ -75,7 +111,7 @@ function resolveWordTimingsWithDisplay(
   for (const w of rawWords) {
     const tok = String(w?.word || '').trim();
     if (!tok) continue;
-    if (merged.length > 0 && (tok.startsWith('-') || joinNext)) {
+    if (merged.length > 0 && (tok.startsWith('-') || /^\.[0-9]/.test(tok) || joinNext)) {
       const prev = merged[merged.length - 1];
       prev.word += tok;
       prev.endSec = Math.max(prev.endSec, Number(w.endSec || prev.endSec));
@@ -90,14 +126,161 @@ function resolveWordTimingsWithDisplay(
   }
 
   const dispTokens = cleanText(displayText).split(/\s+/).filter(Boolean);
-  if (dispTokens.length === merged.length && dispTokens.length > 0) {
+  if (dispTokens.length === 0) return merged;
+  if (dispTokens.length === merged.length) {
     return dispTokens.map((word, idx) => ({
       word,
       startSec: merged[idx].startSec,
       endSec: merged[idx].endSec,
     }));
   }
-  return merged;
+
+  // Monotonic DP alignment so split tokens (e.g. Rp15.000 / — / POVcast) align without drifting
+  const dNorms = dispTokens.map(normalizeAlignToken);
+  const dIndices = dNorms.map((n, idx) => (n ? idx : -1)).filter((idx) => idx >= 0);
+  if (dIndices.length === 0) return merged;
+
+  const mNorms = merged.map((m) => normalizeAlignToken(m.word));
+  const nD = dIndices.length;
+  const nM = merged.length;
+  const cols = nM + 1;
+  const dp = new Float64Array((nD + 1) * cols);
+  const parent = new Int8Array((nD + 1) * cols);
+
+  for (let i = 1; i <= nD; i += 1) {
+    dp[i * cols] = dp[(i - 1) * cols] - 0.18;
+    parent[i * cols] = 2;
+  }
+  for (let j = 1; j <= nM; j += 1) {
+    dp[j] = dp[j - 1] - 0.14;
+    parent[j] = 3;
+  }
+  for (let i = 1; i <= nD; i += 1) {
+    const dStr = dNorms[dIndices[i - 1]];
+    for (let j = 1; j <= nM; j += 1) {
+      const sim = tokenSimilarity(dStr, mNorms[j - 1]);
+      const diag = sim >= 0.45 ? dp[(i - 1) * cols + (j - 1)] + (sim - 0.08) : -1e9;
+      const up = dp[(i - 1) * cols + j] - 0.18;
+      const left = dp[i * cols + (j - 1)] - 0.14;
+      const idx = i * cols + j;
+      if (diag >= up && diag >= left) {
+        dp[idx] = diag;
+        parent[idx] = 1;
+      } else if (up >= left) {
+        dp[idx] = up;
+        parent[idx] = 2;
+      } else {
+        dp[idx] = left;
+        parent[idx] = 3;
+      }
+    }
+  }
+
+  const matchedMForD = new Array<number>(dispTokens.length).fill(-1);
+  let ci = nD;
+  let cj = nM;
+  while (ci > 0 || cj > 0) {
+    const step = parent[ci * cols + cj];
+    if (step === 1) {
+      matchedMForD[dIndices[ci - 1]] = cj - 1;
+      ci -= 1;
+      cj -= 1;
+    } else if (step === 2) {
+      ci -= 1;
+    } else if (step === 3) {
+      cj -= 1;
+    } else {
+      break;
+    }
+  }
+
+  const out: Array<{ word: string; startSec: number; endSec: number }> = new Array(dispTokens.length);
+  const anchors = matchedMForD
+    .map((mIdx, dIdx) => ({ dIdx, mIdx }))
+    .filter((a) => a.mIdx >= 0);
+
+  if (anchors.length === 0) {
+    const totalD = dispTokens.length;
+    return dispTokens.map((word, i) => {
+      const j0 = Math.min(nM - 1, Math.floor((i * nM) / totalD));
+      const j1 = Math.min(nM - 1, Math.max(j0, Math.floor(((i + 1) * nM) / totalD) - 1));
+      return { word, startSec: merged[j0].startSec, endSec: merged[j1].endSec };
+    });
+  }
+
+  for (let a = 0; a < anchors.length; a += 1) {
+    const cur = anchors[a];
+    const nextM = a + 1 < anchors.length ? anchors[a + 1].mIdx : nM;
+    const hasUnanchoredD =
+      a + 1 < anchors.length &&
+      anchors[a + 1].dIdx - cur.dIdx > 1 &&
+      dIndices.some((di) => di > cur.dIdx && di < anchors[a + 1].dIdx);
+    const endM = hasUnanchoredD ? cur.mIdx : Math.max(cur.mIdx, nextM - 1);
+    out[cur.dIdx] = {
+      word: dispTokens[cur.dIdx],
+      startSec: merged[cur.mIdx].startSec,
+      endSec: merged[Math.min(nM - 1, endM)].endSec,
+    };
+  }
+
+  let dCursor = 0;
+  while (dCursor < dispTokens.length) {
+    if (out[dCursor]) {
+      dCursor += 1;
+      continue;
+    }
+    let runEnd = dCursor;
+    while (runEnd < dispTokens.length && !out[runEnd]) runEnd += 1;
+    const leftAnchor = dCursor > 0 ? out[dCursor - 1] : null;
+    const rightAnchor = runEnd < dispTokens.length ? out[runEnd] : null;
+    const leftM = dCursor > 0 ? matchedMForD[dCursor - 1] : -1;
+    const rightM = runEnd < dispTokens.length ? matchedMForD[runEnd] : nM;
+    const availMStart = leftM + 1;
+    const availMEnd = rightM - 1;
+    const runCount = runEnd - dCursor;
+
+    const spanStart = leftAnchor ? leftAnchor.endSec : merged[0].startSec;
+    const spanEnd = Math.max(
+      spanStart + 0.04 * runCount,
+      rightAnchor ? rightAnchor.startSec : merged[nM - 1].endSec
+    );
+
+    const nonPunctRun = Array.from({ length: runCount }, (_, k) => dCursor + k).filter(
+      (idx) => dNorms[idx].length > 0
+    );
+    if (availMEnd >= availMStart && nonPunctRun.length > 0) {
+      const mCount = availMEnd - availMStart + 1;
+      nonPunctRun.forEach((dIdx, pos) => {
+        const m0 = availMStart + Math.min(mCount - 1, Math.floor((pos * mCount) / nonPunctRun.length));
+        const m1 =
+          availMStart +
+          Math.min(mCount - 1, Math.max(0, Math.floor(((pos + 1) * mCount) / nonPunctRun.length) - 1));
+        out[dIdx] = {
+          word: dispTokens[dIdx],
+          startSec: merged[m0].startSec,
+          endSec: merged[Math.max(m0, m1)].endSec,
+        };
+      });
+    }
+    for (let k = dCursor; k < runEnd; k += 1) {
+      if (out[k]) continue;
+      if (dNorms[k].length === 0) {
+        const prevT = k > 0 && out[k - 1] ? out[k - 1].endSec : spanStart;
+        out[k] = { word: dispTokens[k], startSec: prevT, endSec: prevT };
+      } else {
+        const frac0 = (k - dCursor) / runCount;
+        const frac1 = (k - dCursor + 1) / runCount;
+        out[k] = {
+          word: dispTokens[k],
+          startSec: spanStart + frac0 * (spanEnd - spanStart),
+          endSec: spanStart + frac1 * (spanEnd - spanStart),
+        };
+      }
+    }
+    dCursor = runEnd;
+  }
+
+  return out;
 }
 
 function findKeywordTime(
@@ -139,6 +322,115 @@ function findKeywordTime(
   return null;
 }
 
+const TRANSITION_SFX_MAP: Record<string, string> = {
+  paper_wipe: 'paper_flip',
+  zoom_through: 'whoosh_soft',
+  card_flip_slide: 'card_snap',
+  iris_ink: 'brush_ink',
+  curtain_split: 'whoosh_curtain',
+  slide_up_snappy: 'pop_wood',
+  pop_snap: 'pop_wood',
+  wipe_left_fast: 'paper_flip',
+};
+
+const ACTION_FX_SFX_MAP: Record<string, string> = {
+  coin_drop: 'coin_clink',
+  cross_out: 'marker_cross',
+  draw_circle: 'marker_circle',
+  signal_cut: 'glitch_cut',
+  rain_drops: 'brush_ink',
+  highlight_arrow: 'marker_swipe',
+  highlighter_swipe: 'marker_swipe',
+};
+
+function populateBeatSfxEvents(
+  beats: Array<Record<string, any>>,
+  hasSceneSfxIn: boolean
+): void {
+  interface CandidateSfx {
+    beatIdx: number;
+    sfx_id: string;
+    sfxPublicPath: string;
+    at_sec: number;
+    volume: number;
+    priority: number;
+    kind: 'transition' | 'action' | 'highlight' | 'stamp' | 'custom';
+  }
+  const candidates: CandidateSfx[] = [];
+  const pushIfValid = (
+    beatIdx: number,
+    sfxId: string | undefined,
+    atSec: number,
+    volume: number,
+    priority: number,
+    kind: CandidateSfx['kind']
+  ) => {
+    if (!sfxId) return;
+    const url = resolveSharedSfxUrl(sfxId);
+    if (!url) return;
+    candidates.push({
+      beatIdx,
+      sfx_id: sfxId,
+      sfxPublicPath: url,
+      at_sec: Number(Math.max(0, atSec).toFixed(3)),
+      volume,
+      priority,
+      kind,
+    });
+  };
+
+  beats.forEach((b, beatIdx) => {
+    b.sfxEvents = [];
+    const bStart = Number(b.start_sec || 0);
+    if (b.sfx) {
+      pushIfValid(beatIdx, String(b.sfx), bStart, 0.18, 2, 'custom');
+    } else if (b.layout !== 'studio_cutback' && bStart > 0.25) {
+      const trSfx = TRANSITION_SFX_MAP[String(b.transition || '')];
+      if (trSfx) pushIfValid(beatIdx, trSfx, bStart, 0.14, 1, 'transition');
+    }
+    if (b.highlight_word && b.highlight_at_sec != null) {
+      pushIfValid(beatIdx, 'marker_swipe', Number(b.highlight_at_sec), 0.18, 2, 'highlight');
+    }
+    if (b.action_fx && typeof b.action_fx === 'object' && b.action_fx.trigger_sec != null) {
+      const fxSfx = ACTION_FX_SFX_MAP[String(b.action_fx.type || '')] || 'pop_wood';
+      pushIfValid(beatIdx, fxSfx, Number(b.action_fx.trigger_sec), 0.22, 3, 'action');
+    }
+    if (b.stamp_badge && typeof b.stamp_badge === 'object' && b.stamp_badge.appear_at_sec != null) {
+      pushIfValid(beatIdx, 'stamp_thud', Number(b.stamp_badge.appear_at_sec), 0.2, 3, 'stamp');
+    }
+  });
+
+  candidates.sort((a, b) => (a.at_sec !== b.at_sec ? a.at_sec - b.at_sec : b.priority - a.priority));
+
+  const MIN_SFX_GAP = 1.2;
+  const accepted: CandidateSfx[] = [];
+  for (const cand of candidates) {
+    if (hasSceneSfxIn && cand.at_sec < MIN_SFX_GAP) continue;
+    const prev = accepted[accepted.length - 1];
+    if (prev && cand.at_sec - prev.at_sec < MIN_SFX_GAP) {
+      const prevPrev = accepted.length >= 2 ? accepted[accepted.length - 2] : null;
+      if (
+        cand.priority > prev.priority &&
+        (!prevPrev || cand.at_sec - prevPrev.at_sec >= MIN_SFX_GAP)
+      ) {
+        accepted[accepted.length - 1] = cand;
+      }
+      continue;
+    }
+    accepted.push(cand);
+  }
+
+  for (const item of accepted) {
+    beats[item.beatIdx].sfxEvents.push({
+      sfx_id: item.sfx_id,
+      sfxPublicPath: item.sfxPublicPath,
+      at_sec: item.at_sec,
+      volume: item.volume,
+      kind: item.kind,
+    });
+  }
+}
+
 function resolveSharedSfxUrl(sfxId: string | undefined): string | undefined {
   if (!sfxId) return undefined;
   const safeSfx = validateSafeId(sfxId, 'sfx');
@@ -160,6 +452,20 @@ function resolveEpisodeAssetUrl(episodeId: string, assetId: string | undefined):
     const cand = path.join(assetsDir, `${safeAsset}.${ext}`);
     if (fs.existsSync(cand) && isPathInsideDir(assetsDir, cand)) {
       return `/api/episodes/${encodeURIComponent(safeEp)}/media/assets/${encodeURIComponent(`${safeAsset}.${ext}`)}`;
+    }
+  }
+  const sharedObjectsDir = path.join(ASSETS_SHARED_DIR, 'objects');
+  for (const ext of ['png', 'webp', 'jpg', 'jpeg', 'svg']) {
+    const cand = path.join(sharedObjectsDir, `${safeAsset}.${ext}`);
+    if (fs.existsSync(cand) && isPathInsideDir(sharedObjectsDir, cand)) {
+      return `/api/shared-assets/objects/${encodeURIComponent(`${safeAsset}.${ext}`)}`;
+    }
+  }
+  const sharedPlaceholdersDir = path.join(ASSETS_SHARED_DIR, 'placeholders');
+  for (const ext of ['png', 'svg']) {
+    const cand = path.join(sharedPlaceholdersDir, `${safeAsset}.${ext}`);
+    if (fs.existsSync(cand) && isPathInsideDir(sharedPlaceholdersDir, cand)) {
+      return `/api/shared-assets/placeholders/${encodeURIComponent(`${safeAsset}.${ext}`)}`;
     }
   }
   return undefined;
@@ -297,6 +603,7 @@ export function buildEpisodePreviewData(episodeId: string): {
         emotion: dl.emotion || lineInfo?.emotion || 'neutral',
         emotionStyle,
         camera_focus: dl.camera_focus || lineInfo?.camera_focus || null,
+        gimmick: dl.gimmick || lineInfo?.gimmick || undefined,
         startSec,
         endSec,
         audioPublicPath: audioUrl,
@@ -432,6 +739,9 @@ export function buildEpisodePreviewData(episodeId: string): {
       return bc;
     });
 
+    const sceneSfxInUrl = resolveSharedSfxUrl(scene.sfx_in);
+    populateBeatSfxEvents(beats, Boolean(sceneSfxInUrl));
+
     previewScenes.push({
       episode_id: safeEp,
       episode_title: String(manifest.title || safeEp),
@@ -443,24 +753,41 @@ export function buildEpisodePreviewData(episodeId: string): {
       template: scene.template,
       durationSec,
       fps,
-      sfxInPublicPath: resolveSharedSfxUrl(scene.sfx_in),
+      sfxInPublicPath: sceneSfxInUrl,
       visual_props: visualProps,
       beats,
       segments,
     });
   }
 
+  const assetMap = new Map<string, { assetId: string; url: string }>();
+  const sharedObjectsDir = path.join(ASSETS_SHARED_DIR, 'objects');
+  if (fs.existsSync(sharedObjectsDir)) {
+    for (const f of fs
+      .readdirSync(sharedObjectsDir)
+      .filter((n) => /\.(png|jpg|jpeg|webp|svg)$/i.test(n))
+      .sort()) {
+      const aid = path.basename(f, path.extname(f));
+      assetMap.set(aid, {
+        assetId: aid,
+        url: `/api/shared-assets/objects/${encodeURIComponent(f)}`,
+      });
+    }
+  }
   const assetsDir = path.join(epDir, 'assets');
-  const assets = fs.existsSync(assetsDir)
-    ? fs
-        .readdirSync(assetsDir)
-        .filter((f) => /\.(png|jpg|jpeg|webp|svg)$/i.test(f))
-        .sort()
-        .map((f) => ({
-          assetId: path.basename(f, path.extname(f)),
-          url: `/api/episodes/${encodeURIComponent(safeEp)}/media/assets/${encodeURIComponent(f)}`,
-        }))
-    : [];
+  if (fs.existsSync(assetsDir)) {
+    for (const f of fs
+      .readdirSync(assetsDir)
+      .filter((n) => /\.(png|jpg|jpeg|webp|svg)$/i.test(n))
+      .sort()) {
+      const aid = path.basename(f, path.extname(f));
+      assetMap.set(aid, {
+        assetId: aid,
+        url: `/api/episodes/${encodeURIComponent(safeEp)}/media/assets/${encodeURIComponent(f)}`,
+      });
+    }
+  }
+  const assets = Array.from(assetMap.values()).sort((a, b) => a.assetId.localeCompare(b.assetId));
 
   const scenesDir = path.join(epDir, 'scenes');
   const renderedSceneCount = fs.existsSync(scenesDir)

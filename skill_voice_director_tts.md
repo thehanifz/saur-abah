@@ -1,6 +1,6 @@
-# SKILL: Voice Director & Expressive TTS (`Cerita dari Abah`)
+# SKILL: Voice Director & Expressive TTS (`POVcast Motion`)
 
-Dokumen ini adalah panduan kerja wajib bagi `agy` CLI untuk dua tugas utama pada proyek **Cerita dari Abah**:
+Dokumen ini adalah panduan kerja wajib bagi `agy` CLI untuk dua tugas utama pada proyek **POVcast Motion** (`saur-abah`):
 1. **Voice Director (Stage 1):** Menyusun `episode_manifest.json` dengan dialog Bahasa Indonesia lisan yang natural, lengkap dengan arahan `emotion_style` per baris.
 2. **TTS Executor (Stage 2):** Menjalankan `scripts/02_audio_base.py` untuk menghasilkan audio WAV 24 kHz mono per scene menggunakan **Gemini 3.8 Flash TTS** (`gemini-3.8-flash-tts`) secara hemat resource di LXC Debian.
 
@@ -25,9 +25,12 @@ Jangan ubah pasangan suara dasar ini agar identitas karakter konsisten di seluru
 
 ## 2. Aturan Penulisan Naskah Ekspresif (Wajib Dipatuhi `agy`)
 
-1. **Panggilan Karakter (WAJIB KONSISTEN):**
+1. **Panggilan & Dinamika Komunikasi 2 Arah (WAJIB KONSISTEN):**
    * **Abah memanggil Cucu** dengan panggilan **`Jang`** (dilarang memakai panggilan *"Ka"* atau *"Raka"* pada dialog Abah).
    * **Cucu memanggil Abah** dengan **`Bah`** atau **`Abah`**.
+   * **Komunikasi General 2 Arah (Bukan Satu Arah):** Podcast ini bersifat obrolan setara dua generasi. **Abah** berbagi pengalaman hidup, sejarah, dan kearifan zaman dulu, sedangkan **Cucu (`Jang`)** juga aktif menjadi penjelas ketika topik menyentuh teknologi modern, sistem digital, atau fenomena zaman sekarang yang di luar pemahaman generasi Abah.
+   * **Opening Scene 1 (`s01`) Wajib Basa-Basi & Bercanda Hangat:** Dilarang langsung menanyakan inti topik di baris pembuka Scene 1. Awali `s01` dengan selingan bercanda, basa-basi suasana Saung (teh hangat, gorengan, atau celetukan keseharian) terlebih dahulu sebelum mengalir alami ke premis utama episode.
+   * **Gimmick Pose (`gimmick` opsional):** Tiap baris dialog dapat menyertakan `gimmick` (`"rest"`, `"explain"`, `"sip_tea"`, `"wave"`, `"thumbs_up"`) untuk artikulasi tangan karakter di `SaungStudioSvg`.
 2. **Gaya Bahasa Sunda-Indonesia (Ramah Penonton Nasional):**
    * Komposisi wajib: **75–85% Bahasa Indonesia lisan santai + 15–25% kosakata/partikel Sunda akrab** (*mah*, *teh*, *atuh*, *da*, *pisan*, *wae*, *ari*, *geuning*, *sok*, *nya*, *ulah salah*, *euy*).
    * **Abah** memakai sentuhan Sunda yang lebih hangat (**~20–25%**), sedangkan **Cucu** lebih ringan bergaya anak muda Bandung (**~10%**).
@@ -37,8 +40,10 @@ Jangan ubah pasangan suara dasar ini agar identitas karakter konsisten di seluru
    * **Pemetaan `emotion` → tag kurung siku:** `warm`→`[warm]`, `curious`→`[curious]`, `complaining`→`[complaining, animated]`, `nostalgic`→`[nostalgic, warm]`, `surprised`→`[surprised]`, `thoughtful`→`[thoughtful]`, `reflective`→`[thoughtful, soft]`, `mischievous`→`[playful, chuckling]`, `laughing`→`[laughing]`, `closing`→`[warm, closing]`.
    * **DILARANG** menulis nama pembicara (`Abah:`) atau instruksi meta (`(sambil tertawa)`) di dalam `tts_text`.
 4. **Aturan Fonetik `tts_text` vs `display_text`:**
-   * **Di field `tts_text`:** Gunakan tanda aksen **`é`** untuk vokal taling (*téh*, *waé*, *éta*, *capé*, *ké*, *béré*), ejaan lisan (*enggak*, *kayak*, *gimana*, *lho*, *hape*), serta eja angka/satuan secara fonetik (*"seribu enam ratus kilometer per jam"*).
-   * **Di field `display_text`:** Tulis bersih **tanpa tag `[...]` / `<...>` dan tanpa aksen `é`** (*teh*, *wae*, *eta*, *cape*), ejaan baku layar rapi (*Wi-Fi*, tanda hubung rapat tanpa spasi) untuk subtitle dan teks layar.
+   * **Di field `tts_text`:** Gunakan tanda aksen **`é`** untuk vokal taling (*téh*, *waé*, *éta*, *capé*, *ké*, *béré*), ejaan lisan (*enggak*, *kayak*, *gimana*, *lho*, *hape*), eja angka/satuan secara fonetik (*"seribu enam ratus kilometer per jam"*), serta **wajib ejaan fonetik wajib untuk akronim/brand**: `QRIS` → **`kyuris`**, `POVcast Motion` → **`pofkes mousyen`** (dilarang menulis `QRIS`, `POVcast`, atau `P-O-V cast Motion` di `tts_text`).
+   * **Di field `display_text`:** Tulis bersih **tanpa tag `[...]` / `<...>` dan tanpa aksen `é`** (*teh*, *wae*, *eta*, *cape*), ejaan baku layar rapi (`QRIS`, `POVcast Motion`, *Wi-Fi*, tanda hubung rapat tanpa spasi) untuk subtitle dan teks layar.
+   * **Larangan Istilah:** Istilah Gen-Z lebay seperti `literally` dan `jujurly` dilarang di `tts_text` maupun `display_text`.
+   * **Aturan Humor Abah & Respons Ujang (Mulai ep007+):** Candaan Abah dibatasi ke **tebak-tebakan jenaka singkat atau plesetan kata**. Ujang langsung merespons dengan ekspresi emosi natural (`[sighs]`, heran, gemas, tertawa kecil) dan **dilarang menyebut/memvalidasi** label meta seperti `"jokes bapak-bapak"`.
 5. **Kontrol Ekspresi di Dalam Teks:**
    * Reaksi vokal (format standar Muse kurung siku): `[laughs]`, `[sighs]`, `[gasps]`, `[short pause]`.
    * Sahutan latar serentak (*backchanneling*): gunakan tanda pipa `|...|`, contoh: `Kita BIKIN sendiri dari kulit jeruk Bali, |hah?| rodanya pakai sandal jepit bekas.`
@@ -46,7 +51,7 @@ Jangan ubah pasangan suara dasar ini agar identitas karakter konsisten di seluru
    * Jeda napas/berpikir: gunakan elipsis (`...`), terutama pada dialog Abah agar ritmenya terasa tenang dan tua.
 6. **Struktur Scene & Audio (Anti-Ribet):**
    * Long-form target **14–16 scene** @ **50–60 detik/scene** (`1 scene = 1 file WAV` utuh `audio/s01.wav..sXX.wav` tanpa potong manual, lalu diselaraskan memakai `faster-whisper` Kaggle jika perlu).
-   * Scene studio (`studio_podcast`) memakai `"visual_props": {"studio_bg": "studio-saung-flat.jpg"}` agar pratinjau Web Studio identik dengan hasil render final Remotion.
+   * Scene studio (`studio_podcast`) dirender otomatis lewat **4-layer parallax `SaungStudioSvg`** (`AbahSvgRig` ber-iket Sunda Makutawangsa & `CucuSvgRig`) yang identik antara pratinjau Web Studio dan render final Remotion.
 
 ---
 

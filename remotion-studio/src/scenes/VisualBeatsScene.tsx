@@ -514,7 +514,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
         />
 
         <HighlighterHeadline
-          kicker={beat.kicker ?? beat.sub_label ?? 'CERITA DARI ABAH'}
+          kicker={beat.kicker ?? beat.sub_label ?? 'POVCAST MOTION'}
           headline={headlineText}
           highlightWord={highlightTarget}
           currentSec={currentSec}
@@ -848,22 +848,37 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
 
       {/* Audio Sequences (NEVER duplicated inside BeatTransitionLayer) */}
       {sfxInPublicPath && (
-        <Sequence from={0} durationInFrames={Math.round(1.5 * fps)}>
-          <Audio src={resolveMediaSrc(sfxInPublicPath)} volume={0.251} />
+        <Sequence from={0} durationInFrames={Math.round(1.6 * fps)}>
+          <Audio src={resolveMediaSrc(sfxInPublicPath)} volume={0.16} />
         </Sequence>
       )}
 
-      {beats.map((b, idx) =>
-        b.sfxPublicPath ? (
-          <Sequence
-            key={`sfx-${b.beat_id ?? idx}`}
-            from={Math.max(0, Math.round(b.start_sec * fps))}
-            durationInFrames={Math.round(1.2 * fps)}
-          >
-            <Audio src={resolveMediaSrc(b.sfxPublicPath)} volume={0.251} />
-          </Sequence>
-        ) : null
-      )}
+      {beats.some((b) => Array.isArray(b.sfxEvents))
+        ? beats.flatMap((b, bIdx) =>
+            (b.sfxEvents || []).map((ev, eIdx) => (
+              <Sequence
+                key={`sfx-${b.beat_id ?? bIdx}-${ev.sfx_id}-${eIdx}`}
+                from={Math.max(0, Math.round(Number(ev.at_sec || 0) * fps))}
+                durationInFrames={Math.round(1.6 * fps)}
+              >
+                <Audio
+                  src={resolveMediaSrc(ev.sfxPublicPath)}
+                  volume={typeof ev.volume === 'number' ? ev.volume : 0.18}
+                />
+              </Sequence>
+            ))
+          )
+        : beats.map((b, idx) =>
+            b.sfxPublicPath ? (
+              <Sequence
+                key={`sfx-${b.beat_id ?? idx}`}
+                from={Math.max(0, Math.round(b.start_sec * fps))}
+                durationInFrames={Math.round(1.6 * fps)}
+              >
+                <Audio src={resolveMediaSrc(b.sfxPublicPath)} volume={0.18} />
+              </Sequence>
+            ) : null
+          )}
 
       {(() => {
         const isSharedSceneAudio =

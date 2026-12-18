@@ -396,7 +396,7 @@ export const App: React.FC = () => {
     return (
       <div className="auth-wall">
         <form className="auth-card" onSubmit={(e) => void handleLogin(e)}>
-          <h1>Cerita dari Abah — Studio</h1>
+          <h1>POVcast Motion — Studio</h1>
           <p>Masukkan kunci akses untuk membuka studio.</p>
           <input
             type="password"

@@ -80,12 +80,25 @@ def align_scene_lines_from_whisper(
             for offset in range(block.size):
                 exp_to_wh[block.a + offset] = block.b + offset
 
-    # Determine raw [speech_start, speech_end] bounds per dialogue line from matched anchors
+    # Determine raw [speech_start, speech_end] bounds per dialogue line from matched anchors.
+    # Drop stray outlier matches >8s apart and require >=20% token overlap for long lines.
     n_lines = len(lines)
     raw_spans: list[tuple[float | None, float | None]] = []
     for l_idx, (t_start, t_end) in enumerate(line_token_ranges):
-        matched_wh_idxs = [exp_to_wh[ti] for ti in range(t_start, t_end) if ti in exp_to_wh]
+        line_len = max(1, t_end - t_start)
+        min_matches = 1 if line_len < 6 else max(3, int(line_len * 0.2))
+        matched_wh_idxs = sorted(exp_to_wh[ti] for ti in range(t_start, t_end) if ti in exp_to_wh)
         if matched_wh_idxs:
+            clusters: list[list[int]] = [[matched_wh_idxs[0]]]
+            for wi in matched_wh_idxs[1:]:
+                prev_end_t = wh_clean_items[clusters[-1][-1]]["endSec"]
+                cur_start_t = wh_clean_items[wi]["startSec"]
+                if cur_start_t - prev_end_t <= 8.5:
+                    clusters[-1].append(wi)
+                else:
+                    clusters.append([wi])
+            matched_wh_idxs = max(clusters, key=len)
+        if len(matched_wh_idxs) >= min_matches:
             first_wh = wh_clean_items[matched_wh_idxs[0]]
             last_wh = wh_clean_items[matched_wh_idxs[-1]]
             raw_spans.append((first_wh["startSec"], max(first_wh["endSec"], last_wh["endSec"])))
@@ -98,8 +111,9 @@ def align_scene_lines_from_whisper(
         for l in lines
     ]
 
-    # Precompute cumulative character proportions as anchor fallback
+    # Precompute cumulative character proportions & minimum proportional duration guard
     total_chars = float(sum(char_weights))
+    prop_durations = [(cw / total_chars) * wav_duration_sec for cw in char_weights]
     cum_start: list[float] = []
     cum_end: list[float] = []
     c_acc = 0.0
@@ -115,22 +129,53 @@ def align_scene_lines_from_whisper(
         est_starts.append(sp_s if sp_s is not None else cum_start[idx])
         est_ends.append(sp_e if sp_e is not None else cum_end[idx])
 
-    # Place clean cut boundaries at pauses between consecutive lines
+    # Interpolate unanchored runs between enclosing valid anchors so no line is crushed
+    idx_run = 0
+    while idx_run < n_lines:
+        if raw_spans[idx_run][0] is not None:
+            idx_run += 1
+            continue
+        run_end = idx_run
+        while run_end < n_lines and raw_spans[run_end][0] is None:
+            run_end += 1
+        gap_start = (raw_spans[idx_run - 1][1] + 0.12) if idx_run > 0 else 0.0
+        gap_end = (raw_spans[run_end][0] - 0.12) if run_end < n_lines else wav_duration_sec
+        if gap_end > gap_start + 0.5 * (run_end - idx_run):
+            sub_chars = float(sum(char_weights[idx_run:run_end]))
+            cur = gap_start
+            for k in range(idx_run, run_end):
+                span_k = (gap_end - gap_start) * (char_weights[k] / sub_chars)
+                est_starts[k] = round(cur, 4)
+                cur += span_k
+                est_ends[k] = round(cur, 4)
+        idx_run = run_end
+
+    # Place clean cut boundaries at pauses between consecutive lines:
+    # keep cut near prev_end (+<=0.22s trailing room) so incoming breath/first syllable is never stolen
     boundaries: list[float] = [0.0]
     for idx in range(n_lines - 1):
         prev_end = est_ends[idx]
         next_start = est_starts[idx + 1]
-        if raw_spans[idx][1] is not None and raw_spans[idx + 1][0] is not None and next_start >= prev_end:
+        if (
+            raw_spans[idx][1] is not None
+            and raw_spans[idx + 1][0] is not None
+            and next_start >= prev_end
+        ):
+            gap = next_start - prev_end
+            cut = prev_end + min(0.42, 0.5 * gap)
+        elif raw_spans[idx][1] is not None and raw_spans[idx + 1][0] is not None:
             cut = 0.5 * (prev_end + next_start)
         elif raw_spans[idx][1] is not None:
-            cut = prev_end + 0.12
+            cut = max(prev_end + 0.12, min(prev_end + 0.25, 0.5 * (prev_end + next_start)))
         elif raw_spans[idx + 1][0] is not None:
-            cut = next_start - 0.12
+            cut = min(next_start - 0.12, 0.5 * (prev_end + next_start))
         else:
-            cut = cum_end[idx]
-        # Keep monotonic spacing
-        min_allowed = boundaries[-1] + 0.45
-        max_allowed = max(min_allowed, wav_duration_sec - 0.45 * (n_lines - 1 - idx))
+            cut = 0.5 * (prev_end + next_start)
+        # Keep monotonic spacing with proportional floor so multi-word lines cannot be crushed
+        min_dur_this = max(0.45, 0.35 * prop_durations[idx])
+        min_remain = sum(max(0.45, 0.35 * prop_durations[j]) for j in range(idx + 1, n_lines))
+        min_allowed = boundaries[-1] + min_dur_this
+        max_allowed = max(min_allowed, wav_duration_sec - min_remain)
         cut = max(min_allowed, min(max_allowed, cut))
         boundaries.append(round(cut, 4))
     boundaries.append(round(wav_duration_sec, 4))
@@ -142,9 +187,11 @@ def align_scene_lines_from_whisper(
         s_sec = boundaries[idx]
         e_sec = boundaries[idx + 1]
         line_words: list[dict[str, Any]] = []
+        is_last = idx == n_lines - 1
         for w in wh_clean_items:
             w_mid = 0.5 * (w["startSec"] + w["endSec"])
-            if s_sec - 0.05 <= w_mid <= e_sec + 0.05:
+            in_span = (s_sec <= w_mid <= e_sec) if is_last else (s_sec <= w_mid < e_sec)
+            if in_span:
                 rel_start = round(max(0.0, w["startSec"] - s_sec), 4)
                 rel_end = round(max(rel_start + 0.04, min(e_sec - s_sec, w["endSec"] - s_sec)), 4)
                 if w["word"]:

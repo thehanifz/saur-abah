@@ -426,6 +426,26 @@ export function createStudioApp(): express.Express {
     }
   });
 
+  app.get('/api/shared-assets/:bucket/:file', requireAuth, (req, res) => {
+    try {
+      const bucket = String(req.params.bucket || '');
+      if (bucket !== 'objects' && bucket !== 'placeholders') {
+        res.status(403).json({ error: 'Folder shared asset tidak diizinkan.' });
+        return;
+      }
+      const safeName = path.basename(String(req.params.file || ''));
+      const dir = path.join(ASSETS_SHARED_DIR, bucket);
+      const target = path.resolve(dir, safeName);
+      if (!isPathInsideDir(dir, target) || !fs.existsSync(target)) {
+        res.status(404).json({ error: 'Shared asset tidak ditemukan.' });
+        return;
+      }
+      res.sendFile(target);
+    } catch {
+      res.status(400).json({ error: 'Nama file tidak valid.' });
+    }
+  });
+
   app.get('/api/episodes/:id/video', requireAuth, (req, res) => {
     try {
       const safeEp = validateSafeId(String(req.params.id), 'episode_id');

@@ -48,6 +48,8 @@ def resolve_visual_asset(ep_dir: Path, asset_id: str | None) -> Path | None:
     candidates = [
         ep_dir / "assets" / f"{asset_id}.png",
         ep_dir / "assets" / f"{asset_id}.svg",
+        ASSETS_SHARED_DIR / "objects" / f"{asset_id}.png",
+        ASSETS_SHARED_DIR / "objects" / f"{asset_id}.svg",
         ASSETS_SHARED_DIR / "placeholders" / f"{asset_id}.png",
         ASSETS_SHARED_DIR / "placeholders" / f"{asset_id}.svg",
     ]
@@ -266,6 +268,107 @@ def _sync_beats_with_speech(
     return synced
 
 
+TRANSITION_SFX_MAP: dict[str, str] = {
+    "paper_wipe": "paper_flip",
+    "zoom_through": "whoosh_soft",
+    "card_flip_slide": "card_snap",
+    "iris_ink": "brush_ink",
+    "curtain_split": "whoosh_curtain",
+    "slide_up_snappy": "pop_wood",
+    "pop_snap": "pop_wood",
+    "wipe_left_fast": "paper_flip",
+}
+
+ACTION_FX_SFX_MAP: dict[str, str] = {
+    "coin_drop": "coin_clink",
+    "cross_out": "marker_cross",
+    "draw_circle": "marker_circle",
+    "signal_cut": "glitch_cut",
+    "rain_drops": "brush_ink",
+    "highlight_arrow": "marker_swipe",
+    "highlighter_swipe": "marker_swipe",
+}
+
+
+def _populate_beat_sfx_events(
+    beats: list[dict[str, Any]],
+    has_scene_sfx_in: bool,
+    *,
+    stage_dir: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Populate priority-filtered sfxEvents[] per beat (1.2s cooldown anti-clutter)."""
+    candidates: list[dict[str, Any]] = []
+
+    def _add(beat_idx: int, sfx_id: str | None, at_sec: float, volume: float, prio: int, kind: str) -> None:
+        if not sfx_id:
+            return
+        src = resolve_sfx(str(sfx_id))
+        if not src:
+            return
+        pub_path = None
+        if stage_dir is not None:
+            sdst = stage_dir / src.name
+            if not sdst.exists():
+                shutil.copy2(src, sdst)
+            pub_path = f"scene_media/{sdst.name}"
+        candidates.append({
+            "beat_idx": beat_idx,
+            "sfx_id": str(sfx_id),
+            "sfxAbsPath": str(src),
+            "sfxPublicPath": pub_path or "",
+            "at_sec": round(max(0.0, float(at_sec)), 3),
+            "volume": volume,
+            "priority": prio,
+            "kind": kind,
+        })
+
+    for b_idx, b in enumerate(beats):
+        b["sfxEvents"] = []
+        b_start = float(b.get("start_sec") or 0.0)
+        if b.get("sfx"):
+            _add(b_idx, b.get("sfx"), b_start, 0.18, 2, "custom")
+        elif b.get("layout") != "studio_cutback" and b_start > 0.25:
+            tr_sfx = TRANSITION_SFX_MAP.get(str(b.get("transition") or ""))
+            if tr_sfx:
+                _add(b_idx, tr_sfx, b_start, 0.14, 1, "transition")
+        if b.get("highlight_word") and b.get("highlight_at_sec") is not None:
+            _add(b_idx, "marker_swipe", float(b["highlight_at_sec"]), 0.18, 2, "highlight")
+        fx = b.get("action_fx")
+        if isinstance(fx, dict) and fx.get("trigger_sec") is not None:
+            fx_sfx = ACTION_FX_SFX_MAP.get(str(fx.get("type") or ""), "pop_wood")
+            _add(b_idx, fx_sfx, float(fx["trigger_sec"]), 0.22, 3, "action")
+        badge = b.get("stamp_badge")
+        if isinstance(badge, dict) and badge.get("appear_at_sec") is not None:
+            _add(b_idx, "stamp_thud", float(badge["appear_at_sec"]), 0.20, 3, "stamp")
+
+    candidates.sort(key=lambda c: (c["at_sec"], -c["priority"]))
+
+    min_gap = 1.2
+    accepted: list[dict[str, Any]] = []
+    for cand in candidates:
+        if has_scene_sfx_in and cand["at_sec"] < min_gap:
+            continue
+        if accepted and cand["at_sec"] - accepted[-1]["at_sec"] < min_gap:
+            prev_prev = accepted[-2] if len(accepted) >= 2 else None
+            if cand["priority"] > accepted[-1]["priority"] and (
+                prev_prev is None or cand["at_sec"] - prev_prev["at_sec"] >= min_gap
+            ):
+                accepted[-1] = cand
+            continue
+        accepted.append(cand)
+
+    for item in accepted:
+        ev = {
+            "sfx_id": item["sfx_id"],
+            "sfxPublicPath": item["sfxPublicPath"],
+            "at_sec": item["at_sec"],
+            "volume": item["volume"],
+            "kind": item["kind"],
+        }
+        beats[item["beat_idx"]]["sfxEvents"].append(ev)
+    return beats
+
+
 def _resolve_beats_assets(
     beats_raw: list[dict[str, Any]],
     ep_dir: Path,
@@ -409,6 +512,7 @@ def _build_segments_props(
             "rawText": line_info.get("tts_text") or line_info["text"],
             "emotion": (m_line.emotion if m_line is not None else line_info.get("emotion", "neutral")),
             "camera_focus": (m_line.camera_focus if m_line is not None else line_info.get("camera_focus")),
+            "gimmick": (m_line.gimmick if m_line is not None else line_info.get("gimmick")),
             "startSec": line_info["start_sec"],
             "endSec": line_info["end_sec"],
             "audioOffsetSec": float(line_info.get("audio_offset_sec") or 0.0),
@@ -446,6 +550,11 @@ def main() -> None:
     )
     parser.add_argument("--scene", help="Render ulang 1 scene spesifik (mis. s03)")
     parser.add_argument("--force", action="store_true")
+    parser.add_argument(
+        "--skip-sync-audit",
+        action="store_true",
+        help="Lewati gerbang audit sinkronisasi 4-pass sebelum render Stage 4",
+    )
     args = parser.parse_args()
 
     ep_dir, manifest = load_manifest(args.episode_id)
@@ -454,6 +563,21 @@ def main() -> None:
     timings_path = ep_dir / "timings.json"
     if not timings_path.is_file():
         raise FileNotFoundError("timings.json belum ada; jalankan 02_audio_base.py dulu.")
+
+    whisper_path = ep_dir / "word_timings.json"
+    if not args.skip_sync_audit and whisper_path.is_file():
+        from audit_av_sync import audit_episode_av_sync
+
+        sync_report = audit_episode_av_sync(ep_dir)
+        if not sync_report["passed"]:
+            for err in sync_report["errors"][:15]:
+                print(
+                    f"[P{err['pass']}:{err['code']}] {err['scene_id']}/{err['target_id']}: {err['message']}"
+                )
+            raise SystemExit(
+                f"SYNC GATE ABORT: {sync_report['error_count']} error sinkronisasi ditemukan. "
+                "Jalankan scripts/audit_av_sync.py untuk detail."
+            )
 
     timings = json.loads(timings_path.read_text(encoding="utf-8"))
 
@@ -596,18 +720,24 @@ def main() -> None:
                         shutil.copy2(asset_src, asset_dst)
                         visual_props["assetPublicPath"] = f"scene_media/{asset_dst.name}"
 
-                resolved_beats = _sync_beats_with_speech(
-                    _resolve_beats_assets(raw_beats, ep_dir, stage_dir=scene_media_dir),
-                    segments_props,
-                )
-
                 sfx_public_path = None
                 if scene.sfx_in:
                     sfx_src = resolve_sfx(scene.sfx_in)
                     if sfx_src:
                         sfx_dst = scene_media_dir / sfx_src.name
-                        shutil.copy2(sfx_src, sfx_dst)
+                        if not sfx_dst.exists():
+                            shutil.copy2(sfx_src, sfx_dst)
                         sfx_public_path = f"scene_media/{sfx_dst.name}"
+
+                resolved_beats = _sync_beats_with_speech(
+                    _resolve_beats_assets(raw_beats, ep_dir, stage_dir=scene_media_dir),
+                    segments_props,
+                )
+                resolved_beats = _populate_beat_sfx_events(
+                    resolved_beats,
+                    bool(sfx_public_path),
+                    stage_dir=scene_media_dir,
+                )
 
                 props_payload = {
                     "episode_id": manifest.episode_id,

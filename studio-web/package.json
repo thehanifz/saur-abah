@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Web Studio UI for Cerita dari Abah (agy acp AI Director + @remotion/player Live Preview + Pipeline Runner)",
+  "description": "Web Studio UI for POVcast Motion (agy acp AI Director + @remotion/player Live Preview + Pipeline Runner)",
   "scripts": {
     "dev": "concurrently -n API,WEB -c cyan,magenta \"tsx server/index.ts\" \"vite\"",
     "build": "vite build",

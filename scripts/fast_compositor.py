@@ -1189,7 +1189,7 @@ def _expand_scene_to_beats(
         return resolved
 
     # Legacy fallback without fake percentage bars
-    headline = vprops.get("headline", "Cerita dari Abah")
+    headline = vprops.get("headline", "POVcast Motion")
     asset_id = vprops.get("asset_id")
     asset_abs = vprops.get("assetAbsPath")
     template = scene_props.get("template", "process_flow")

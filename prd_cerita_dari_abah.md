@@ -1,12 +1,13 @@
-# PRD: Cerita dari Abah — Hybrid AI Podcast Motion Graphic Pipeline
+# PRD: POVcast Motion (`saur-abah`) — Hybrid AI Podcast Motion Graphic Pipeline
 
 ## 1. Ringkasan Produk
 Sistem produksi semi-otomatis untuk membuat video YouTube long-form (**14–16 scene @ 50–60 detik**, 1080p 24fps, rasio 16:9, mengikuti standar Muse di `pengaturan_generate_naskah_dan_voice.md`) dengan konsep podcast animasi 2D bergaya obrolan hangat di **Saung** antara dua karakter tetap:
-- **Abah (70-an):** Narasumber tenang, hangat, jenaka, memanggil cucunya **"Jang"**, memakai sentuhan bahasa Sunda-Indonesia yang hangat (~20–25% kosakata/partikel Sunda akrab seperti *mah, teh, atuh, da, pisan, wae, geuning*), sambil menjaga penjelasan inti tetap dalam Bahasa Indonesia yang mudah dipahami penonton nasional. Voice: **Algenib** (Temperature `1.0`, aturan *Satu suara satu style*).
-- **Cucu / Jang (20-an):** Co-host skeptis, kritis, mewakili pertanyaan audiens, memanggil kakeknya **"Bah" / "Abah"**, bergaya anak muda Bandung ringan (~10% partikel Sunda dalam 75–85% Bahasa Indonesia santai). Voice: **Puck** (Temperature `1.0`, aturan *Satu suara satu style*).
+- **Abah (70-an):** Tetua Sunda yang tenang, hangat, jenaka (memakai iket Sunda Makutawangsa & baju pangsi cokelat), memanggil cucunya **"Jang"**, memakai sentuhan bahasa Sunda-Indonesia yang hangat (~20–25% kosakata/partikel Sunda akrab seperti *mah, teh, atuh, da, pisan, wae, geuning*), sambil menjaga penjelasan inti tetap dalam Bahasa Indonesia yang mudah dipahami penonton nasional. Dalam obrolan 2 arah, Abah berbagi pengalaman zaman dulu sekaligus bisa bertanya penasaran soal hal-hal modern. Voice: **Algenib** (Temperature `1.0`, aturan *Satu suara satu style*).
+- **Ujang / Cucu (20-an):** Co-host akrab & komunikatif, memanggil kakeknya **"Bah" / "Abah"**, bergaya anak muda Bandung ringan (~10% partikel Sunda dalam 75–85% Bahasa Indonesia santai). Bukan sekadar penanya pasif—dalam komunikasi 2 arah, Ujang juga aktif menjelaskan teknologi modern, sistem digital, atau hal di luar pemahaman generasi Abah secara membumi. Voice: **Puck** (Temperature `1.0`, aturan *Satu suara satu style*).
 
-### Rasio Visual Wajib (Anti-Monoton & Aman Monetisasi)
-- **30% Adegan Studio Podcast (`studio-saung-flat.jpg`):** 3 sudut kamera tetap (`wide`, `closeup_abah`, `closeup_cucu`), karakter duduk 3/4 dengan animasi mulut 2D via Rhubarb Lip Sync, kedipan mata prosedural, gerak kepala & gestur tangan saat bicara, serta pencahayaan lampu saung hangat.
+### Dinamika Opening & Rasio Visual Wajib (Anti-Monoton & Aman Monetisasi)
+- **Opening Scene 1 (`s01`) Wajib Basa-Basi & Bercanda:** Dilarang langsung menanyakan inti topik di awal Scene 1; buka obrolan dengan selingan bercanda dan basa-basi hangat di Saung sebelum masuk ke pokok cerita.
+- **30% Adegan Studio Podcast (`SaungStudioSvg` 4-Layer Parallax SVG):** Kamera `speaker_locked` (`1.0x` wide, `1.85x` closeup Abah/Cucu), animasi mulut 2D via Rhubarb Lip Sync, kedipan mata prosedural, anggukan kepala, dan artikulasi lengan FK (`rest`, `explain`, `sip_tea`, `wave`, `thumbs_up`).
 - **70% Cutaway Motion Grafik:** Visualisasi penjelasan berbasis *Visual Beats* (**10–12 beats/scene @ 4–5 detik**) berisi teks kinetik, perbandingan kontras, aset ilustrasi 2D *cutout* dengan animasi keyframe, dan subtitle anti-spoiler singkat yang tersinkron kata via `faster-whisper`.
 
 ---

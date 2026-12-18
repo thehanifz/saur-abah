@@ -1,0 +1,2 @@
+# Shared reusable visual objects (PNG cutouts / SVGs) across all episodes.
+# Lookup priority: episodes/<ep_id>/assets/<asset_id>.* -> assets-shared/objects/<asset_id>.* -> assets-shared/placeholders/<asset_id>.*

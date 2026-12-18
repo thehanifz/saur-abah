@@ -4,6 +4,8 @@ export type SpeakerId = 'abah' | 'cucu';
 
 export type CameraAngle = 'wide' | 'closeup_abah' | 'closeup_cucu' | 'speaker_locked';
 
+export type ArmGimmick = 'rest' | 'explain' | 'sip_tea' | 'wave' | 'thumbs_up';
+
 export interface VisemeCue {
   start: number;
   end: number;
@@ -25,6 +27,7 @@ export interface SceneDialogueSegment {
   emotion: string;
   emotionStyle?: string;
   camera_focus?: 'auto' | 'wide' | 'closeup_abah' | 'closeup_cucu' | null;
+  gimmick?: ArmGimmick;
   startSec: number;
   endSec: number;
   audioPublicPath: string;
@@ -128,6 +131,14 @@ export interface ContrastColumn {
   assetPublicPath?: string;
 }
 
+export interface SfxEvent {
+  sfx_id: string;
+  sfxPublicPath: string;
+  at_sec: number;
+  volume?: number;
+  kind?: 'transition' | 'action' | 'highlight' | 'stamp' | 'custom';
+}
+
 export interface VisualBeat {
   beat_id?: string;
   line_id?: string;
@@ -136,6 +147,7 @@ export interface VisualBeat {
   transition?: string;
   sfx?: string;
   sfxPublicPath?: string;
+  sfxEvents?: SfxEvent[];
   kicker?: string;
   headline?: string;
   sub_label?: string;

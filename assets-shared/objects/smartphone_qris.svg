@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <ellipse cx="200" cy="356" rx="95" ry="18" fill="#261B14" opacity="0.16"/>
+  <rect x="108" y="48" width="184" height="302" rx="28" fill="#261B14" stroke="#261B14" stroke-width="8"/>
+  <rect x="122" y="72" width="156" height="252" rx="14" fill="#FFF9EF"/>
+  <rect x="172" y="56" width="56" height="8" rx="4" fill="#5E4A3D"/>
+  <!-- Stylized QRIS matrix inside screen -->
+  <rect x="144" y="102" width="112" height="112" rx="10" fill="#F4ECDC" stroke="#261B14" stroke-width="5"/>
+  <rect x="156" y="114" width="28" height="28" rx="4" fill="none" stroke="#261B14" stroke-width="6"/>
+  <rect x="165" y="123" width="10" height="10" fill="#261B14"/>
+  <rect x="216" y="114" width="28" height="28" rx="4" fill="none" stroke="#261B14" stroke-width="6"/>
+  <rect x="225" y="123" width="10" height="10" fill="#261B14"/>
+  <rect x="156" y="174" width="28" height="28" rx="4" fill="none" stroke="#261B14" stroke-width="6"/>
+  <rect x="165" y="183" width="10" height="10" fill="#261B14"/>
+  <rect x="196" y="152" width="16" height="16" fill="#261B14"/>
+  <rect x="218" y="152" width="16" height="16" fill="#993D22"/>
+  <rect x="196" y="176" width="16" height="24" fill="#261B14"/>
+  <rect x="220" y="182" width="22" height="18" fill="#261B14"/>
+  <!-- Scan laser bar + Pay pill -->
+  <line x1="136" y1="158" x2="264" y2="158" stroke="#C92A2A" stroke-width="6" stroke-linecap="round"/>
+  <rect x="146" y="238" width="108" height="36" rx="18" fill="#2C594D"/>
+  <text x="200" y="263" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="900" fill="#FFF8EF">QRIS</text>
+  <rect x="158" y="290" width="84" height="14" rx="7" fill="#E0914D"/>
+</svg>

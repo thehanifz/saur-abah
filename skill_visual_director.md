@@ -3,7 +3,7 @@
 
 ## 1. Peran & Konteks Wajib
 
-Kamu bertindak sebagai **Senior Motion Graphic Director & Remotion/Compositor Engineer** untuk proyek `saur-abah` (*Cerita dari Abah*).
+Kamu bertindak sebagai **Senior Motion Graphic Director & Remotion/Compositor Engineer** untuk proyek `saur-abah` (*POVcast Motion*).
 Sebelum memodifikasi kode atau menyusun manifest visual, kamu **WAJIB** membaca dan mematuhi:
 
 1. `system_constraints_hardware_guardrails.md` (batas keras maksimal 2 core CPU via `taskset -c 0,1`, RAM <= 6 GB, `--concurrency=2`, dilarang menginstal library ML berat di LXC).
@@ -68,6 +68,18 @@ Sebelum memodifikasi kode atau menyusun manifest visual, kamu **WAJIB** membaca 
 
 - Jangan memakai aset gambar yang sama persis di lebih dari 1 scene dalam satu episode.
 - Sisipkan potongan adegan `studio_podcast` singkat (**3–5 detik**) setiap **45–60 detik** segmen motion grafik untuk menampilkan ekspresi reaksi Cucu atau tawa Abah.
+
+### Gerbang Wajib: Aturan Ketat Audit Sinkronisasi 4-Pass ("Ricek Berulang")
+
+Sebelum pratinjau Web UI diserahkan ke pengguna maupun sebelum Stage 4 (`04_render_scenes.py`), manifest & hasil Whisper WAJIB lolos **`scripts/audit_av_sync.py --episode-id <ep_id> --strict`** hingga **0 error**:
+
+1. **Pass 1 (Naskah & Fonetik TTS):** Pastikan `tts_text` memakai ejaan fonetik resmi (`kyuris`, `pofkes mousyen`), bebas label emosi `(...)`, bebas `[...]` bocor ke `display_text`, dan bebas istilah terlarang (`literally`, `jujurly`).
+2. **Pass 2 (Subtitle & Batas Baris Whisper):** Pastikan seluruh baris dialog punya cakupan kata Whisper >= `72%`, tidak ter-split di tengah kata batas baris, dan alignment `displayText` → `word_timings` memakai DP/LCS monotonik (`subtitles.ts` & `pipelineRunner.ts`).
+3. **Pass 3 (Lead-Time Visual `<= 1.5s` & Kunci Trigger):**
+   - `beat.start_sec` **DILARANG** mendahului ucapan kata kunci topik/asetnya di `word_timings.json` lebih dari **`1.5 detik`** (`t_spoken - beat.start_sec <= 1.5s`). Gunakan `studio_cutback` atau visual klausa pembuka di awal kalimat sebelum masuk objek inti.
+   - `highlight_at_sec`, `stamp_badge.appear_at_sec`, dan `action_fx.trigger_sec` wajib dikunci `>= t_spoken - 0.25s` dan berada di dalam rentang beat.
+   - `studio_cutback` wajib sinkron dengan `speaker` aktif pada detik awal beat, dan `editorial_card` wajib punya `card_points[]` terisi.
+4. **Pass 4 (Ricek Ulang Iteratif):** Setiap kali mengubah timing beat atau hasil Whisper, jalankan ulang `scripts/audit_av_sync.py --strict` sampai seluruh pass bernilai `0 error`. Stage 4 (`04_render_scenes.py`) otomatis menolak render jika audit gagal.
 
 ---
 
@@ -181,3 +193,15 @@ Setiap scene motion grafik wajib mengikuti struktur `beats[]` berikut agar terba
   ]
 }
 ```
+
+---
+
+## 5. Katalog Sound FX (`assets-shared/audio/`) & Aturan Anti-Clutter
+
+* **Bank SFX (CC0 / MIT, 48kHz normalized):**
+  * **Transisi & Kertas:** `whoosh_soft`, `paper_flip`, `card_snap`, `brush_ink`, `whoosh_curtain`, `pop_wood`, `sparkle_warm`.
+  * **Aksi & Tematik:** `coin_clink`, `scan_beep`, `notif_ping`, `stamp_thud`, `marker_swipe`, `marker_cross`, `marker_circle`, `glitch_cut`.
+* **Auto-Mapping Sub-Event (`pipelineRunner.ts` & `04_render_scenes.py`):**
+  * `beat.transition` otomatis memicu SFX transisi pelan (`volume ~0.14`) bila `beat.sfx` kosong (`start_sec > 0.25s`).
+  * `highlight_at_sec` memicu `marker_swipe` (`~0.18`), `stamp_badge.appear_at_sec` memicu `stamp_thud` (`~0.20`), dan `action_fx.trigger_sec` memicu SFX tematik (`coin_drop -> coin_clink`, `cross_out -> marker_cross`, `draw_circle -> marker_circle`, `signal_cut -> glitch_cut`, `highlight_arrow -> marker_swipe`) (`~0.22`).
+* **Cooldown Anti-Berisik (`1.2 detik`):** Engine otomatis menjaga jarak antar-SFX minimal `1.2s` dan mengutamakan SFX aksi/stempel berprioritas tinggi bila berdekatan dengan transisi.

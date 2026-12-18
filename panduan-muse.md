@@ -1,4 +1,4 @@
-# Panduan Wajib AI Partner (`Cerita dari Abah` / `saur-abah`)
+# Panduan Wajib AI Partner (`POVcast Motion` / `saur-abah`)
 
 Dokumen ringkas ini WAJIB dibaca dan dipatuhi oleh setiap AI partner sebelum menyentuh kode, naskah, aset, maupun mengeksekusi pipeline di `/mnt/nvme/saur-abah`.
 
@@ -6,7 +6,7 @@ Dokumen ringkas ini WAJIB dibaca dan dipatuhi oleh setiap AI partner sebelum men
 
 ## 1. 8 Dokumen & Skill Wajib Dibaca Lebih Dulu
 
-1. [DESIGN.md](DESIGN.md) — Sistem desain visual & gerak resmi (*Cerita dari Abah*: kanvas 24fps, safe area 5%, palet 4 tema, tipografi 1080p, karakter, layout, dan motion tokens).
+1. [DESIGN.md](DESIGN.md) — Sistem desain visual & gerak resmi (*POVcast Motion*: kanvas 24fps, safe area 5%, palet 4 tema, tipografi 1080p, karakter, layout, dan motion tokens).
 2. [.agents/skills/editorial-svg-motion/SKILL.md](.agents/skills/editorial-svg-motion/SKILL.md) — Aturan gerak `24fps`, transisi overlap `9f`, 6 layout 2D SVG editorial, dan larangan WebGL/`<feTurbulence>`.
 3. [system_constraints_hardware_guardrails.md](system_constraints_hardware_guardrails.md) — Batas keras CPU (2 core), RAM (<= 6 GB), dan arsitektur GPU Kaggle Dual-T4.
 4. [prd_cerita_dari_abah.md](prd_cerita_dari_abah.md) — Arsitektur 5 Stage, rasio 30% Studio Saung : 70% Motion Graphic, dan kontrak episode.
@@ -23,21 +23,24 @@ Dokumen ringkas ini WAJIB dibaca dan dipatuhi oleh setiap AI partner sebelum men
 * Selalu jalankan skrip Python/build Web Studio melalui wrapper guardrail:
   `./scripts/safe_run.sh .venv/bin/python scripts/<script>.py ...`
 * Gunakan `--engine remotion` untuk Stage 4 agar **Pratinjau Web Studio dan MP4 final 100% identik** (otomatis memakai `REMOTION_GL=egl` bila `/dev/dri/renderD128` tersedia).
-* Sebelum Stage 3/4, validasi manifest dengan:
-  `.venv/bin/python scripts/01_manifest.py --episode-id <ep_id> --strict-visual`
+* Sebelum Stage 3/4, validasi manifest & sinkronisasi dengan:
+  `.venv/bin/python scripts/01_manifest.py --episode-id <ep_id> --strict-visual --strict-sync`
+  serta gerbang wajib 4-pass ("Ricek Berulang"):
+  `.venv/bin/python scripts/audit_av_sync.py --episode-id <ep_id> --strict` (otomatis menjaga visual lead-time `<= 1.5s` dan fonetik TTS bersih sebelum Web UI & Stage 4).
 * Bila membuat perubahan kode/UI/server, jalankan tes lengkap (`pytest tests/`, `pnpm --dir studio-web run typecheck`, `pnpm --dir studio-web test`, `pnpm --dir remotion-studio exec tsc --noEmit`), build lewat `./scripts/safe_run.sh pnpm --dir studio-web run build`, lalu restart **hanya** `pm2 restart saur-abah-studio`.
 
 ### B. Naskah & Suara (Standar Muse)
 * Long-form target **14–16 scene** (`50–60 detik/scene`), **1 file WAV utuh per scene** (`audio/s01.wav..sXX.wav`), tanpa potong WAV manual; sinkronkan baris dialog & `words` menggunakan `faster-whisper` Kaggle (`scripts/align_scene_whisper.py`).
 * Voice terkunci: `Abah` = `Algenib`, `Cucu/Jang` = `Puck`, model `gemini-3.8-flash-tts`, **Temperature `1.0`**, **Filler words `OFF`**.
-* **Satu suara satu style**: kolom Style tiap karakter memakai style tetap saja (jangan menumpuk dua karakter atau mencampur emosi). Emosi & reaksi vokal ditulis di `tts_text` pakai kurung siku (`[warm]`, `[nostalgic, warm]`, `[laughs]`, `[sighs]`, `[gasps]`, `[short pause]`) plus aksen `é` (`téh`, `waé`, `éta`, `capé`). `display_text` wajib bersih tanpa tag `[...]` maupun aksen `é`.
+* **Satu suara satu style**: kolom Style tiap karakter memakai style tetap saja (jangan menumpuk dua karakter atau mencampur emosi). Emosi & reaksi vokal ditulis di `tts_text` pakai kurung siku (`[warm]`, `[nostalgic, warm]`, `[laughs]`, `[sighs]`, `[gasps]`, `[short pause]`) plus aksen `é` (`téh`, `waé`, `éta`, `capé`), dan **wajib fonetik resmi** (`QRIS` → `kyuris`, `POVcast Motion` → `pofkes mousyen`). `display_text` wajib bersih tanpa tag `[...]` maupun aksen `é`, serta bebas `literally`/`jujurly`.
 
 ### C. Visual & Generate Aset
-* Scene `studio_podcast` wajib memakai `"visual_props": {"studio_bg": "studio-saung-flat.jpg"}` dan kamera `speaker_locked`. Jangan menumpuk `> 3` scene `motion_graphic` tanpa kembali ke `studio_podcast` penuh atau menyisipkan `studio_cutback` / `pip_speaker: true`.
+* Scene `studio_podcast` kini memakai stage vektor **4-layer parallax `SaungStudioSvg`** (`AbahSvgRig` ber-iket Sunda Makutawangsa + `CucuSvgRig` + artikulasi lengan FK & 5 gimmick) secara default dengan kamera `speaker_locked` (`1.0x` wide / `1.85x` closeup), serta `studio_cutback` / `pip_speaker: true` yang sinkron. Tetap dilarang menumpuk `> 3` scene `motion_graphic` tanpa kembali ke `studio_podcast` penuh atau `studio_cutback`.
 * **Noun & Action Coverage:** Setiap kata benda/adegan konkret yang terucap di dialog wajib punya `asset_id` unik di `assets_to_generate[]` (min. 3–4 aset unik per scene motion >=45s, **tanpa mengulang aset lintas scene**).
 * **Prompt Aset Ringkas:** `STYLE_SUFFIX` & latar putih solid `#FFFFFF` sudah tersimpan **statis di [kaggle-worker/burst_kernel.py](kaggle-worker/burst_kernel.py)**. Di `assets_to_generate[]`, cukup tulis deskripsi fisik objek tunggal berbahasa Inggris secara spesifik.
 * **Variasi Layout 2D SVG & Transisi `9f` (Hemat Kaggle):** Utamakan layout editorial Remotion (`vox_collage`, `blueprint_callout`, `diagram_flow`, `map_route`, `timeline_track`, `quote_highlight`, `editorial_card`, `split_contrast`, `studio_cutback`) dengan rotasi transisi `9f` (`paper_wipe`, `zoom_through`, `card_flip_slide`, `iris_ink`, `curtain_split`), `highlight_word` stabilo pada headline, serta `frame_style: "cutout"` & `pivot`/`secondary_motion` (`bob`, `pendulum`, `steam`, `tilt_idle`). Kaggle cukup dipakai untuk ilustrasi objek/adegan organik yang sulit dibuat via SVG.
 * **Aksi & Grafik Presisi Lokal:** Jangan mengandalkan gambar statis kedap-kedip untuk aksi atau teks padat (mis. kalender). Gunakan `beats[].action_fx` (`draw_circle`, `cross_out`, `signal_cut`, `rain_drops`, `coin_drop`, `highlight_arrow`, `highlighter_swipe`) yang tersinkron `sync_keyword` ke `word_timings.json`, serta `widget: "calendar_dec_2026"` untuk kalender vektor presisi di Remotion.
+* **Katalog Sound FX & Cooldown `1.2s`:** Gunakan SFX organik terkurasi di `assets-shared/audio/` (`whoosh_soft`, `paper_flip`, `card_snap`, `brush_ink`, `whoosh_curtain`, `pop_wood`, `sparkle_warm`, `coin_clink`, `scan_beep`, `notif_ping`, `stamp_thud`, `marker_swipe`, `marker_cross`, `marker_circle`, `glitch_cut`). Engine otomatis memetakan `transition`, `highlight_at_sec`, `action_fx.trigger_sec`, dan `stamp_badge.appear_at_sec` dengan jeda anti-berisik `1.2 detik`.
 * Setelah mengunduh PNG dari Kaggle, selalu audit rasio alpha & periksa hasilnya secara visual. Jika `rembg` gagal pada objek kaca/putih atau gambar berteks acak, ganti dengan render vektor SVG→PNG transparan lokal via Chromium headless atau komposit aset lokal yang sudah ada.
 
 ### D. Operasi Kaggle
@@ -71,7 +74,7 @@ Baca 8 file panduan wajib di repo /mnt/nvme/saur-abah terlebih dahulu:
 7. skill_visual_director.md
 8. .agents/skills/kaggle-burst-operations/SKILL.md
 
-Patuhi seluruh batasan hardware (safe_run.sh, 2 core, no local ML libs, no WebGL/feTurbulence), standar suara Muse (Temperature 1.0, Satu suara satu style, tag [emosi]), aturan gerak editorial SVG (transisi 9f, 6 layout 2D baru, highlight_word), dan 5 Hukum Visual (noun/action coverage, action_fx, max 30m QUEUED reset). Jangan sentuh layanan di luar saur-abah atau bocorkan .env.
+Patuhi seluruh batasan hardware (safe_run.sh, 2 core, no local ML libs, no WebGL/feTurbulence), standar suara Muse (Temperature 1.0, Satu suara satu style, tag [emosi], fonetik kyuris/pofkes mousyen), aturan gerak editorial SVG (transisi 9f, 6 layout 2D baru, highlight_word), 5 Hukum Visual (noun/action coverage, action_fx, max 30m QUEUED reset), serta gerbang audit 4-pass (`scripts/audit_av_sync.py --strict`, visual lead-time <= 1.5s). Jangan sentuh layanan di luar saur-abah atau bocorkan .env.
 
 Tugas Anda sekarang: <tulis tugas di sini>
 ```

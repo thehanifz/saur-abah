@@ -1,4 +1,4 @@
-# Pengaturan Generate Naskah & Voice — Cerita dari Abah
+# Pengaturan Generate Naskah & Voice — POVcast Motion (`saur-abah`)
 
 Dikunci bersama Kevin, 15 Desember 2026 (uji A/B ep004). Berlaku untuk episode berikutnya sampai Kevin mengubahnya.
 
