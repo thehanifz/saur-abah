@@ -25,7 +25,8 @@ Jangan ubah pasangan suara dasar ini agar identitas karakter konsisten di seluru
 
 ## 2. Aturan Penulisan Naskah Ekspresif (Wajib Dipatuhi `agy`)
 
-1. **Panggilan & Dinamika Komunikasi 2 Arah (WAJIB KONSISTEN):**
+1. **Panggilan & Dinamika Komunikasi 2 Arah (WAJIB KONSISTEN — Rujuk `character_lock.md`):**
+   * **Kunci Karakter Penuh (`character_lock.md`):** Abah bersifat jenaka (1–2 tebak-tebakan/plesetan per scene, bukan penceramah), ahli sejarah era 1960–1990-an, dan ahli peribahasa Indonesia/Sunda; Ujang banyak ngomong & ekspresif, banyak membantah dulu sebelum diyakinkan, banyak ngeluh tapi tetap nurut, kepo akut, korban FOMO, *mindset* jalan pintas, sering salah paham peribahasa, dan perhatian diam-diam ke Abah.
    * **Abah memanggil Cucu** dengan panggilan **`Jang`** (dilarang memakai panggilan *"Ka"* atau *"Raka"* pada dialog Abah).
    * **Cucu memanggil Abah** dengan **`Bah`** atau **`Abah`**.
    * **Komunikasi General 2 Arah (Bukan Satu Arah):** Podcast ini bersifat obrolan setara dua generasi. **Abah** berbagi pengalaman hidup, sejarah, dan kearifan zaman dulu, sedangkan **Cucu (`Jang`)** juga aktif menjadi penjelas ketika topik menyentuh teknologi modern, sistem digital, atau fenomena zaman sekarang yang di luar pemahaman generasi Abah.
@@ -61,7 +62,7 @@ Jangan ubah pasangan suara dasar ini agar identitas karakter konsisten di seluru
 {
   "episode_id": "ep000_tes_mainan",
   "title": "Mainan Zaman Dulu vs Sekarang",
-  "fps": 30,
+  "fps": 24,
   "resolution": [1920, 1080],
   "scenes": [
     {

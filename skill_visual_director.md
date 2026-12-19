@@ -23,15 +23,15 @@ Sebelum memodifikasi kode atau menyusun manifest visual, kamu **WAJIB** membaca 
 - Setiap frame pada motion grafik harus memiliki gerak kontinu halus (*continuous micro-motion*: drift kamera `scale 1.00 -> 1.04` atau parallax latar `paper_warm.png` / `dark_editorial.png`) agar tidak pernah ada frame mati.
 - Transisi antar-beat wajib cepat dan *snappy* (**9 frame** / `0.375 detik` pada `24fps`) memakai `BeatTransitionLayer` (layer visual saja, jangan duplikasikan `<Audio>` atau subtitle) dan dirotasi antar-beat: `paper_wipe`, `zoom_through`, `card_flip_slide`, `iris_ink`, `curtain_split`.
 
-### Hukum 2: Dekomposisi Komponen Objek Lokal (*Modular Assembly*)
+### Hukum 2: Desain Full 2D SVG Lokal & Dekomposisi Komponen (*Modular Assembly*)
 
-- Model difusi (SDXL/Flux di `kaggle-worker/burst_kernel.py`) tidak memahami rakitan kerajinan/mainan lokal Indonesia secara utuh (contoh: mobil dari kulit jeruk bali & sandal jepit).
-- **ATURAN KERAS:** Dilarang menulis satu prompt gambar gabungan untuk objek rakitan/kompleks. Pecah menjadi **aset komponen atomik terpisah** di `assets_to_generate[]` dengan latar putih solid (`#FFFFFF`) dan `remove_bg: true`, lalu rakit komponen tersebut menggunakan animasi keyframe/spring di Remotion & `fast_compositor.py`.
-- **Format Prompt Aset `kaggle-worker` (Cukup Inti Objek Visual):**
-  `STYLE_SUFFIX` (gaya vektor flat 2D & latar putih solid `#FFFFFF`) kini disimpan **statis di `kaggle-worker/burst_kernel.py`**. Pada `assets_to_generate[]`, cukup tulis deskripsi fisik objek tunggal yang konkret dan jelas dalam Bahasa Inggris (misal: `"stone entrance steps and modest arched doorway of a village mosque"`). Kernel otomatis menggabungkannya dengan style standar.
+- **Jalur Utama Full SVG & Motion (Tanpa Wajib Generate Gambar Kaggle):** Alur standar `saur-abah` mengutamakan aset vektor SVG lokal (`episodes/<ep_id>/assets/<asset_id>.svg` dan `assets-shared/objects/<asset_id>.svg`) dipadukan dengan komponen widget/motion SVG di Remotion, dengan `"assets_to_generate": []`.
+- **Kaggle Bersifat Situasional:** Hanya isi `assets_to_generate[]` jika memang dibutuhkan ilustrasi raster organik yang sulit dibuat via SVG lokal. Model difusi (SDXL/Flux di `kaggle-worker/burst_kernel.py`) tidak memahami rakitan kerajinan/mainan lokal Indonesia secara utuh (contoh: mobil dari kulit jeruk bali & sandal jepit), sehingga bila memakai Kaggle:
+  - **ATURAN KERAS:** Dilarang menulis satu prompt gambar gabungan untuk objek rakitan/kompleks. Pecah menjadi **aset komponen atomik terpisah** di `assets_to_generate[]` dengan latar putih solid (`#FFFFFF`) dan `remove_bg: true`, lalu rakit komponen tersebut menggunakan animasi keyframe/spring di Remotion & `fast_compositor.py`.
+  - **Format Prompt Aset `kaggle-worker` (Cukup Inti Objek Visual):** `STYLE_SUFFIX` (gaya vektor flat 2D & latar putih solid `#FFFFFF`) kini disimpan **statis di `kaggle-worker/burst_kernel.py`**. Pada `assets_to_generate[]`, cukup tulis deskripsi fisik objek tunggal yang konkret dan jelas dalam Bahasa Inggris (misal: `"stone entrance steps and modest arched doorway of a village mosque"`). Kernel otomatis menggabungkannya dengan style standar.
 - **Ekstraksi Benda & Aksi Wajib (*Noun & Action Coverage*):**
-  - Setiap benda konkret atau adegan penting yang disebut eksplisit dalam dialog **WAJIB dibuatkan `asset_id` unik** (target minimal **3–4 aset unik per scene `motion_graphic`** durasi >= 45s). **DILARANG** mengganti benda spesifik dengan objek lain yang tidak nyambung.
-  - Aksi visual langsung (*dilingkari, dicoret, putus, hujan, koin masuk, panah penunjuk*) wajib dianimasikan di `VisualBeatsScene.tsx` lewat `beats[].action_fx` (`draw_circle`, `cross_out`, `signal_cut`, `rain_drops`, `coin_drop`, `highlight_arrow`) + `sync_keyword` agar sinkron dengan `word_timings.json`.
+  - Setiap benda konkret atau adegan penting yang disebut eksplisit dalam dialog **WAJIB dibuatkan `asset_id` unik** (target minimal **3–4 aset unik per scene `motion_graphic`** durasi >= 45s) sebagai file SVG lokal di `assets/<asset_id>.svg` / `assets-shared/objects/<asset_id>.svg` (atau `assets_to_generate[]` bila situasional memakai Kaggle). **DILARANG** mengganti benda spesifik dengan objek lain yang tidak nyambung.
+  - Aksi visual langsung (*dilingkari, dicoret, putus, hujan, koin masuk, panah penunjuk*) wajib dianimasikan di `VisualBeatsScene.tsx` lewat `beats[].action_fx` (`draw_circle`, `cross_out`, `signal_cut`, `rain_drops`, `coin_drop`, `highlight_arrow`, `highlighter_swipe`) + `sync_keyword` agar sinkron dengan `word_timings.json`.
   - Untuk objek berbasis angka/teks presisi seperti **Kalender Dinding** (`kalender_dinding_kertas` / `widget: "calendar_dec_2026"`), gunakan komponen vektor SVG presisi Remotion agar tanggalnya tajam terbaca & lingkaran merah jatuh tepat pada tanggalnya.
 
 ### Hukum 3: Visualisasi Informasi Nyata (Dilarang Mengarang Persentase)
@@ -83,22 +83,22 @@ Sebelum pratinjau Web UI diserahkan ke pengguna maupun sebelum Stage 4 (`04_rend
 
 ---
 
-## 3. Aturan Rigging & Kamera Studio (`StudioPodcastScene` & `fast_compositor.py`)
+## 3. Aturan Rigging & Kamera Studio (`StudioPodcastScene` & `SaungStudioSvg`)
 
-Manfaatkan aset berlapis yang sudah ada di `assets-shared/characters/{abah,cucu}/` (`body.png`, `head.png`, `eyes_open.png`, `eyes_closed.png`, `mouth_A..X.png`) dan `assets-shared/studio/layout.json`:
+Scene `studio_podcast` secara default memakai stage vektor **4-layer parallax `SaungStudioSvg`** (`AbahSvgRig` ber-iket Sunda Makutawangsa + `CucuSvgRig` + artikulasi lengan FK `rest`/`explain`/`sip_tea`/`wave`/`thumbs_up`), dengan fallback aset PNG berlapis (`assets-shared/characters/{abah,cucu}/` dan `assets-shared/studio/layout.json`) untuk `fast_compositor.py`:
 
 1. **Kamera Terkunci ke Pembicara Aktif (*Speaker-Locked Framing*):**
-   - Potong framing kamera secara dinamis mengikuti pergantian `speaker` pada setiap baris dialog di scene studio:
-     - `speaker == "cucu"` -> `camera: "closeup_cucu"` (zoom halus `1.18x` ke posisi Cucu di `layout.json`).
-     - `speaker == "abah"` -> `camera: "closeup_abah"` (zoom halus `1.18x` ke posisi Abah di `layout.json`).
-     - Jeda antar-pembicara (`> 0.6s`) atau pembukaan scene -> `camera: "wide"`.
+   - Potong framing kamera secara dinamis mengikuti pergantian `speaker` pada setiap baris dialog di scene studio (`24fps`, ease `9f`):
+     - `speaker == "cucu"` -> `camera: "closeup_cucu"` (`1.85x` di `SaungStudioSvg` / `1.18x` di fallback PNG).
+     - `speaker == "abah"` -> `camera: "closeup_abah"` (`1.85x` di `SaungStudioSvg` / `1.18x` di fallback PNG).
+     - Jeda antar-pembicara (`> 0.6s`) atau pembukaan scene -> `camera: "wide"` (`1.0x`).
    - **DILARANG** mengarahkan kamera *close-up* ke wajah karakter yang sedang diam selama karakter lain berbicara.
 2. **Animasi Hidup Prosedural (Zero-GPU):**
-   - **Kedipan Mata (*Auto-Blink*):** Ganti `eyes_open.png` menjadi `eyes_closed.png` selama **4 frame** setiap `105` frame (Abah) dan `90` frame (Cucu) dengan offset fase berbeda agar tidak berkedip bersamaan.
+   - **Kedipan Mata (*Auto-Blink*):** Kedipan prosedural selama **4 frame** setiap `105` frame (Abah) dan `90` frame (Cucu) dengan offset fase berbeda agar tidak berkedip bersamaan.
    - **Anggukan & Napas (*Micro-Motion*):**
-     - Saat karakter sedang berbicara (`isSpeaking == true`): rotasi `head.png` sebesar `Math.sin(frame * 0.42) * 2.0` derajat pada titik poros leher (`transformOrigin: "50% 85%"`).
-     - Saat karakter diam mendengarkan (`isSpeaking == false`): gerak napas halus pada `body.png` dan `head.png` sebesar `Math.sin(frame * 0.12) * 2.5` piksel vertikal.
-   - **Tutup Mulut saat Selesai Bicara:** Pastikan viseme kembali ke `mouth_X.png` (mulut tertutup santai) segera setelah `end_sec` baris dialog berakhir.
+     - Saat karakter sedang berbicara (`isSpeaking == true`): anggukan kepala halus `Math.sin(frame * 0.42) * 2.0` derajat pada poros leher (`transformOrigin: "50% 85%"`).
+     - Saat karakter diam mendengarkan (`isSpeaking == false`): gerak napas halus sebesar `Math.sin(frame * 0.12) * 2.5` piksel vertikal.
+   - **Tutup Mulut saat Selesai Bicara:** Pastikan viseme kembali ke mulut tertutup (`mouth_X`) segera setelah `end_sec` baris dialog berakhir.
 
 ---
 
