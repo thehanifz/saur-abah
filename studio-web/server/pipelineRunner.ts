@@ -1305,7 +1305,7 @@ export function approveDraftScript({
   assets_to_generate?: Array<Record<string, any>>;
   resolution?: [number, number];
 }): { episodeId: string; manifest: Record<string, any> } {
-  const cleanTitle = String(title || '').trim() || 'Cerita Baru dari Abah';
+  const cleanTitle = String(title || '').trim() || 'POVcast Motion — Draf Baru';
   const episodeId = generateUniqueEpisodeId(cleanTitle);
   const epDir = path.join(EPISODES_DIR, episodeId);
   fs.mkdirSync(epDir, { recursive: true });

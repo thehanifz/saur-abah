@@ -45,3 +45,8 @@ description: Panduan gerak, komposisi 2D SVG/CSS, dan anti-monoton untuk scene m
 - **Blueprint / Diagram (`diagram_flow`, `blueprint_callout`):** Garis konstruksi `2px` dashed + titik simpul (`circle r=4`) + panah tergambar via `strokeDashoffset`.
 - **Map & Timeline (`map_route`, `timeline_track`):** Jalur perjalanan atau kronologi tahun digerakkan via progres `strokeDashoffset` + penanda aktif yang *pulse* halus.
 - **Quote Highlight (`quote_highlight`):** Kartu kutipan editorial besar dengan aksen tanda kutip tinta, highlight kata kunci, dan stempel waktu/konteks.
+
+## 5. Rigging & Gimmick Karakter `SaungStudioSvg`
+- **Rig Studio Vektor (`StudioPodcastScene.tsx` & `SaungStudioSvg.tsx`):** Memakai 4-layer parallax dengan `AbahSvgRig` (iket Sunda Makutawangsa + pangsi cokelat) & `CucuSvgRig` (kaus sage + overshirt ochre) serta artikulasi lengan FK via `articulatedArm.tsx`.
+- **Gimmick & Kamera:** Tiap baris dialog dapat menyertakan `gimmick` (`"rest"`, `"explain"`, `"sip_tea"`, `"wave"`, `"thumbs_up"`) dan `camera_focus` (`"auto"`, `"wide"`, `"closeup_abah"`, `"closeup_cucu"`), selaras dengan pembawaan karakter di `character_lock.md` (Abah jenaka lewat tebak-tebakan/plesetan & peribahasa; Ujang ekspresif, membantah-lalu-nurut, dan perhatian diam-diam ke Abah).
+- **Mode Vertikal `9:16` (`1080×1920`):** Pada `isVertical`, kamera studio menahan `closeup_abah`/`closeup_cucu` (`zoom 1.38x`, `panX ±660`) termasuk saat jeda antar-dialog (tidak kembali ke `wide` agar kedua karakter tidak terpotong `slice`). Di `VisualBeatsScene` dan widget vertikal, jaga kontainer konten di `bottom: 380` (`note` `360`) di atas subtitle (`SAFE_AREA.verticalBottom: 260`).

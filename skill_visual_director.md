@@ -10,7 +10,8 @@ Sebelum memodifikasi kode atau menyusun manifest visual, kamu **WAJIB** membaca 
 2. `DESIGN.md` (kanvas `1920x1080` & `1080x1920` @ **24fps**, safe area 5%, 4 tema palet, skala tipografi, token gerak).
 3. `.agents/skills/editorial-svg-motion/SKILL.md` (kurva `spring`, transisi overlap `9f`, aturan anti-teks polos & 2D SVG ringan tanpa WebGL/`<feTurbulence>`).
 4. `prd_cerita_dari_abah.md` (rasio visual 30% Studio Podcast : 70% Motion Grafik).
-5. `skill_voice_director_tts.md` (sinkronisasi durasi audio & timestamp per baris dialog dari `audio/audio_manifest.json`).
+5. `character_lock.md` (kunci karakter Abah & Ujang/Cucu, termasuk ekspresi, bantahan, dan pantangan dialog).
+6. `skill_voice_director_tts.md` (sinkronisasi durasi audio & timestamp per baris dialog dari `audio/audio_manifest.json`).
 
 ---
 
@@ -88,10 +89,11 @@ Sebelum pratinjau Web UI diserahkan ke pengguna maupun sebelum Stage 4 (`04_rend
 Scene `studio_podcast` secara default memakai stage vektor **4-layer parallax `SaungStudioSvg`** (`AbahSvgRig` ber-iket Sunda Makutawangsa + `CucuSvgRig` + artikulasi lengan FK `rest`/`explain`/`sip_tea`/`wave`/`thumbs_up`), dengan fallback aset PNG berlapis (`assets-shared/characters/{abah,cucu}/` dan `assets-shared/studio/layout.json`) untuk `fast_compositor.py`:
 
 1. **Kamera Terkunci ke Pembicara Aktif (*Speaker-Locked Framing*):**
-   - Potong framing kamera secara dinamis mengikuti pergantian `speaker` pada setiap baris dialog di scene studio (`24fps`, ease `9f`):
+   - **Landscape `16:9` (`1920×1080`):** Potong framing kamera secara dinamis mengikuti pergantian `speaker` pada setiap baris dialog (`24fps`, ease `9f`):
      - `speaker == "cucu"` -> `camera: "closeup_cucu"` (`1.85x` di `SaungStudioSvg` / `1.18x` di fallback PNG).
      - `speaker == "abah"` -> `camera: "closeup_abah"` (`1.85x` di `SaungStudioSvg` / `1.18x` di fallback PNG).
      - Jeda antar-pembicara (`> 0.6s`) atau pembukaan scene -> `camera: "wide"` (`1.0x`).
+   - **Vertikal `9:16` (`1080×1920`):** `closeup_abah`/`closeup_cucu` memakai `zoom 1.38x` (`panX ±660`). Saat jeda antar-dialog, kamera tetap menahan closeup pembicara aktif/terdekat (tidak kembali ke `wide` karena `preserveAspectRatio="xMidYMid slice"` akan memotong kedua karakter keluar layar).
    - **DILARANG** mengarahkan kamera *close-up* ke wajah karakter yang sedang diam selama karakter lain berbicara.
 2. **Animasi Hidup Prosedural (Zero-GPU):**
    - **Kedipan Mata (*Auto-Blink*):** Kedipan prosedural selama **4 frame** setiap `105` frame (Abah) dan `90` frame (Cucu) dengan offset fase berbeda agar tidak berkedip bersamaan.

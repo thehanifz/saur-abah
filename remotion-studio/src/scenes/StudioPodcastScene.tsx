@@ -7,6 +7,7 @@ import {
   useVideoConfig,
 } from 'remotion';
 import {
+  buildSaungInputAt,
   SaungStudioSvg,
   type StudioCameraPreset,
 } from '../components/studio/SaungStudioSvg';
@@ -80,6 +81,11 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
     if (isVertical) {
       const active = segments.find((s) => tSec >= s.startSec && tSec <= s.endSec);
       if (active) return active.speaker === 'abah' ? 'closeup_abah' : 'closeup_cucu';
+      const upcomingOrPrev =
+        segments.find((s) => s.startSec >= tSec) ?? segments[segments.length - 1];
+      if (upcomingOrPrev) {
+        return upcomingOrPrev.speaker === 'abah' ? 'closeup_abah' : 'closeup_cucu';
+      }
       return 'wide';
     }
     return getTargetCameraAt(segments, tSec, camera, camera_mode);
@@ -112,6 +118,8 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
     activeSegment?.speaker === 'cucu'
       ? getActiveViseme(activeSegment.visemes, currentSec - activeSegment.startSec)
       : 'X';
+
+  const inputAt = buildSaungInputAt(segments);
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#1d1410', overflow: 'hidden' }}>
@@ -169,6 +177,7 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
             emotion: activeSegment?.speaker === 'cucu' ? activeSegment.emotion : 'warm',
             gimmick: activeSegment?.speaker === 'cucu' ? activeSegment.gimmick : undefined,
           }}
+          inputAt={inputAt}
           idPrefix="studio"
         />
       </div>

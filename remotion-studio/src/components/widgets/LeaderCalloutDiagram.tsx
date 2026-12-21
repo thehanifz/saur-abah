@@ -44,6 +44,32 @@ export const LeaderCalloutDiagram: React.FC<LeaderCalloutDiagramProps> = ({
           { label: 'Detail Struktur', anchor_x: cx + 70, anchor_y: cy + 35, side: 'right' },
         ];
 
+  const resolvePoints = (c: BeatCallout, idx: number) => {
+    const side = c.side ?? (idx % 2 === 0 ? 'left' : 'right');
+    let ax: number;
+    let ay: number;
+    if (isVertical) {
+      // Normalize landscape-authored coordinates (1920x1080) cleanly around vertical center
+      const rawX = c.anchor_x > 1 ? cx + (c.anchor_x - 960) * 0.42 : cx + (side === 'left' ? -75 : 75);
+      const rawY = c.anchor_y > 1 ? cy + (c.anchor_y - 540) * 0.72 : cy + (idx - 1) * 55;
+      ax = Math.max(250, Math.min(width - 250, rawX));
+      ay = Math.max(330, Math.min(height - 420, rawY));
+    } else {
+      ax = c.anchor_x > 1 && c.anchor_x < width ? c.anchor_x : cx + (side === 'left' ? -75 : 75);
+      ay = c.anchor_y > 1 && c.anchor_y < height ? c.anchor_y : cy + (idx - 1) * 55;
+    }
+    const elbowX = side === 'left' ? ax - (isVertical ? 48 : 110) : ax + (isVertical ? 48 : 110);
+    const endX = Math.max(
+      isVertical ? 230 : 290,
+      Math.min(
+        width - (isVertical ? 230 : 290),
+        side === 'left' ? elbowX - (isVertical ? 56 : 140) : elbowX + (isVertical ? 56 : 140)
+      )
+    );
+    const endY = Math.max(320, Math.min(height - (isVertical ? 400 : 190), ay + (idx % 2 === 0 ? -36 : 36)));
+    return { side, ax, ay, elbowX, endX, endY };
+  };
+
   return (
     <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
       {/* Center visual object */}
@@ -69,25 +95,12 @@ export const LeaderCalloutDiagram: React.FC<LeaderCalloutDiagramProps> = ({
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
       >
         {fallbackCallouts.slice(0, 4).map((c, idx) => {
-          const side = c.side ?? (idx % 2 === 0 ? 'left' : 'right');
           const delayFrames =
             typeof c.appear_at_sec === 'number'
               ? Math.max(0, Math.round((c.appear_at_sec - beatStartSec) * fps))
               : idx * STAGGER_STEP_FRAMES + 4;
           const prog = snappySpring(beatFrame, fps, delayFrames);
-
-          const ax =
-            c.anchor_x > 1 && c.anchor_x < width
-              ? c.anchor_x
-              : cx + (side === 'left' ? -75 : 75);
-          const ay =
-            c.anchor_y > 1 && c.anchor_y < height
-              ? c.anchor_y
-              : cy + (idx - 1) * 55;
-
-          const elbowX = side === 'left' ? ax - (isVertical ? 54 : 110) : ax + (isVertical ? 54 : 110);
-          const endX = side === 'left' ? elbowX - (isVertical ? 70 : 140) : elbowX + (isVertical ? 70 : 140);
-          const endY = ay + (idx % 2 === 0 ? -36 : 36);
+          const { ax, ay, elbowX, endX, endY } = resolvePoints(c, idx);
           const pathLen = 420;
           const dashOffset = pathLen * (1 - prog);
 
@@ -111,23 +124,13 @@ export const LeaderCalloutDiagram: React.FC<LeaderCalloutDiagramProps> = ({
 
       {/* Callout pills */}
       {fallbackCallouts.slice(0, 4).map((c, idx) => {
-        const side = c.side ?? (idx % 2 === 0 ? 'left' : 'right');
         const delayFrames =
           typeof c.appear_at_sec === 'number'
             ? Math.max(0, Math.round((c.appear_at_sec - beatStartSec) * fps))
             : idx * STAGGER_STEP_FRAMES + 4;
         const prog = snappySpring(beatFrame, fps, delayFrames);
-        const ax =
-          c.anchor_x > 1 && c.anchor_x < width
-            ? c.anchor_x
-            : cx + (side === 'left' ? -75 : 75);
-        const ay =
-          c.anchor_y > 1 && c.anchor_y < height
-            ? c.anchor_y
-            : cy + (idx - 1) * 55;
-        const elbowX = side === 'left' ? ax - (isVertical ? 54 : 110) : ax + (isVertical ? 54 : 110);
-        const endX = side === 'left' ? elbowX - (isVertical ? 70 : 140) : elbowX + (isVertical ? 70 : 140);
-        const endY = ay + (idx % 2 === 0 ? -36 : 36);
+        const { side, endX, endY } = resolvePoints(c, idx);
+        const pillMaxW = isVertical ? 210 : 280;
         const visible = typeof c.appear_at_sec === 'number' ? currentSec >= c.appear_at_sec - 0.1 : true;
 
         return (
@@ -135,11 +138,11 @@ export const LeaderCalloutDiagram: React.FC<LeaderCalloutDiagramProps> = ({
             key={idx}
             style={{
               position: 'absolute',
-              left: Math.max(40, Math.min(width - 280, side === 'left' ? endX - 240 : endX + 10)),
+              left: Math.max(36, Math.min(width - pillMaxW - 36, side === 'left' ? endX - pillMaxW : endX + 10)),
               top: endY,
               transform: `translateY(-50%) scale(${interpolate(prog, [0, 1], [0.85, 1]).toFixed(3)})`,
               opacity: visible ? prog : 0,
-              maxWidth: isVertical ? 230 : 280,
+              maxWidth: pillMaxW,
               padding: '9px 18px',
               borderRadius: 14,
               backgroundColor: palette.cardBg,

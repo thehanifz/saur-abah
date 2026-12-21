@@ -1,13 +1,15 @@
 # PRD: POVcast Motion (`saur-abah`) — Hybrid AI Podcast Motion Graphic Pipeline
 
 ## 1. Ringkasan Produk
-Sistem produksi semi-otomatis untuk membuat video YouTube long-form (**14–16 scene @ 50–60 detik**, 1080p **24fps**, rasio 16:9, mengikuti standar Muse di `pengaturan_generate_naskah_dan_voice.md` dan kunci karakter di `character_lock.md`) dengan konsep podcast animasi 2D bergaya obrolan hangat di **Saung** antara dua karakter tetap:
+Sistem produksi semi-otomatis untuk membuat video YouTube long-form (**10–16 scene @ 35–60 detik**, 1080p **24fps**, rasio 16:9) maupun Short vertikal (**4–6 scene @ 25–40 detik, total 2–3 menit**, `1080×1920` **24fps**, rasio 9:16), mengikuti standar Muse di `pengaturan_generate_naskah_dan_voice.md` dan kunci karakter di `character_lock.md` dengan konsep podcast animasi 2D bergaya obrolan hangat di **Saung** antara dua karakter tetap:
 - **Abah (70-an):** Tetua Sunda yang tenang, hangat, jenaka, ahli sejarah (era 1960–1990-an), dan ahli peribahasa Indonesia maupun paribasa Sunda (memakai iket Sunda Makutawangsa & baju pangsi cokelat), memanggil cucunya **"Jang"**, memakai ~15–25% kosakata/partikel Sunda akrab (*mah, teh, atuh, da, pisan, wae, geuning*), sambil menjaga penjelasan inti tetap dalam Bahasa Indonesia nasional. Sesekali melempar 1–2 tebak-tebakan jenaka atau plesetan kata per scene (bukan kaku seperti dosen/penceramah). Voice: **Algenib** (Temperature `1.0`, aturan *Satu suara satu style*).
 - **Ujang / Cucu (20-an):** Co-host akrab, ekspresif, banyak ngomong & banyak membantah dengan logika anak zaman sekarang sebelum diyakinkan (banyak ngeluh tapi tetap nurut di akhir segmen), memanggil kakeknya **"Bah" / "Abah"**, bergaya anak muda Bandung ringan (~10% partikel Sunda dalam 75–85% Bahasa Indonesia santai). Mematuhi 5 lapisan pelengkap `character_lock.md` (kepo akut, FOMO/*chronically online*, *mindset* jalan pintas, respons emosional natural/salah paham peribahasa tanpa label *"jokes bapak-bapak"*, dan perhatian diam-diam ke Abah), serta aktif menjelaskan teknologi/sistem modern. Voice: **Puck** (Temperature `1.0`, aturan *Satu suara satu style*).
 
 ### Dinamika Opening & Rasio Visual Wajib (Anti-Monoton & Aman Monetisasi)
-- **Opening Scene 1 (`s01`) Wajib Basa-Basi & Bercanda Hangat:** Dilarang langsung menanyakan inti topik di awal Scene 1; buka obrolan dengan selingan bercanda dan basa-basi hangat di Saung sebelum masuk ke pokok cerita.
-- **30% Adegan Studio Podcast (`SaungStudioSvg` 4-Layer Parallax SVG):** Kamera `speaker_locked` (`1.0x` wide, `1.85x` closeup Abah/Cucu), animasi mulut 2D via Rhubarb Lip Sync, kedipan mata prosedural, anggukan kepala, dan artikulasi lengan FK (`rest`, `explain`, `sip_tea`, `wave`, `thumbs_up`).
+- **Opening Scene 1 (`s01`) per Format:**
+  - **Long-Form `16:9`:** Wajib basa-basi & bercanda hangat di Saung terlebih dahulu sebelum masuk inti topik.
+  - **Short `9:16` (`2–3 menit`, `±220–300 kata`):** Dilarang basa-basi di `s01` (`scene_role: "hook"`); baris pertama wajib langsung memicu konflik/hook dalam 3 detik pertama.
+- **30% Adegan Studio Podcast (`SaungStudioSvg` 4-Layer Parallax SVG):** Kamera `speaker_locked` (`16:9`: `1.0x` wide / `1.85x` closeup Abah/Cucu; `9:16`: `1.38x` closeup tanpa kembali ke `wide` kosong saat jeda), animasi mulut 2D via Rhubarb Lip Sync, kedipan mata prosedural, anggukan kepala, dan artikulasi lengan FK (`rest`, `explain`, `sip_tea`, `wave`, `thumbs_up`).
 - **70% Cutaway Motion Grafik (Full 2D SVG Lokal + Remotion):** Visualisasi penjelasan berbasis *Visual Beats* (**10–12 beats/scene @ 4–5 detik**, masing-masing `2.0–5.5 detik`) berisi aset SVG lokal (`episodes/<ep_id>/assets/*.svg` & `assets-shared/objects/*.svg`), 8 widget editorial SVG Remotion (`HighlighterHeadline`, `PaperCutoutFrame`, `LeaderCalloutDiagram`, `CauseEffectFlow`, `MapRouteWidget`, `TimelineTrackWidget`, `QuoteHighlightCard`, `CalendarDec2026SVG`), `action_fx`, transisi `9f`, dan subtitle DP/LCS anti-spoiler yang tersinkron kata via `faster-whisper` / estimasi audio.
 
 ---
@@ -132,9 +134,10 @@ Pipeline harus idempoten (bisa dilanjutkan dari tahap terakhir jika terputus via
 
 ## 6. Struktur Direktori Proyek
 ```text
-abah-studio/
-├── PRD.md                    # Dokumen ini
-├── CONSTRAINTS.md            # Guardrail hardware & aturan wajib agy
+saur-abah/
+├── prd_cerita_dari_abah.md   # Dokumen ini
+├── system_constraints_hardware_guardrails.md  # Guardrail hardware & aturan wajib agy
+├── character_lock.md         # Kunci karakter Abah & Ujang/Cucu
 ├── scripts/
 │   ├── safe_run.sh           # Wrapper wajib taskset (2 core) + nice + RAM check
 │   ├── 01_manifest.py

@@ -64,7 +64,7 @@ motion:
   beat-min: 48f    # 2.0s at 24fps (from code: scripts/01_manifest.py)
   beat-max: 132f   # 5.5s at 24fps (from code: scripts/01_manifest.py)
   transition-snappy: 9f  # 0.375s at 24fps (from code: StudioPodcastScene.tsx)
-  spring-snappy: { damping: 16, stiffness: 180 }
+  spring-snappy: { damping: 18, stiffness: 200, mass: 0.9 }
   stagger: 4f      # 0.167s between sibling elements (from code: VisualBeatsScene.tsx)
 ---
 
@@ -75,9 +75,8 @@ motion:
 ## Canvas and Safe Area
 
 - **Landscape (Long-Form, `from code`):** `1920×1080` at `24 fps` (`remotion-studio/src/Root.tsx`, `ep004` manifest).
-- **Vertical (Shorts, `from code`):** `1080×1920` at `24 fps` (`studio-web/server/acp/acpManager.ts`).
-- **Safe Area (`5%`, `from code` tokens):** Keep headlines, badges, progress bars, and subtitles inside `96px` horizontal and `54px` vertical margins on `1920×1080` (for `1080×1920`, keep bottom `15%` clear and headlines away from top/right platform chrome).
-- **Document Mismatch Flag:** Older `skill_visual_director.md` prose mentions `30fps` in transition timing examples, whereas `Root.tsx` and manifests render at `24 fps`. Always compute frames at `24 fps`.
+- **Vertical (Shorts 2–3m, `from code`):** `1080×1920` at `24 fps` (`studio-web/server/acp/acpManager.ts`), 4–6 scenes (~220–300 words total).
+- **Safe Area (`5%`, `from code` tokens):** Keep headlines, badges, progress bars, and subtitles inside `96px` horizontal and `54px` vertical margins on `1920×1080`. On `1080×1920`, subtitles sit at `SAFE_AREA.verticalBottom: 260px` (`~13.5%` clear of platform caption/controls), vertical cards/widgets sit at `top: 310..320` and `bottom: 380` (`note` at `bottom: 360`), `MiniHostPip` is `148×148` (`right` header inset `204`), and vertical `stamp_badge` sits at `top: 225/235, right: 48` (`28px`).
 
 ## Colors and Themes
 
@@ -86,7 +85,7 @@ motion:
 - **`sage_nostalgia` (`from code` + calibrated):** Soft tea-garden sage (`#E5ECDC`) with ink `#1F2B24`, accent `#2C594D`, and layered curved village hills. Fits outdoor village, childhood, and serene reflection scenes.
 - **`sunset_sepia` (`from code` + calibrated):** Late-afternoon amber-peach (`#F2D5B7`) with ink `#2B1A12`, accent `#8A391E`, glowing sun disk, and dusk hills. Fits memories, waiting, afternoon travel, and emotional beats.
 - **`dark_editorial` (`from code` + calibrated):** Deep forest charcoal (`#19221F`) with warm cream ink `#F7EFE2`, drafting blueprint grid, and amber highlight `#E0914D`. Fits serious contrasts, urgent stories (telegrams), night settings, and key takeaways.
-- **Studio Backdrop (`estimated` from `studio-saung-flat.jpg`):** Warm bamboo amber `#D7A36B`, foliage sage `#7FA468`, lantern glow `#FFD875`, dark timber outline `#6F4329`.
+- **Studio Backdrop (`from code`: `SaungBackdropLayers.tsx`):** Bright warm bamboo weave `#E6C48E`, foliage green `#7DB544`, pastel sunset sky (`#6F93C4` → `#F2A980` → `#FFE8A8`) with soft light shafts & vignette, wood table `#B27A45`, dark timber outline `#2B1D12`.
 - **Contrast Rule:** Body/headline ink must maintain `>= 7:1` against card/canvas fills; kicker pills maintain `>= 6:1`; subtitles render `#FAF4EA` over `rgba(16, 11, 8, 0.90)` (`> 14:1`).
 
 ## Typography
@@ -107,34 +106,46 @@ motion:
 
 ## Characters
 
-- **Abah (`from code`: `AbahSvgRig.tsx`):** 75-year-old Sundanese-Indonesian grandfather; terracotta-brown Sundanese koko/pangsi shirt (`#6E472B`, collar `#EFE3D3`), dark Sundanese **Makutawangsa / iket kepala** (`#26201D` with gold batik trim `#C99B52` & side knot), round glasses with lens shine, thick white eyebrows & mustache; seated 3/4 facing right (`translate(465, 595)` inside `SaungStudioSvg`, camera closeup `pan [430, 35] zoom 1.85x`). Articulated FK arm supports `rest`, `explain`, `sip_tea`, `wave`, `thumbs_up`. Speak rules live in `skill_voice_director_tts.md`.
-- **Cucu / Jang (`from code`: `CucuSvgRig.tsx`):** Early-20s co-host; sage-green tee (`#3D6B52`) with open warm-ochre overshirt (`#B87D4B`), dark jambul hair; seated 3/4 facing left (`translate(1455, 600)` inside `SaungStudioSvg`, camera closeup `pan [-430, 35] zoom 1.85x`).
+- **Abah (`from code`: `AbahSvgRig.tsx`):** 75-year-old Sundanese-Indonesian grandfather; cream Sundanese koko/pangsi shirt (`#E8DCC4`, collar `#9C7B52`, cuff `#BFA77E`), dark Sundanese **Makutawangsa / iket kepala** (`#26201D` with gold batik trim `#C99B52` & side knot), round glasses with lens shine, thick white eyebrows & mustache; seated 3/4 facing right (`translate(465, 595)` inside `SaungStudioSvg`, camera closeup `pan [430, 35] zoom 1.85x`). Articulated FK arm supports `rest`, `explain`, `sip_tea`, `wave`, `thumbs_up` with 12-frame deterministic pose blending. Speak rules live in `skill_voice_director_tts.md`.
+- **Cucu / Jang (`from code`: `CucuSvgRig.tsx`):** Early-20s co-host; warm cream tee (`#F1E6D0`) with open slate-blue overshirt (`#4C7C93`, cuff `#3B6377`), dark jambul hair; seated 3/4 facing left (`translate(1455, 600)` inside `SaungStudioSvg`, camera closeup `pan [-430, 35] zoom 1.85x`).
 
 ## Scene Layouts
 
 Exact schema enum values (`scripts/pipeline_common.py`, `remotion-studio/src/types.ts`):
-- **`studio_podcast` (`StudioPodcastScene.tsx` / `SaungStudioSvg.tsx`):** 4-layer parallax pure-SVG bamboo saung (`0.28x` sunset rice fields, `0.94x` 1-point perspective bamboo saung, `1.00x` rattan chairs + articulated `AbahSvgRig`/`CucuSvgRig`, `1.07x` wood table + boom mics + gorengan + steaming tea), speaker-locked `9f` camera (`1.0x` wide / `1.85x` closeup), Rhubarb lip-sync, eye blink, and FK arm gimmicks. Required at opening, closing, and every 2–3 motion scenes.
+- **`studio_podcast` (`StudioPodcastScene.tsx` / `SaungStudioSvg.tsx`):** 4-layer parallax pure-SVG bamboo saung (`0.28x` sunset rice fields, `0.94x` 1-point perspective bamboo saung, `1.00x` rattan chairs + articulated `AbahSvgRig`/`CucuSvgRig`, `1.07x` wood table + boom mics + gorengan + steaming tea), speaker-locked `9f` camera (`1.0x` wide / `1.85x` closeup on `16:9`; `1.38x` `closeup_abah`/`closeup_cucu` on `9:16` holding active/nearest speaker during pauses so hosts are never cropped out on `slice`), Rhubarb lip-sync, eye blink, and FK arm gimmicks. Required at opening, closing, and every 2–3 motion scenes.
 - **`editorial_card` (`VisualBeatsScene.tsx`):** Two-column balanced card (`rounded: 28px`) alternating asset pedestal left/right per beat with `1–3` numbered `card_points[]`.
 - **`multi_element` (`VisualBeatsScene.tsx`):** Two or three paired/sequenced asset pedestals (`rounded: 32px`, `350px` box on 1080p) with staggered `4f` reveal.
 - **`split_contrast` (`VisualBeatsScene.tsx`):** Side-by-side comparison (`contrast_left` green border `#356659` vs `contrast_right` terracotta `#993D22`), zero invented percentage bars.
 - **`center_callout` (`VisualBeatsScene.tsx`):** Enriched single circular pedestal (`420px`) with soft halo, `callout` pill, and optional `note` ribbon.
 - **`studio_cutback` (`VisualBeatsScene.tsx`):** Mid-scene full-screen cutback to the Saung hosts for reactions/punchlines; **`pip_speaker: true`** shows `MiniHostPip` (`176×176`, rounded `24px`) top-right with live Rhubarb lip-sync.
-- **`action_fx` Overlay (`from code`):** Word-timed SVG animations (`draw_circle`, `cross_out`, `signal_cut`, `rain_drops`, `coin_drop`, `highlight_arrow`).
+- **6 New 2D Editorial SVG Layouts (`VisualBeatsScene.tsx` / `components/widgets/`):**
+  - **`vox_collage` (`PaperCutoutFrame`):** `frame_style: "cutout"` paper border (`#FAF4EA`), micro-tilt, warm layered paper shadows, and `HighlighterHeadline` (`highlight_word`).
+  - **`blueprint_callout` (`LeaderCalloutDiagram`):** Borderless focal SVG/asset paired with animated elbow leader-lines and label pills (`callouts[]`).
+  - **`diagram_flow` / `process_flow` (`CauseEffectFlow`):** Step-by-step cause-and-effect boxes connected by animated SVG arrows (`flow_nodes[]`).
+  - **`map_route` (`MapRouteWidget`):** Pure-SVG editorial map with `route_stops[]` and progressive dashed crimson route path (zero WebGL/Mapbox).
+  - **`timeline_track` (`TimelineTrackWidget`):** Horizontal (16:9) / vertical (9:16) milestone track (`milestones[]`) illuminating sequentially.
+  - **`quote_highlight` (`QuoteHighlightCard`):** Large editorial quote card with ink quotation mark accents and keyword highlight sweep.
+- **`action_fx` Overlay (`from code`):** Word-timed SVG animations (`draw_circle`, `cross_out`, `signal_cut`, `rain_drops`, `coin_drop`, `highlight_arrow`, `highlighter_swipe`).
 
 ## Motion
 
 - **Beat Duration (`from code`):** `48f`–`132f` (`2.0s–5.5s` at `24fps`).
-- **Camera & Entrance:** Camera speaker-lock ease `9f` (`0.375s`); spring preset `{ damping: 16, stiffness: 180 }` settling within `6f–10f`; sibling element stagger `4f`; `action_fx` draw sweep `13f` (`0.55s`).
+- **Camera & Entrance:** Camera speaker-lock ease `9f` (`0.375s`); spring preset `{ damping: 18, stiffness: 200, mass: 0.9 }` settling within `6f–10f` (pop `{ damping: 14, stiffness: 240, mass: 0.85 }`); sibling element stagger `4f`; `action_fx` draw sweep `13f` (`0.55s`).
 - **Continuous Micro-Motion:** Backdrop subtle scale drift `1.0 → 1.035` over every beat (`bgDriftScale`), floating bokeh (`Math.sin(frame * 0.028)`), idle breathing `Math.sin(frame * 0.12) * 2.5px`, speaking nod `Math.sin(frame * 0.42) * 2.0deg`.
 
 ## Audio-Visual Hooks
 
-- **Beat SFX (`VisualBeatsScene.tsx`, `from code`):** `paper_flip`, `pop_wood`, `sparkle_warm`, `whoosh_soft` played at `volume=0.251` (`~-12 dB`), alongside scene intro `sfx_in`.
+- **Curated 15-SFX Catalog (`assets-shared/audio/`, 48kHz CC0/MIT) & `1.2s` Anti-Clutter Cooldown:**
+  - *Transitions & Paper:* `whoosh_soft`, `paper_flip`, `card_snap`, `brush_ink`, `whoosh_curtain`, `pop_wood`, `sparkle_warm`.
+  - *Actions & Thematic:* `coin_clink`, `scan_beep`, `notif_ping`, `stamp_thud`, `marker_swipe`, `marker_cross`, `marker_circle`, `glitch_cut`.
+  - Auto-mapped across `beat.transition` (`~0.14`), `highlight_at_sec` (`marker_swipe`, `~0.18`), `stamp_badge.appear_at_sec` (`stamp_thud`, `~0.20`), and `action_fx.trigger_sec` (`~0.22`) with a minimum `1.2s` cooldown between consecutive SFX triggers.
 - **Sync Rule:** `sync_keyword` on beats, elements, and `action_fx` binds entrance/draw triggers to `word_timings.json` (`faster-whisper`) so visuals never spoil punchlines early.
 
 ## Related Documents
 
 - [panduan-muse.md](panduan-muse.md) — Entrypoint checklist, Do's/Don'ts, and ready-to-use AI partner prompt.
+- [character_lock.md](character_lock.md) — Locked personalities, speech cadence, and dialogue guardrails for Abah & Ujang.
+- [.agents/skills/editorial-svg-motion/SKILL.md](.agents/skills/editorial-svg-motion/SKILL.md) — 24fps editorial SVG motion tokens, 9f transitions, and zero-WebGL rules.
 - [system_constraints_hardware_guardrails.md](system_constraints_hardware_guardrails.md) — CasaOS 2-core/6 GB limits, `safe_run.sh`, and Kaggle T4 constraints.
 - [prd_cerita_dari_abah.md](prd_cerita_dari_abah.md) — 5-stage pipeline architecture and episode schema overview.
 - [pengaturan_generate_naskah_dan_voice.md](pengaturan_generate_naskah_dan_voice.md) — Muse script pacing (`14–16` scenes, `1` WAV/scene) and TTS settings.

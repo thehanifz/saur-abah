@@ -8,11 +8,13 @@ Dokumen ini mengunci karakter Abah dan Ujang (Cucu) agar konsisten di seluruh ep
 - Pintar & Ahli Sejarah (menguasai sejarah Nusantara, sejarah ekonomi/mata uang, teknologi masa lalu, dan tradisi lokal; bercerita layaknya saksi mata).
 - Pengalaman Sangat Tinggi (merasakan era 1960-1990-an sekaligus mengikuti teknologi modern).
 - Ahli Peribahasa (fasih menyelipkan peribahasa Indonesia maupun paribasa Sunda yang relevan dengan topik dan langsung menjelaskan maknanya dalam obrolan sehari-hari).
-- Sesekali Melempar Tebak-Tebakan Jenaka atau Plesetan Kata (1-2 tebak-tebakan jenaka singkat atau plesetan kata per scene untuk mencairkan suasana; bukan jokes bapak-bapak generik).
-- Selalu memanggil Cucu dengan "Jang" dan memakai 15-25% kosakata Sunda akrab (mah, teh, eta, oge, atuh, sok, pisan, geuning).
+- Selalu memanggil Cucu dengan "Jang/Ujang" (DILARANG memakai "Ka", "Raka", atau kata sapaan kasar "maneh"/"manéh" dari Abah ke Cucu) dan memakai 15-25% kosakata Sunda akrab (mah, teh, eta, oge, atuh, sok, pisan, geuning).
 
 ## 2. UJANG / CUCU (Voice: Puck)
-- Banyak ngomong & ekspresif (lincah, dramatis soal masalah harian, sering memakai <sigh>).
-- Banyak membantah (selalu menguji argumen Abah dengan logika anak zaman sekarang sebelum diyakinkan).
-- Banyak ngeluh tapi tetap nurut (gerutu panjang di awal, namun selalu melunak, mengakui Abah benar, dan menuruti nasihat Abah di akhir segmen).
-- 5 lapisan pelengkap: (a) kepo akut & tukang gali detail setelah bantahannya patah, (b) korban FOMO & chronically online, (c) punya mindset jalan pintas / serba instan, (d) langsung merespons humor Abah secara emosional dan natural (heran, menghela napas, gemas, tertawa kecil, atau salah paham pada peribahasa) — DILARANG memvalidasi/melabeli dengan sebutan "jokes bapak-bapak", (e) perhatian diam-diam dan tulus terhadap Abah.
+- Banyak ngomong & ekspresif (lincah, dramatis soal masalah harian, sering memakai `[sighs]` / `<sigh>`), dengan porsi Sunda lebih ringan (~10% partikel/kosakata Sunda dalam 75-85% Bahasa Indonesia santai anak muda Bandung).
+- Banyak membantah / ngeluh (selalu menguji argumen Abah dengan logika anak zaman sekarang sebelum diyakinkan).
+- 5 lapisan pelengkap: (a) kepo akut & tukang gali detail setelah bantahannya patah, (b) korban FOMO & chronically online, (c) punya mindset jalan pintas / serba instan, (d) langsung merespons humor Abah secara emosional dan natural (heran, menghela napas, gemas, tertawa kecil, atau salah paham pada peribahasa) — DILARANG memvalidasi/melabeli dengan sebutan "jokes bapak-bapak" (berlaku untuk semua speaker), (e) perhatian diam-diam dan tulus terhadap Abah.
+
+## 3. Aturan Bahasa & Fonetik Wajib (Semua Speaker)
+- **Larangan Slang:** Istilah Gen-Z lebay seperti `literally` dan `jujurly` DILARANG di `tts_text` maupun `display_text`.
+- **Fonetik Resmi `tts_text`:** `QRIS` wajib ditulis **`kyuris`** dan `POVcast Motion` wajib ditulis **`pofkes mousyen`** di `tts_text` (di `display_text` tetap baku: `QRIS`, `POVcast Motion`), disertai aksen `é` (*téh*, *waé*, *éta*, *capé*) pada `tts_text`.

@@ -3,32 +3,32 @@ import React from 'react';
 export const SaungSvgDefs: React.FC<{ idPrefix?: string }> = ({ idPrefix = 'saung' }) => (
   <defs>
     <linearGradient id={`${idPrefix}-sunsetSkyGrad`} x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stopColor="#483F66" />
-      <stop offset="34%" stopColor="#9A595A" />
-      <stop offset="62%" stopColor="#D97A4E" />
-      <stop offset="84%" stopColor="#F4B860" />
-      <stop offset="100%" stopColor="#FCE39C" />
+      <stop offset="0%" stopColor="#6F93C4" />
+      <stop offset="30%" stopColor="#B7A4C4" />
+      <stop offset="58%" stopColor="#F2A980" />
+      <stop offset="82%" stopColor="#FFCB7E" />
+      <stop offset="100%" stopColor="#FFE8A8" />
     </linearGradient>
 
     <radialGradient id={`${idPrefix}-sunGlowGrad`} cx="50%" cy="62%" r="36%">
-      <stop offset="0%" stopColor="#FFF6D6" stopOpacity="0.95" />
+      <stop offset="0%" stopColor="#FFE9B0" stopOpacity="0.95" />
       <stop offset="45%" stopColor="#FCD37A" stopOpacity="0.45" />
       <stop offset="100%" stopColor="#F4B860" stopOpacity="0" />
     </radialGradient>
 
     <linearGradient id={`${idPrefix}-riceFieldGrad`} x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stopColor="#8AB446" />
-      <stop offset="55%" stopColor="#6A9635" />
-      <stop offset="100%" stopColor="#4B7025" />
+      <stop offset="0%" stopColor="#A9D45A" />
+      <stop offset="55%" stopColor="#7DB544" />
+      <stop offset="100%" stopColor="#5A9230" />
     </linearGradient>
 
     <pattern id={`${idPrefix}-bilikWeave`} width="44" height="44" patternUnits="userSpaceOnUse">
-      <rect width="44" height="44" fill="#C9965B" />
-      <rect x="2" y="2" width="18" height="8" rx="2" fill="#D6A66D" opacity="0.55" />
-      <rect x="24" y="13" width="18" height="8" rx="2" fill="#B58046" opacity="0.45" />
-      <rect x="2" y="24" width="18" height="8" rx="2" fill="#B58046" opacity="0.45" />
-      <rect x="24" y="35" width="18" height="8" rx="2" fill="#D6A66D" opacity="0.55" />
-      <path d="M0 11 H44 M0 33 H44 M11 0 V44 M33 0 V44" stroke="#8C5D2B" strokeWidth="1.1" opacity="0.38" />
+      <rect width="44" height="44" fill="#E6C48E" />
+      <rect x="2" y="2" width="18" height="8" rx="2" fill="#F0D4A4" opacity="0.6" />
+      <rect x="24" y="13" width="18" height="8" rx="2" fill="#CFA064" opacity="0.5" />
+      <rect x="2" y="24" width="18" height="8" rx="2" fill="#CFA064" opacity="0.5" />
+      <rect x="24" y="35" width="18" height="8" rx="2" fill="#F0D4A4" opacity="0.6" />
+      <path d="M0 11 H44 M0 33 H44 M11 0 V44 M33 0 V44" stroke="#A97A44" strokeWidth="1.1" opacity="0.38" />
     </pattern>
 
     <pattern id={`${idPrefix}-rattanPattern`} width="16" height="16" patternUnits="userSpaceOnUse">
@@ -37,14 +37,14 @@ export const SaungSvgDefs: React.FC<{ idPrefix?: string }> = ({ idPrefix = 'saun
     </pattern>
 
     <linearGradient id={`${idPrefix}-tableWoodGrad`} x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stopColor="#7B4B2A" />
-      <stop offset="40%" stopColor="#61391E" />
-      <stop offset="100%" stopColor="#422512" />
+      <stop offset="0%" stopColor="#B27A45" />
+      <stop offset="40%" stopColor="#965F32" />
+      <stop offset="100%" stopColor="#7A4A26" />
     </linearGradient>
 
     <linearGradient id={`${idPrefix}-saungFloorGrad`} x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stopColor="#6A4224" />
-      <stop offset="100%" stopColor="#4A2B15" />
+      <stop offset="0%" stopColor="#A87444" />
+      <stop offset="100%" stopColor="#8A5B33" />
     </linearGradient>
 
     <linearGradient id={`${idPrefix}-bambooVGrad`} x1="0%" y1="0%" x2="100%" y2="0%">
@@ -52,6 +52,16 @@ export const SaungSvgDefs: React.FC<{ idPrefix?: string }> = ({ idPrefix = 'saun
       <stop offset="35%" stopColor="#D4A359" />
       <stop offset="75%" stopColor="#BA8740" />
       <stop offset="100%" stopColor="#7D5322" />
+    </linearGradient>
+
+    <radialGradient id={`${idPrefix}-vignette`} gradientUnits="userSpaceOnUse" cx="960" cy="520" r="980">
+      <stop offset="52%" stopColor="#2B1708" stopOpacity="0" />
+      <stop offset="100%" stopColor="#2B1708" stopOpacity="0.40" />
+    </radialGradient>
+
+    <linearGradient id={`${idPrefix}-shaftGrad`} x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stopColor="#FFE3A3" stopOpacity="0.30" />
+      <stop offset="100%" stopColor="#FFE3A3" stopOpacity="0" />
     </linearGradient>
 
     <linearGradient id={`${idPrefix}-bambooHGrad`} x1="0%" y1="0%" x2="0%" y2="100%">
@@ -67,12 +77,14 @@ export const SaungFarSceneryLayer: React.FC<{
   idPrefix?: string;
 }> = ({ tSec, idPrefix = 'saung' }) => {
   const cloudX = Math.sin(tSec * 0.22) * 32;
+  const palmSway1 = Math.sin(tSec * 0.9) * 1.6;
+  const palmSway2 = Math.sin(tSec * 0.8 + 1.4) * 1.9;
 
   return (
     <g>
       <rect x={-260} y={-140} width={2440} height={1360} fill={`url(#${idPrefix}-sunsetSkyGrad)`} />
-      <circle cx={960} cy={490} r={460} fill={`url(#${idPrefix}-sunGlowGrad)`} />
-      <circle cx={960} cy={505} r={78} fill="#FFF4C8" opacity={0.88} />
+      <circle cx={960} cy={340} r={460} fill={`url(#${idPrefix}-sunGlowGrad)`} />
+      <circle cx={960} cy={345} r={74} fill="#FFE29A" opacity={0.97} />
 
       <g transform={`translate(${cloudX.toFixed(2)}, 0)`} opacity={0.54}>
         <path
@@ -92,34 +104,38 @@ export const SaungFarSceneryLayer: React.FC<{
 
       <path
         d="M180 560 Q430 395 690 485 Q920 365 1170 465 Q1410 385 1740 560 L1740 650 L180 650 Z"
-        fill="#7C5867"
-        opacity={0.78}
+        fill="#8EA6B4"
+        opacity={0.7}
       />
       <path
         d="M220 585 Q520 455 810 535 Q1080 440 1390 520 Q1580 475 1720 585 L1720 670 L220 670 Z"
-        fill="#625558"
-        opacity={0.88}
+        fill="#6F9A82"
+        opacity={0.9}
       />
 
-      <g fill="#3E5732">
+      <g fill="#4F7A3C">
         <path d="M260 585 Q340 525 440 560 Q530 515 630 565 Q740 530 850 575 L850 630 L260 630 Z" />
         <path d="M1060 575 Q1180 520 1290 558 Q1410 510 1540 560 Q1620 535 1680 585 L1680 630 L1060 630 Z" />
-        <path d="M535 555 Q544 475 552 415" stroke="#354629" strokeWidth={8} fill="none" strokeLinecap="round" />
+        <g transform={`rotate(${palmSway1.toFixed(2)} 535 555)`}>
+        <path d="M535 555 Q544 475 552 415" stroke="#3A5A2C" strokeWidth={8} fill="none" strokeLinecap="round" />
         <path
           d="M552 415 Q510 402 488 426 M552 415 Q518 385 495 395 M552 415 Q585 385 612 402 M552 415 Q592 406 610 432 M552 415 Q552 378 566 372"
-          stroke="#365229"
+          stroke="#3F6A30"
           strokeWidth={6}
           fill="none"
           strokeLinecap="round"
         />
+        </g>
+        <g transform={`rotate(${palmSway2.toFixed(2)} 1370 550)`}>
         <path d="M1370 550 Q1362 485 1356 435" stroke="#354629" strokeWidth={7} fill="none" strokeLinecap="round" />
         <path
           d="M1356 435 Q1322 422 1304 442 M1356 435 Q1328 408 1308 416 M1356 435 Q1386 410 1408 425 M1356 435 Q1390 428 1406 448"
-          stroke="#365229"
+          stroke="#3F6A30"
           strokeWidth={5.5}
           fill="none"
           strokeLinecap="round"
         />
+        </g>
       </g>
 
       <path
@@ -196,21 +212,21 @@ export const SaungStructureLayer: React.FC<{
       />
       <polygon
         points="-140,595 385,568 385,745 -140,985"
-        fill="#9C6B35"
+        fill="#C99A5E"
         stroke="#2B1D12"
         strokeWidth={2.8}
         strokeLinejoin="round"
       />
       <polygon
         points="-140,582 385,558 385,576 -140,606"
-        fill="#C7924A"
+        fill="#E0B46E"
         stroke="#2B1D12"
         strokeWidth={2.8}
         strokeLinejoin="round"
       />
       <polygon
         points="-140,956 385,732 385,750 -140,985"
-        fill="#875928"
+        fill="#A9733D"
         stroke="#2B1D12"
         strokeWidth={2.8}
         strokeLinejoin="round"
@@ -226,21 +242,21 @@ export const SaungStructureLayer: React.FC<{
       />
       <polygon
         points="2060,595 1535,568 1535,745 2060,985"
-        fill="#9C6B35"
+        fill="#C99A5E"
         stroke="#2B1D12"
         strokeWidth={2.8}
         strokeLinejoin="round"
       />
       <polygon
         points="2060,582 1535,558 1535,576 2060,606"
-        fill="#C7924A"
+        fill="#E0B46E"
         stroke="#2B1D12"
         strokeWidth={2.8}
         strokeLinejoin="round"
       />
       <polygon
         points="2060,956 1535,732 1535,750 2060,985"
-        fill="#875928"
+        fill="#A9733D"
         stroke="#2B1D12"
         strokeWidth={2.8}
         strokeLinejoin="round"
@@ -249,12 +265,12 @@ export const SaungStructureLayer: React.FC<{
       {/* 5. Atap Plafon Bambu */}
       <polygon
         points="-140,-45 2060,-45 1535,152 385,152"
-        fill="#7A4F26"
+        fill="#A66F3A"
         stroke="#2B1D12"
         strokeWidth={3}
         strokeLinejoin="round"
       />
-      <g stroke="#2B1D12" strokeWidth={2.4} fill="#B5803D" strokeLinejoin="round">
+      <g stroke="#2B1D12" strokeWidth={2.4} fill="#CF9A52" strokeLinejoin="round">
         <polygon points="150,-45 186,-45 505,152 482,152" />
         <polygon points="475,-45 508,-45 698,152 678,152" />
         <polygon points="942,-45 978,-45 978,152 942,152" />
@@ -364,10 +380,10 @@ export const SaungStructureLayer: React.FC<{
 
 export const SaungForegroundLayer: React.FC<{
   tSec: number;
-  hideAbahMug?: boolean;
-  hideCucuMug?: boolean;
+  abahMugOpacity?: number;
+  cucuMugOpacity?: number;
   idPrefix?: string;
-}> = ({ tSec, hideAbahMug = false, hideCucuMug = false, idPrefix = 'saung' }) => {
+}> = ({ tSec, abahMugOpacity = 1, cucuMugOpacity = 1, idPrefix = 'saung' }) => {
   const steamPhase1 = (tSec * 0.7) % 1;
   const steamPhase2 = (tSec * 0.7 + 0.5) % 1;
   const steamOp1 = Math.sin(steamPhase1 * Math.PI) * 0.7;
@@ -388,8 +404,8 @@ export const SaungForegroundLayer: React.FC<{
         <line x1={640} y1={805} x2={610} y2={915} />
         <line x1={1280} y1={805} x2={1310} y2={915} />
       </g>
-      <rect x={60} y={915} width={1800} height={44} rx={6} fill="#462814" stroke="#2B1D12" strokeWidth={3} />
-      <rect x={130} y={959} width={1660} height={160} fill="#2A170B" stroke="#2B1D12" strokeWidth={3} />
+      <rect x={60} y={915} width={1800} height={44} rx={6} fill="#6E4223" stroke="#2B1D12" strokeWidth={3} />
+      <rect x={130} y={959} width={1660} height={160} fill="#4A2C16" stroke="#2B1D12" strokeWidth={3} />
 
       {/* BOOM ARM MICROPHONE KIRI */}
       <g>
@@ -422,8 +438,8 @@ export const SaungForegroundLayer: React.FC<{
       </g>
 
       {/* CANGKIR KRIM ABAH */}
-      {!hideAbahMug && (
-        <g transform="translate(650, 815)">
+      {abahMugOpacity > 0.01 && (
+        <g opacity={abahMugOpacity} transform="translate(650, 815)">
           <ellipse cx={0} cy={48} rx={36} ry={9} fill="#2B1D12" opacity={0.35} />
           <path d="M -28 -8 C -48 -8, -48 28, -28 28" fill="none" stroke="#EFE4D2" strokeWidth={8} strokeLinecap="round" />
           <path d="M -28 -8 C -48 -8, -48 28, -28 28" fill="none" stroke="#2B1D12" strokeWidth={2.8} strokeLinecap="round" />
@@ -472,8 +488,8 @@ export const SaungForegroundLayer: React.FC<{
       </g>
 
       {/* CANGKIR TERAKOTA CUCU */}
-      {!hideCucuMug && (
-        <g transform="translate(1325, 825)">
+      {cucuMugOpacity > 0.01 && (
+        <g opacity={cucuMugOpacity} transform="translate(1325, 825)">
           <ellipse cx={0} cy={40} rx={42} ry={10} fill="#B57B45" stroke="#2B1D12" strokeWidth={2.4} />
           <path d="M 24 -6 C 42 -6, 42 24, 24 24" fill="none" stroke="#A65A34" strokeWidth={7} strokeLinecap="round" />
           <path d="M 24 -6 C 42 -6, 42 24, 24 24" fill="none" stroke="#2B1D12" strokeWidth={2.6} strokeLinecap="round" />
@@ -493,3 +509,29 @@ export const SaungForegroundLayer: React.FC<{
     </g>
   );
 };
+
+/** Berkas cahaya jendela: digambar di belakang karakter (bagian dari layer struktur). */
+export const SaungLightShafts: React.FC<{ tSec: number; idPrefix?: string }> = ({
+  tSec,
+  idPrefix = 'saung',
+}) => {
+  const pulse = 0.8 + Math.sin(tSec * 0.7) * 0.2;
+  return (
+    <g pointerEvents="none" opacity={0.55 * pulse}>
+      <polygon points="560,168 690,168 605,745 405,745" fill={`url(#${idPrefix}-shaftGrad)`} />
+      <polygon points="1230,168 1360,168 1515,745 1315,745" fill={`url(#${idPrefix}-shaftGrad)`} />
+    </g>
+  );
+};
+
+/** Vignette lembut agar mata fokus ke karakter. */
+export const SaungVignette: React.FC<{ idPrefix?: string }> = ({ idPrefix = 'saung' }) => (
+  <rect
+    x={-260}
+    y={-140}
+    width={2440}
+    height={1360}
+    fill={`url(#${idPrefix}-vignette)`}
+    pointerEvents="none"
+  />
+);

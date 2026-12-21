@@ -193,7 +193,7 @@ if whisper_tasks:
 
     _PODCAST_PROMPT = (
         "Podcast bahasa Indonesia santai dengan logat Sunda antara Abah dan Cucu. "
-        "Contoh istilah: Abah, Jang, teh, mah, atuh, sok, QRIS, rupiah."
+        "Contoh istilah: Abah, Jang, Ujang, POVcast Motion, teh, mah, atuh, sok, QRIS, rupiah."
     )
     model_size = meta.get("whisper_model", "large-v3")
     def _run_whisper_on(dev: str, ctype: str) -> dict:

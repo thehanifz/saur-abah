@@ -111,7 +111,7 @@ def build_smoke10_manifest(episode_id: str) -> dict:
                     {
                         "line_id": "d002",
                         "speaker": "abah",
-                        "text": "Siap Ka, pelan-pelan yang penting mesinnya tetap adem.",
+                        "text": "Siap Jang, pelan-pelan yang penting mesinnya tetap adem.",
                         "emotion": "warm",
                         "pause_after_ms": 400,
                     },
@@ -130,12 +130,12 @@ def build_slice60_manifest(episode_id: str) -> dict:
         "assets_to_generate": [
             {
                 "asset_id": "clock_melting",
-                "prompt": "vintage wall clock melting softly, flat 2D warm editorial vector illustration, clean crisp edges, centered with generous margin, isolated on pure solid white background #FFFFFF, no shadow on background, no text, no watermark",
+                "prompt": "vintage wall clock melting softly",
                 "remove_bg": True,
             },
             {
                 "asset_id": "brain_memory",
-                "prompt": "glowing stylized human brain storing memory polaroid snapshots, flat 2D warm editorial vector illustration, clean crisp edges, centered with generous margin, isolated on pure solid white background #FFFFFF, no shadow on background, no text, no watermark",
+                "prompt": "glowing stylized human brain storing memory polaroid snapshots",
                 "remove_bg": True,
             },
         ],
@@ -156,7 +156,7 @@ def build_slice60_manifest(episode_id: str) -> dict:
                     {
                         "line_id": "d002",
                         "speaker": "abah",
-                        "text": "Nah, itu bukan perasaanmu saja, Ka. Ada hitung-hitungan sederhana di otak kita soal bagaimana kita menakar satu tahun.",
+                        "text": "Nah, itu bukan perasaanmu saja, Jang. Ada hitung-hitungan sederhana di otak kita soal bagaimana kita menakar satu tahun.",
                         "emotion": "warm",
                         "pause_after_ms": 400,
                     },

@@ -135,10 +135,13 @@ export function buildModeTaskSection({
     const isLong = form.durationMode === 'long_13m_20scenes';
     const durLabel = isLong
       ? 'Long-Form ~14-16 menit (16:9 horizontal, resolution: [1920, 1080], 14-16 scene s01..s14/s16 @ 50-60s)'
-      : 'Short ~90 detik (9:16 portrait vertikal, resolution: [1080, 1920], 4 scene s01..s04)';
+      : 'Short 2-3 menit (9:16 portrait vertikal, resolution: [1080, 1920], 4-6 scene s01..s06, total ±220-300 kata)';
     const formatRule = isLong
       ? '- ATURAN FORMAT LONG-FORM 16:9 + HOOK (STANDAR MUSE): Set `"resolution": [1920, 1080]` dan `"fps": 24`. Target 14-16 scene berdurasi 50-60 detik/scene (1 WAV utuh per scene), dengan `s01` sebagai pembuka/hook (`scene_role: "hook"` atau `"intro"`), `studio_podcast` wajib pakai `"visual_props": {"studio_bg": "studio-saung-flat.jpg"}`, alur inti bergantian studio (~30%) & `motion_graphic` (~70%, 10-12 beats per scene @ 4-5s), serta penutup di scene terakhir (`scene_role: "closing"`).'
-      : '- ATURAN FORMAT SHORT 9:16: Set `"resolution": [1080, 1920]` dan `"fps": 24`. Buat 4 scene padat (hook cepat di `s01` lalu cerita & punchline penutup di `s04`), studio scene pakai `"visual_props": {"studio_bg": "studio-saung-flat.jpg"}`.';
+      : '- ATURAN FORMAT SHORT 9:16 (2-3 MENIT): Set `"resolution": [1080, 1920]` dan `"fps": 24`. Buat 4-6 scene padat (±40-55 kata per scene, total ±220-300 kata ≈ 2-3 menit): `s01` (`scene_role: "hook"`) WAJIB langsung hook konflik/paradoks dalam 3 detik pertama TANPA basa-basi, lalu `s02..s05` bergantian studio & motion cepat menggunakan perumpamaan sehari-hari yang familiar, dan `s06`/`s04` (`scene_role: "closing"`) punchline + CTA singkat. Studio scene pakai `"visual_props": {"studio_bg": "studio-saung-flat.jpg"}`.';
+    const openingRule = isLong
+      ? '- OPENING & DINAMIKA 2 ARAH (WAJIB LONG-FORM): Scene 1 (`s01`) DILARANG langsung menanyakan inti topik di baris pertama—awali dengan basa-basi & bercanda hangat suasana Saung lebih dulu baru mengalir ke premis. Podcast bersifat obrolan general 2 arah: bukan melulu Cucu bertanya dan Abah menjawab, melainkan **Cucu (`Jang`) juga aktif menjelaskan** teknologi modern/konsep digital yang di luar pemahaman generasi Abah.'
+      : '- OPENING HOOK & DINAMIKA 2 ARAH (WAJIB SHORT 9:16): DILARANG basa-basi di `s01`—baris pertama langsung memicu konflik/hook. Tetap pertahankan obrolan 2 arah setara antara Abah dan Ujang (`Jang`).';
     const tone = (form.tone || 'hangat nostalgic & komedi ringan').trim();
     return [
       '[MODE AKTIF: 1. IDE & NASKAH DIALOG SAJA]',
@@ -150,9 +153,12 @@ export function buildModeTaskSection({
         ? `- Mode Draf Baru: Buat otomatis \`title\` episode yang menarik dan set \`"episode_id": "draft_preview"\`, \`"fps": 24\`, \`"resolution": ${isLong ? '[1920, 1080]' : '[1080, 1920]'}\`, \`"assets_to_generate": []\`, lalu isi lengkap array \`scenes[]\`.`
         : '- Pertahankan `episode_id` yang sudah ada.',
       '- ATURAN KETAT MODE INI: Fokus menulis `scenes[].dialogues[]` (`line_id`, `speaker`, `emotion`, `gimmick`, `tts_text`, `display_text`, `pause_after_ms`) serta kerangka `scene_id`, `scene_role`, `visual_props.studio_bg`, dan `type` (`studio_podcast` / `motion_graphic`).',
-      '- OPENING & DINAMIKA 2 ARAH (WAJIB): Scene 1 (`s01`) DILARANG langsung menanyakan inti topik di baris pertama—awali dengan basa-basi & bercanda hangat suasana Saung lebih dulu baru mengalir ke premis. Podcast bersifat obrolan general 2 arah: bukan melulu Cucu bertanya dan Abah menjawab, melainkan **Cucu (`Jang`) juga aktif menjelaskan** teknologi modern/konsep digital yang di luar pemahaman generasi Abah.',
-      '- Panggilan karakter WAJIB konsisten: Abah memanggil Cucu `"Jang"` (bukan Ka/Raka), Cucu memanggil Abah `"Bah"`/`"Abah"`. Gaya 75-85% Indonesia santai + 15-25% Sunda akrab (Abah ~20-25% hangat, Cucu ~10% anak muda Bandung; penjelasan fakta tetap Indonesia nasional).',
-      '- Standar Muse (`Satu suara satu style` + Temperature `1.0`): Di `tts_text` gunakan tag emosi & vokal kurung siku (`[warm]`, `[nostalgic, warm]`, `[playful, chuckling]`, `[laughs]`, `[sighs]`, `[gasps]`, `[short pause]`) + aksen `é` (`téh`, `waé`, `éta`, `capé`), eja angka. Di `display_text`, tulis bersih tanpa tag `[...]` maupun aksen `é`.',
+      openingRule,
+      '- KUNCI KARAKTER (`character_lock.md`):',
+      '  * Abah (`Algenib`): jenaka lewat 1–2 tebak-tebakan jenaka atau plesetan kata per scene (bukan penceramah kaku dan bukan jokes bapak-bapak generik), ahli sejarah (era 1960–1990-an), serta ahli peribahasa Indonesia & paribasa Sunda (langsung jelaskan maknanya).',
+      '  * Ujang / Cucu (`Puck`): banyak ngomong & ekspresif (`[sighs]`), banyak membantah dulu sebelum diyakinkan, banyak ngeluh tapi tetap nurut, plus 5 lapisan pelengkap (kepo akut, korban FOMO & chronically online, mindset jalan pintas/instan, respons emosional natural atau salah paham peribahasa, dan perhatian diam-diam ke Abah). DILARANG menyebut/memvalidasi label `"jokes bapak-bapak"`.',
+      '- Panggilan & Bahasa WAJIB konsisten: Abah memanggil Cucu `"Jang"` (DILARANG memakai `"Ka"`, `"Raka"`, atau sapaan kasar `"maneh"`/`"manéh"` dari Abah ke Cucu); Cucu memanggil Abah `"Bah"`/`"Abah"`. Gaya 75–85% Indonesia santai + 15–25% Sunda akrab (Abah ~15–25% hangat, Ujang ~10% anak muda Bandung; penjelasan fakta tetap Indonesia nasional).',
+      '- Standar Muse (`Satu suara satu style` + Temperature `1.0`) & Fonetik Wajib: Di `tts_text` gunakan tag emosi & vokal kurung siku (`[warm]`, `[nostalgic, warm]`, `[playful, chuckling]`, `[laughs]`, `[sighs]`, `[gasps]`, `[short pause]`) + aksen `é` (`téh`, `waé`, `éta`, `capé`), eja angka, serta wajib pakai ejaan fonetik `kyuris` (untuk QRIS) dan `pofkes mousyen` (untuk POVcast Motion). Di `display_text`, tulis bersih tanpa tag `[...]` maupun aksen `é`. DILARANG keras memakai slang `literally` dan `jujurly`.',
       '- JANGAN membuat detail `beats[]` atau `assets_to_generate[]` pada mode ini agar naskah siap direview dan diedit kreator lebih dulu.',
       '- PERSETUJUAN STUDIO OTOMATIS: Kreator di Web Studio sudah menyetujui eksekusi langsung. JANGAN berhenti menawarkan rencana di chat—WAJIB langsung menulis file JSON lengkap ke target, lalu tampilkan ringkasan judul & alur tiap scene di chat.',
     ].join('\n');
@@ -166,8 +172,8 @@ export function buildModeTaskSection({
       '[MODE AKTIF: 2. VISUAL & BEATS TANPA UBAH DIALOG]',
       `- File target: ${targetRel}`,
       `- Preferensi tema latar: ${theme} | Ritme pergantian beat: ${pacing}`,
-      '- ATURAN KETAT MODE INI: Anda HANYA mengisi `assets_to_generate[]` (cukup deskripsi objek visual spesifik dalam Bahasa Inggris — suffix gaya 2D & isolasi #FFFFFF ditambahkan statis oleh kernel Kaggle!) dan `scenes[].beats[]`.',
-      '- EKSTRAKSI OBJEK & AKSI WAJIB: Setiap benda konkret dalam dialog (mis. tangga masjid, pohon ditebang, laci, kelereng, layangan) WAJIB punya aset unik (min. 3-4 aset unik per scene motion >=45s, dilarang substitusi objek tidak nyambung). Aksi pada objek (*dilingkari, dicoret, putus, hujan, koin masuk*) wajib pakai `action_fx` + `sync_keyword` sesuai `skill_visual_director.md`.',
+      '- ATURAN KETAT MODE INI: Jalur utama memakai desain & full motion **2D SVG lokal** (`assets_to_generate: []` dan buat/pakai vektor SVG atomik di `episodes/<ep_id>/assets/<asset_id>.svg` atau `assets-shared/objects/<asset_id>.svg`) + `scenes[].beats[]`. Isi `assets_to_generate[]` (cukup deskripsi objek visual spesifik dalam Bahasa Inggris — suffix gaya 2D & isolasi #FFFFFF ditambahkan statis oleh kernel Kaggle!) HANYA secara situasional jika memang ada objek organik kompleks yang sulit dibuat via SVG.',
+      '- EKSTRAKSI OBJEK & AKSI WAJIB: Setiap benda konkret dalam dialog (mis. tangga masjid, pohon ditebang, laci, kelereng, layangan) WAJIB punya aset SVG unik (target 3-4 aset unik per scene motion >=45s, dilarang substitusi objek tidak nyambung). Aksi pada objek (*dilingkari, dicoret, putus, hujan, koin masuk*) wajib pakai `action_fx` + `sync_keyword` sesuai `skill_visual_director.md`.',
       '- KAYA VISUAL & PODCAST CUTBACK: Jangan pernah menumpuk >3 scene `motion_graphic` tanpa selingan `studio_podcast` (Saung) atau `studio_cutback`. Variasikan tema latar (`paper_warm`, `sage_nostalgia`, `sunset_sepia`, `dark_editorial`), transisi `9f` (`paper_wipe`, `zoom_through`, `card_flip_slide`, `iris_ink`, `curtain_split`), serta layout (`vox_collage` dengan `frame_style: "cutout"`, `blueprint_callout` dengan `callouts[]`, `diagram_flow` dengan `flow_nodes[]`, `map_route` dengan `route_stops[]`, `timeline_track` dengan `milestones[]`, `quote_highlight`, `editorial_card` dengan `card_points[]`, `split_contrast`, `multi_element`, `studio_cutback`, dan `pip_speaker: true` untuk reaksi Abah/Jang). Tambahkan `highlight_word` untuk efek stabilo headline & `pivot`/`secondary_motion` pada `elements[]`. Headline harus frasa utuh (bukan potongan kata acak).',
       '- DILARANG KERAS mengubah isi teks dialog (`tts_text`, `display_text`, `emotion`) yang sudah disetujui!',
       '- PERSETUJUAN STUDIO OTOMATIS: Langsung perbarui file JSON target dan beri ringkasan singkat di chat.',
@@ -219,11 +225,11 @@ export function buildDirectorSystemPrompt({
   return [
     '[Peran & Panduan Proyek: Co-Director "POVcast Motion" (saur-abah)]',
     '- Workspace aktif: /mnt/nvme/saur-abah.',
-    '- Panduan wajib: `DESIGN.md`, `.agents/skills/editorial-svg-motion/SKILL.md`, `panduan-muse.md`, `pengaturan_generate_naskah_dan_voice.md`, `prd_cerita_dari_abah.md`, `skill_voice_director_tts.md`, `skill_visual_director.md`, `system_constraints_hardware_guardrails.md`.',
-    '- Konvensi Studio Terbaru (Standar Muse):',
-    '  * Short = 9:16 ([1080, 1920]); Long-Form = 16:9 ([1920, 1080]) 14-16 scene (50-60 detik/scene, 10-12 beats/scene, studio pakai `visual_props.studio_bg = "studio-saung-flat.jpg"`).',
-    '  * Pisahkan `tts_text` (tag `[emosi]` & `[laughs]`/`[sighs]` + aksen `é`) vs `display_text`; motion graphic pakai beats 4-5s dengan `sync_keyword` & aset atomik di `#FFFFFF`.',
-    '  * Aset bisa diproses via Kaggle GPU atau di-upload manual oleh kreator; jika antrean Kaggle macet QUEUED, reset via `kaggle kernels delete -y`.',
+    '- Panduan wajib: `DESIGN.md`, `.agents/skills/editorial-svg-motion/SKILL.md`, `character_lock.md`, `panduan-muse.md`, `pengaturan_generate_naskah_dan_voice.md`, `prd_cerita_dari_abah.md`, `skill_voice_director_tts.md`, `skill_visual_director.md`, `system_constraints_hardware_guardrails.md`.',
+    '- Konvensi Studio Terbaru (Standar Muse & Full 2D SVG):',
+    '  * Short = 9:16 ([1080, 1920]); Long-Form = 16:9 ([1920, 1080]) 14-16 scene (50-60 detik/scene, 10-12 beats/scene, studio pakai `SaungStudioSvg` / `visual_props.studio_bg = "studio-saung-flat.jpg"`).',
+    '  * Pisahkan `tts_text` (tag `[emosi]` & `[laughs]`/`[sighs]` + aksen `é` + fonetik `kyuris`/`pofkes mousyen`) vs `display_text`; motion graphic utamakan Full 2D SVG lokal (`assets_to_generate: []`, `assets/*.svg`) dengan beats 3-5s & `sync_keyword`.',
+    '  * Kaggle bersifat situasional (`--whisper-only` untuk `word_timings.json` atau raster opsional jika ada `assets_to_generate[]`); jika antrean Kaggle macet QUEUED > 30 menit, reset via `kaggle kernels delete -y`.',
     '- JANGAN pernah membaca/menampilkan `.env` atau token API.',
     execRules,
     '',

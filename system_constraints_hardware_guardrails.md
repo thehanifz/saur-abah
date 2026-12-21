@@ -34,5 +34,5 @@ Server ini adalah LXC Debian (CasaOS) di atas Intel Core i3-8000T dengan layanan
 - Wajib jalankan `torch.cuda.empty_cache()` setelah setiap batch 10 aset agar VRAM 16 GB tidak fragmentasi.
 
 ## 5. Standar Operasional `agy`
-- Jangan pernah menghentikan atau memodifikasi container CasaOS/Docker lain di luar folder proyek `abah-studio/`.
+- Jangan pernah menghentikan atau memodifikasi container CasaOS/Docker lain di luar folder proyek `saur-abah/`.
 - Sebelum mengeksekusi pipeline penuh, wajib buat dan lolos uji *smoke test* 10 detik terlebih dahulu untuk memverifikasi beban CPU/RAM.

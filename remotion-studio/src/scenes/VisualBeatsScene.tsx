@@ -287,10 +287,10 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: isVertical ? 300 : 230,
+          top: isVertical ? 310 : 230,
           left: isVertical ? 56 : 96,
           right: isVertical ? 56 : 96,
-          bottom: isVertical ? 230 : 155,
+          bottom: isVertical ? 380 : 155,
           display: 'flex',
           flexDirection: isVertical ? 'column' : flipAssetRight ? 'row-reverse' : 'row',
           alignItems: 'center',
@@ -490,6 +490,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
         <StudioCutbackLayer
           studioBg="studio-saung-flat.jpg"
           activeSegment={activeSegment}
+          segments={segments}
           frame={frame}
           fps={fps}
           currentSec={currentSec}
@@ -525,7 +526,13 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
             position: 'absolute',
             top: isVertical ? 54 : SAFE_AREA.marginY + 6,
             left: isVertical ? 48 : SAFE_AREA.marginX,
-            right: showPipSpeaker ? 260 : isVertical ? 48 : SAFE_AREA.marginX,
+            right: showPipSpeaker
+              ? isVertical
+                ? 204
+                : 260
+              : isVertical
+                ? 48
+                : SAFE_AREA.marginX,
             opacity: enterSpring,
             transform: `translateY(${interpolate(enterSpring, [0, 1], [-20, 0])}px)`,
           }}
@@ -632,7 +639,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
               top: isVertical ? 310 : 260,
               left: isVertical ? 56 : 120,
               right: isVertical ? 56 : 120,
-              bottom: isVertical ? 260 : 170,
+              bottom: isVertical ? 380 : 170,
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center',
@@ -685,10 +692,10 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
           <div
             style={{
               position: 'absolute',
-              top: isVertical ? 300 : 230,
+              top: isVertical ? 310 : 230,
               left: isVertical ? 56 : 96,
               right: isVertical ? 56 : 96,
-              bottom: isVertical ? 220 : 155,
+              bottom: isVertical ? 380 : 155,
               display: 'flex',
               flexDirection: isVertical ? 'column' : 'row',
               gap: isVertical ? 24 : 52,
@@ -769,7 +776,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
             <div
               style={{
                 position: 'absolute',
-                bottom: isVertical ? 240 : 148,
+                bottom: isVertical ? 360 : 148,
                 left: '50%',
                 transform: 'translateX(-50%)',
                 maxWidth: isVertical ? '86%' : 980,
@@ -802,14 +809,14 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
           <div
             style={{
               position: 'absolute',
-              top: showPipSpeaker ? 252 : 210,
-              right: 110,
-              padding: '16px 28px',
-              border: `5px solid ${DESIGN_COLORS.primary}`,
+              top: isVertical ? (showPipSpeaker ? 235 : 225) : showPipSpeaker ? 252 : 210,
+              right: isVertical ? 48 : 110,
+              padding: isVertical ? '10px 20px' : '16px 28px',
+              border: `${isVertical ? 4 : 5}px solid ${DESIGN_COLORS.primary}`,
               borderRadius: DESIGN_RADII.md,
               backgroundColor: '#FFF6E8',
               color: DESIGN_COLORS.primary,
-              fontSize: 36,
+              fontSize: isVertical ? 28 : 36,
               fontWeight: 800,
               transform: 'rotate(-6deg)',
               boxShadow: '0 10px 26px rgba(0,0,0,0.2)',
@@ -917,7 +924,13 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
             position: 'absolute',
             top: isVertical ? 36 : 42,
             left: isVertical ? 48 : SAFE_AREA.marginX,
-            right: showPipSpeaker ? 260 : isVertical ? 48 : SAFE_AREA.marginX,
+            right: showPipSpeaker
+              ? isVertical
+                ? 204
+                : 260
+              : isVertical
+                ? 48
+                : SAFE_AREA.marginX,
             display: 'flex',
             gap: 6,
             zIndex: 7,

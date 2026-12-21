@@ -60,7 +60,7 @@ export const QuoteHighlightCard: React.FC<QuoteHighlightCardProps> = ({
         top: isVertical ? 320 : 250,
         left: isVertical ? 56 : 140,
         right: isVertical ? 56 : 140,
-        bottom: isVertical ? 280 : 180,
+        bottom: isVertical ? 380 : 180,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

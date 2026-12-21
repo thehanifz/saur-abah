@@ -42,10 +42,10 @@ export const CauseEffectFlow: React.FC<CauseEffectFlowProps> = ({
     <div
       style={{
         position: 'absolute',
-        top: isVertical ? 300 : 250,
+        top: isVertical ? 310 : 250,
         left: isVertical ? 56 : 96,
         right: isVertical ? 56 : 96,
-        bottom: isVertical ? 260 : 165,
+        bottom: isVertical ? 380 : 165,
         display: 'flex',
         flexDirection: isVertical ? 'column' : 'row',
         alignItems: 'center',

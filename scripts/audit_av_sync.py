@@ -122,26 +122,48 @@ def _is_legacy_episode_pre_ep007(episode_id: str) -> bool:
 def _audit_pass1_tts_and_text(
     manifest: dict[str, Any], errors: list[dict[str, Any]]
 ) -> None:
-    """Pass 1: Validate phonetic spelling, forbidden Gen-Z slang, meta-joke labels, and tag hygiene."""
+    """Pass 1: Validate phonetic spelling, forbidden Gen-Z slang, meta-joke labels, character addressing, and tag hygiene."""
     ep_id = str(manifest.get("episode_id") or "")
-    enforce_joke_guard = not _is_legacy_episode_pre_ep007(ep_id)
+    enforce_char_guard = not _is_legacy_episode_pre_ep007(ep_id)
     for sc in manifest.get("scenes", []):
         sid = str(sc.get("scene_id") or "")
         for dlg in sc.get("dialogues", []):
             lid = str(dlg.get("line_id") or "")
+            speaker = str(dlg.get("speaker") or "").strip().lower()
             tts_text = str(dlg.get("tts_text") or "")
             disp_text = str(dlg.get("display_text") or dlg.get("text") or "")
+            combined_text = f"{tts_text} {disp_text}"
 
-            if enforce_joke_guard and re.search(
-                r"\bjokes?\s+bapak[- ]?bapak\b", f"{tts_text} {disp_text}", re.IGNORECASE
+            if enforce_char_guard and re.search(
+                r"\bjokes?\s+bapak[- ]?bapak\b", combined_text, re.IGNORECASE
             ):
                 errors.append({
                     "pass": 1,
                     "code": "META_JOKE_VALIDATION",
                     "scene_id": sid,
                     "target_id": lid,
-                    "message": "Ujang dilarang menyebut/memvalidasi 'jokes bapak-bapak'; cukup langsung merespons emosi.",
+                    "message": "Semua speaker (terutama Ujang) dilarang menyebut/memvalidasi 'jokes bapak-bapak'; cukup langsung merespons emosi.",
                 })
+
+            if enforce_char_guard and speaker in ("abah", "kakek"):
+                if re.search(r"\bKa\b", combined_text) or re.search(
+                    r"\bRaka\b", combined_text, re.IGNORECASE
+                ):
+                    errors.append({
+                        "pass": 1,
+                        "code": "BAD_ABAH_ADDRESSING",
+                        "scene_id": sid,
+                        "target_id": lid,
+                        "message": "Abah wajib memanggil Cucu dengan 'Jang'; dilarang memakai sapaan 'Ka'/'Raka'.",
+                    })
+                if re.search(r"\bman[eé]h(?:na)?\b", combined_text, re.IGNORECASE):
+                    errors.append({
+                        "pass": 1,
+                        "code": "ABAH_HARSH_PRONOUN",
+                        "scene_id": sid,
+                        "target_id": lid,
+                        "message": "Abah dilarang memakai kata kasar 'maneh' kepada Ujang/Jang.",
+                    })
 
             if re.search(r"\[[^\]]+\]", disp_text) or "|" in disp_text:
                 errors.append({

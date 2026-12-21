@@ -133,7 +133,7 @@ class DialogueLine(BaseModel):
         s = str(v).strip().lower()
         if s in ("abah", "kakek"):
             return "abah"
-        if s in ("cucu", "raka"):
+        if s in ("cucu", "raka", "ujang", "jang"):
             return "cucu"
         return s
 

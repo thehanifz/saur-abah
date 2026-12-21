@@ -63,10 +63,10 @@ export const MapRouteWidget: React.FC<MapRouteWidgetProps> = ({
     <div
       style={{
         position: 'absolute',
-        top: isVertical ? 305 : 238,
+        top: isVertical ? 310 : 238,
         left: isVertical ? 56 : 96,
         right: isVertical ? 56 : 96,
-        bottom: isVertical ? 265 : 155,
+        bottom: isVertical ? 380 : 155,
         borderRadius: 28,
         backgroundColor: palette.isDark ? '#1F2C27' : '#F8EFE0',
         border: `3px solid ${palette.cardBorder}`,

@@ -306,7 +306,7 @@ export const AcpChatPanel: React.FC<AcpChatPanelProps> = ({
                   setDurationMode(e.target.value as 'short_90s' | 'long_13m_20scenes')
                 }
               >
-                <option value="short_90s">90 Detik Short (4 Scene)</option>
+                <option value="short_90s">2–3 Menit Short (4–6 Scene)</option>
                 <option value="long_13m_20scenes">14–16 Menit Long-Form (14–16 Scene · Muse)</option>
               </select>
             </div>

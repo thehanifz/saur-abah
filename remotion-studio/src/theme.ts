@@ -29,7 +29,7 @@ export const DESIGN_COLORS = {
 export const SAFE_AREA = {
   marginX: 96, // 5% of 1920px
   marginY: 54, // 5% of 1080px
-  verticalBottom: 150,
+  verticalBottom: 260,
 } as const;
 
 export const DESIGN_RADII = {

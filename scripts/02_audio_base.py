@@ -93,7 +93,7 @@ def normalize_speaker(raw_speaker: str) -> str:
     key = raw_speaker.strip().lower()
     if key in ("abah", "kakek"):
         return "Abah"
-    if key in ("cucu", "raka"):
+    if key in ("cucu", "raka", "ujang", "jang"):
         return "Cucu"
     return raw_speaker.strip().title()
 

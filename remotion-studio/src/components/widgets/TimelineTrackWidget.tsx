@@ -44,10 +44,10 @@ export const TimelineTrackWidget: React.FC<TimelineTrackWidgetProps> = ({
     <div
       style={{
         position: 'absolute',
-        top: isVertical ? 305 : 250,
+        top: isVertical ? 310 : 250,
         left: isVertical ? 56 : 96,
         right: isVertical ? 56 : 96,
-        bottom: isVertical ? 265 : 165,
+        bottom: isVertical ? 380 : 165,
         display: 'flex',
         flexDirection: isVertical ? 'column' : 'row',
         alignItems: 'center',

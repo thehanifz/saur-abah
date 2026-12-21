@@ -2,9 +2,12 @@ import React from 'react';
 import type { ArmGimmick, VisemeCode } from '../../types';
 import {
   ArticulatedArmSvg,
+  blinkScaleY,
   getArmTargetAngles,
+  getSipPhase,
   MouthVisemeSvg,
   resolveArmGimmick,
+  type ArmPoseAngles,
 } from './articulatedArm';
 
 export interface CharacterSvgRigProps {
@@ -14,6 +17,10 @@ export interface CharacterSvgRigProps {
   viseme: VisemeCode;
   emotion?: string;
   gimmick?: ArmGimmick;
+  /** Pose lengan hasil blending (dari SaungStudioSvg). Jika kosong dihitung langsung (tanpa blending). */
+  arm?: ArmPoseAngles;
+  /** 0..1 seberapa "sedang bicara" (blending angguk kepala). */
+  speakWeight?: number;
   includeChair?: boolean;
   idPrefix?: string;
 }
@@ -76,21 +83,25 @@ export const AbahSvgRig: React.FC<CharacterSvgRigProps> = ({
   viseme,
   emotion = 'warm',
   gimmick,
+  arm: armProp,
+  speakWeight,
   includeChair = true,
   idPrefix = 'saung',
 }) => {
   const tSec = frame / Math.max(1, fps);
   const resolvedGimmick = resolveArmGimmick(gimmick, isSpeaking, emotion, tSec);
-  const arm = getArmTargetAngles(true, resolvedGimmick, tSec);
+  const arm =
+    armProp ??
+    getArmTargetAngles(true, resolvedGimmick, tSec, getSipPhase(gimmick, isSpeaking, emotion, tSec));
+  const sw = speakWeight ?? (isSpeaking ? 1 : 0);
 
   const breathY = Math.sin(tSec * 1.9) * 2.0;
   const emo = emotion.trim().toLowerCase();
   const emotionTilt = emo === 'curious' ? -2.4 : emo === 'complaining' ? 1.8 : 0;
-  const headNod = isSpeaking
-    ? Math.sin(tSec * 6.5) * 2.1 + emotionTilt
-    : Math.sin(tSec * 1.3) * 0.45;
-  const isBlinking = tSec % 4.1 < 0.14;
-  const eyeScaleY = isBlinking ? 0.08 : 1;
+  const idleNod = Math.sin(tSec * 1.3) * 0.7;
+  const speakNod = Math.sin(tSec * 4.6) * 1.8 + Math.sin(tSec * 2.1) * 0.8 + emotionTilt;
+  const headNod = idleNod * (1 - sw) + speakNod * sw;
+  const eyeScaleY = blinkScaleY(tSec, 4.1, 0);
   const brows = getAbahBrowPaths(emotion);
 
   return (
@@ -102,7 +113,7 @@ export const AbahSvgRig: React.FC<CharacterSvgRigProps> = ({
           {/* Lengan Belakang Sisi Kanan (di belakang torso) */}
           <path
             d="M 68 58 C 94 98, 102 152, 92 204 L 64 204 C 70 158, 66 112, 54 78 Z"
-            fill="#5C3A21"
+            fill="#CDBFA5"
             stroke="#2B1D12"
             strokeWidth={2.6}
             strokeLinejoin="round"
@@ -111,7 +122,7 @@ export const AbahSvgRig: React.FC<CharacterSvgRigProps> = ({
           {/* Siluet Badan Proporsional: Baju Pangsi / Koko Cokelat Tanah */}
           <path
             d="M -92 238 L -98 112 C -98 58, -66 32, -20 26 L 34 26 C 68 34, 86 64, 92 114 L 88 238 Z"
-            fill="#6E472B"
+            fill="#E8DCC4"
             stroke="#2B1D12"
             strokeWidth={3}
             strokeLinejoin="round"
@@ -120,7 +131,7 @@ export const AbahSvgRig: React.FC<CharacterSvgRigProps> = ({
           <path
             d="M -78 44 Q -62 60 -58 84"
             fill="none"
-            stroke="#51321B"
+            stroke="#B9A98A"
             strokeWidth={2.2}
             strokeLinecap="round"
           />
@@ -128,7 +139,7 @@ export const AbahSvgRig: React.FC<CharacterSvgRigProps> = ({
           {/* Kerah Baju Koko & Kancing */}
           <path
             d="M -16 26 L 26 82 L 46 30"
-            fill="#EFE3D3"
+            fill="#9C7B52"
             stroke="#2B1D12"
             strokeWidth={2.5}
             strokeLinejoin="round"

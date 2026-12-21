@@ -126,7 +126,7 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
     ];
     setScenes(nextScenes);
     if (isDraft && onSaveDraftLocal) {
-      onSaveDraftLocal({ ...(manifest || {}), title: title || 'Cerita Baru dari Abah', scenes: nextScenes });
+      onSaveDraftLocal({ ...(manifest || {}), title: title || 'POVcast Motion — Draf Baru', scenes: nextScenes });
     }
   };
 
@@ -171,7 +171,7 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
     setSaving(true);
     setFeedback(null);
     try {
-      const cleanTitle = title.trim() || 'Cerita Baru dari Abah';
+      const cleanTitle = title.trim() || 'POVcast Motion — Draf Baru';
       if (scenes.length === 0) {
         throw new Error('Naskah masih kosong. Minta Co-Director membuatkan naskah atau tambah scene manual.');
       }

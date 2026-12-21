@@ -396,15 +396,41 @@ def test_av_sync_audit_gate() -> None:
         assert any(e["code"] == "META_JOKE_VALIDATION" for e in joke_rep["errors"])
         assert any(e["code"] == "MISSING_SFX_ASSET" for e in joke_rep["errors"])
 
-        # Fix phonetics, remove meta joke validation, & use real SFX ID
+        # Also verify Abah addressing & harsh pronoun guards on ep007+
+        manifest["scenes"][0]["dialogues"][1]["tts_text"] = (
+            "[warm] Siap Ka, ku manéh kerjain dulu ya."
+        )
+        (ep_dir / "episode_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        addr_rep = audit_episode_av_sync(ep_dir)
+        addr_codes = {e["code"] for e in addr_rep["errors"]}
+        assert "BAD_ABAH_ADDRESSING" in addr_codes
+        assert "ABAH_HARSH_PRONOUN" in addr_codes
+
+        # Fix phonetics, remove meta joke validation, use real SFX ID, & allow lowercase Sundanese 'ka'
         manifest["scenes"][0]["dialogues"][0]["tts_text"] = (
             "Sekarang bayar pakai kyuris di pofkes mousyen."
+        )
+        manifest["scenes"][0]["dialogues"][1]["tts_text"] = (
+            "[warm] Nah eta pisan, coba jujur ka diri sorangan, Jang."
         )
         manifest["scenes"][0]["sfx_in"] = "paper_flip"
         (ep_dir / "episode_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
 
         ok_rep = audit_episode_av_sync(ep_dir)
         assert ok_rep["passed"] is True, f"Expected 0 sync errors, got: {ok_rep}"
+
+        # Speaker alias normalization for 'ujang'/'jang'
+        from pipeline_common import DialogueLine
+        audio_spec = importlib.util.spec_from_file_location(
+            "stage2_audio_base", SCRIPTS_DIR / "02_audio_base.py"
+        )
+        assert audio_spec and audio_spec.loader
+        audio_mod = importlib.util.module_from_spec(audio_spec)
+        audio_spec.loader.exec_module(audio_mod)
+        assert DialogueLine(line_id="d1", speaker="ujang", text="Halo Bah").speaker == "cucu"
+        assert DialogueLine(line_id="d2", speaker="jang", text="Halo Bah").speaker == "cucu"
+        assert audio_mod.normalize_speaker("ujang") == "Cucu"
+        assert audio_mod.normalize_speaker("Jang") == "Cucu"
 
 
 if __name__ == "__main__":

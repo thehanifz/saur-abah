@@ -2,7 +2,9 @@ import React from 'react';
 import type { CharacterSvgRigProps } from './AbahSvgRig';
 import {
   ArticulatedArmSvg,
+  blinkScaleY,
   getArmTargetAngles,
+  getSipPhase,
   MouthVisemeSvg,
   resolveArmGimmick,
 } from './articulatedArm';
@@ -65,21 +67,25 @@ export const CucuSvgRig: React.FC<CharacterSvgRigProps> = ({
   viseme,
   emotion = 'warm',
   gimmick,
+  arm: armProp,
+  speakWeight,
   includeChair = true,
   idPrefix = 'saung',
 }) => {
   const tSec = frame / Math.max(1, fps);
   const resolvedGimmick = resolveArmGimmick(gimmick, isSpeaking, emotion, tSec);
-  const arm = getArmTargetAngles(false, resolvedGimmick, tSec);
+  const arm =
+    armProp ??
+    getArmTargetAngles(false, resolvedGimmick, tSec, getSipPhase(gimmick, isSpeaking, emotion, tSec));
+  const sw = speakWeight ?? (isSpeaking ? 1 : 0);
 
   const breathY = Math.sin(tSec * 2.1 + 1.2) * 2.0;
   const emo = emotion.trim().toLowerCase();
   const emotionTilt = emo === 'curious' ? -2.4 : emo === 'complaining' ? 1.8 : 0;
-  const headNod = isSpeaking
-    ? Math.sin(tSec * 7.2) * 2.3 - emotionTilt
-    : Math.sin(tSec * 1.5 + 0.8) * 0.45;
-  const isBlinking = (tSec + 1.9) % 3.7 < 0.14;
-  const eyeScaleY = isBlinking ? 0.08 : 1;
+  const idleNod = Math.sin(tSec * 1.5 + 0.8) * 0.7;
+  const speakNod = Math.sin(tSec * 5.0) * 2.0 + Math.sin(tSec * 2.4 + 1) * 0.8 - emotionTilt;
+  const headNod = idleNod * (1 - sw) + speakNod * sw;
+  const eyeScaleY = blinkScaleY(tSec, 3.7, 1.9);
   const brows = getCucuBrowPaths(emotion);
 
   return (
@@ -91,7 +97,7 @@ export const CucuSvgRig: React.FC<CharacterSvgRigProps> = ({
           {/* Lengan Belakang Sisi Kiri (di belakang torso) */}
           <path
             d="M -64 56 C -88 98, -96 152, -86 204 L -58 204 C -64 158, -60 112, -48 76 Z"
-            fill="#9A6438"
+            fill="#3F6679"
             stroke="#2B1D12"
             strokeWidth={2.6}
             strokeLinejoin="round"
@@ -100,7 +106,7 @@ export const CucuSvgRig: React.FC<CharacterSvgRigProps> = ({
           {/* Siluet Badan Proporsional: Kaos Dalam Hijau Sage */}
           <path
             d="M -84 236 L -88 108 C -82 56, -54 28, -16 24 L 30 24 C 72 28, 96 56, 98 112 L 92 236 Z"
-            fill="#3D6B52"
+            fill="#F1E6D0"
             stroke="#2B1D12"
             strokeWidth={3}
             strokeLinejoin="round"
@@ -109,14 +115,14 @@ export const CucuSvgRig: React.FC<CharacterSvgRigProps> = ({
           {/* Kemeja Luar Warm Ochre Terbuka (Proporsional mengikuti bahu) */}
           <path
             d="M -86 236 L -90 110 C -84 56, -56 28, -20 24 L -38 236 Z"
-            fill="#B87D4B"
+            fill="#4C7C93"
             stroke="#2B1D12"
             strokeWidth={3}
             strokeLinejoin="round"
           />
           <path
             d="M 94 236 L 98 112 C 94 56, 70 28, 28 24 L 16 236 Z"
-            fill="#B87D4B"
+            fill="#4C7C93"
             stroke="#2B1D12"
             strokeWidth={3}
             strokeLinejoin="round"
