@@ -83,6 +83,7 @@ function parseResolution(manifest: Record<string, any> | null): '16:9' | '9:16' 
 }
 
 export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
+  episodeId,
   isDraft,
   manifest,
   isBusy,
@@ -97,15 +98,23 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
   const dirtyRef = React.useRef(false);
+  const contextKey = isDraft ? 'draft' : episodeId || String(manifest?.episode_id || '');
+  const contextKeyRef = React.useRef(contextKey);
 
   useEffect(() => {
-    if (dirtyRef.current) return;
+    const contextChanged = contextKeyRef.current !== contextKey;
+    if (contextChanged) {
+      contextKeyRef.current = contextKey;
+      dirtyRef.current = false;
+    } else if (dirtyRef.current) {
+      return;
+    }
     setFeedback(null);
     setTitle(String(manifest?.title || ''));
     setFormatRatio(parseResolution(manifest));
     setScenes(parseScenes(manifest));
     dirtyRef.current = false;
-  }, [manifest]);
+  }, [contextKey, manifest]);
 
   const handleAddScene = () => {
     const idx = scenes.length + 1;
@@ -135,7 +144,6 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
   };
 
   const handleAddLine = (sIdx: number) => {
-    dirtyRef.current = true;
     dirtyRef.current = true;
     setScenes((prev) =>
       prev.map((sc, idx) => {
@@ -247,7 +255,10 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
           </label>
           <select
             value={formatRatio}
-            onChange={(e) => setFormatRatio(e.target.value === '9:16' ? '9:16' : '16:9')}
+            onChange={(e) => {
+              dirtyRef.current = true;
+              setFormatRatio(e.target.value === '9:16' ? '9:16' : '16:9');
+            }}
           >
             <option value="16:9">16:9 Horizontal (Long-Form)</option>
             <option value="9:16">9:16 Vertikal (Shorts)</option>
@@ -287,7 +298,7 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
                     onChange={(e) => {
                       const roleVal = e.target.value as ScriptScene['scene_role'];
                       dirtyRef.current = true;
-    setScenes((prev) =>
+                      setScenes((prev) =>
                         prev.map((item, i) => (i === sIdx ? { ...item, scene_role: roleVal } : item))
                       );
                     }}
@@ -305,7 +316,7 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
                       const val =
                         e.target.value === 'motion_graphic' ? 'motion_graphic' : 'studio_podcast';
                       dirtyRef.current = true;
-    setScenes((prev) =>
+                      setScenes((prev) =>
                         prev.map((item, i) => (i === sIdx ? { ...item, type: val } : item))
                       );
                     }}
@@ -328,7 +339,7 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
                         onChange={(e) => {
                           const spk = e.target.value === 'cucu' ? 'cucu' : 'abah';
                           dirtyRef.current = true;
-    setScenes((prev) =>
+                          setScenes((prev) =>
                             prev.map((item, i) =>
                               i === sIdx
                                 ? {
@@ -351,7 +362,7 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
                         onChange={(e) => {
                           const emo = e.target.value;
                           dirtyRef.current = true;
-    setScenes((prev) =>
+                          setScenes((prev) =>
                             prev.map((item, i) =>
                               i === sIdx
                                 ? {
@@ -396,7 +407,7 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
                           onChange={(e) => {
                             const val = e.target.value;
                             dirtyRef.current = true;
-    setScenes((prev) =>
+                            setScenes((prev) =>
                               prev.map((item, i) =>
                                 i === sIdx
                                   ? {
@@ -419,7 +430,7 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
                           onChange={(e) => {
                             const val = e.target.value;
                             dirtyRef.current = true;
-    setScenes((prev) =>
+                            setScenes((prev) =>
                               prev.map((item, i) =>
                                 i === sIdx
                                   ? {

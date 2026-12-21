@@ -60,6 +60,11 @@ def main() -> None:
             raise FileNotFoundError(f"Scene MP4 belum dirender: {mp4}")
         scene_files.append(mp4)
 
+    # Sisipkan cold-open B&W hook di paling depan jika sudah dirender oleh Stage 4.
+    hook_mp4 = scenes_dir / "scene_000_hook.mp4"
+    if hook_mp4.is_file():
+        scene_files.insert(0, hook_mp4)
+
     concat_txt = scenes_dir / "concat.txt"
     concat_lines = [f"file '{p.resolve().as_posix()}'" for p in scene_files]
     concat_txt.write_text("\n".join(concat_lines) + "\n", encoding="utf-8")

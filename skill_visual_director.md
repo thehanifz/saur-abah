@@ -86,13 +86,13 @@ Sebelum pratinjau Web UI diserahkan ke pengguna maupun sebelum Stage 4 (`04_rend
 
 ## 3. Aturan Rigging & Kamera Studio (`StudioPodcastScene` & `SaungStudioSvg`)
 
-Scene `studio_podcast` secara default memakai stage vektor **4-layer parallax `SaungStudioSvg`** (`AbahSvgRig` ber-iket Sunda Makutawangsa + `CucuSvgRig` + artikulasi lengan FK `rest`/`explain`/`sip_tea`/`wave`/`thumbs_up`), dengan fallback aset PNG berlapis (`assets-shared/characters/{abah,cucu}/` dan `assets-shared/studio/layout.json`) untuk `fast_compositor.py`:
+Scene `studio_podcast` secara default memakai stage vektor **4-layer parallax `SaungStudioSvg`** (`AbahSvgRig` ber-iket Sunda Makutawangsa & baju koko krem `#E8DCC4` + `CucuSvgRig` berkaos krem `#F1E6D0` & overshirt biru slate `#4C7C93` + 12-frame FK pose blending & 5 gimmick `rest`/`explain`/`sip_tea`/`wave`/`thumbs_up`), dengan fallback aset PNG berlapis (`assets-shared/characters/{abah,cucu}/` dan `assets-shared/studio/layout.json`) untuk `fast_compositor.py`. Sebelum `s01`, **`HookTeaserScene`** otomatis menampilkan **1–2 cuplikan dialog inti (`climax`/`story`, `<= 10.0s`)** dalam hitam-putih polos (`grayscale(1) contrast(1.14) brightness(0.94)`), vignette gelap halus, dan **flash `#FAF4EA`** (`4–5f`, tanpa teks label tambahan) baik di `16:9` maupun `9:16`:
 
 1. **Kamera Terkunci ke Pembicara Aktif (*Speaker-Locked Framing*):**
    - **Landscape `16:9` (`1920×1080`):** Potong framing kamera secara dinamis mengikuti pergantian `speaker` pada setiap baris dialog (`24fps`, ease `9f`):
      - `speaker == "cucu"` -> `camera: "closeup_cucu"` (`1.85x` di `SaungStudioSvg` / `1.18x` di fallback PNG).
      - `speaker == "abah"` -> `camera: "closeup_abah"` (`1.85x` di `SaungStudioSvg` / `1.18x` di fallback PNG).
-     - Jeda antar-pembicara (`> 0.6s`) atau pembukaan scene -> `camera: "wide"` (`1.0x`).
+     - Saat jeda antar-dialog, mode `speaker_locked` **tetap menahan `closeup` pembicara terdekat** (tidak melompat balik ke `wide`); gunakan `camera_focus: "wide"` eksplisit pada baris dialog atau `camera_mode: "fixed"` bila ingin frame `wide` (`1.0x`).
    - **Vertikal `9:16` (`1080×1920`):** `closeup_abah`/`closeup_cucu` memakai `zoom 1.38x` (`panX ±660`). Saat jeda antar-dialog, kamera tetap menahan closeup pembicara aktif/terdekat (tidak kembali ke `wide` karena `preserveAspectRatio="xMidYMid slice"` akan memotong kedua karakter keluar layar).
    - **DILARANG** mengarahkan kamera *close-up* ke wajah karakter yang sedang diam selama karakter lain berbicara.
 2. **Animasi Hidup Prosedural (Zero-GPU):**

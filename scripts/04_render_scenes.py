@@ -433,6 +433,139 @@ def _resolve_beats_assets(
     return resolved_beats
 
 
+DRAMATIC_HOOK_EMOTIONS = {
+    "surprised",
+    "punchline",
+    "complaining",
+    "mischievous",
+    "laughing",
+    "curious",
+}
+MAX_HOOK_TOTAL_SEC = 10.0
+MAX_HOOK_CLIP_SEC = 5.5
+MIN_HOOK_CLIP_SEC = 1.5
+MAX_HOOK_CLIPS = 2
+
+
+def select_auto_hook_clips(
+    manifest: Any,
+    timings: dict[str, Any],
+    *,
+    max_total_sec: float = MAX_HOOK_TOTAL_SEC,
+) -> list[dict[str, Any]]:
+    """Pilih otomatis 1-2 potongan dialog inti cerita untuk cold-open B&W (<= 10.0s).
+
+    Aturan skor identik dengan `selectAutoHookClips` di `HookTeaserScene.tsx`.
+    Mengembalikan [] jika episode hanya 1 scene atau sudah punya scene hook eksplisit.
+    """
+    scenes = list(getattr(manifest, "scenes", []) or [])
+    if len(scenes) < 2:
+        return []
+    if any(
+        getattr(s, "scene_role", None) == "hook" and getattr(s, "hook_source_scene_id", None)
+        for s in scenes
+    ):
+        return []
+
+    scenes_timings = timings.get("scenes") or {}
+    candidates: list[dict[str, Any]] = []
+    for scene_idx, scene in enumerate(scenes):
+        if scene_idx == 0 or scene.scene_role in ("closing", "intro"):
+            continue
+        st = scenes_timings.get(scene.scene_id) or {}
+        lines = st.get("lines") or []
+        by_id = {dl.line_id: dl for dl in scene.dialogues}
+        for seg_idx, li in enumerate(lines):
+            start_sec = max(0.0, float(li.get("start_sec") or 0.0))
+            raw_dur = float(li.get("end_sec") or 0.0) - start_sec
+            if raw_dur < MIN_HOOK_CLIP_SEC:
+                continue
+            dl = by_id.get(li.get("line_id"))
+            emo = str((dl.emotion if dl is not None else li.get("emotion")) or "").strip().lower()
+            score = 0.0
+            if scene.scene_role == "climax":
+                score += 4.0
+            if emo in DRAMATIC_HOOK_EMOTIONS:
+                score += 3.0
+            if scene.type == "motion_graphic":
+                score += 1.0
+            if 2.0 <= raw_dur <= MAX_HOOK_CLIP_SEC:
+                score += 1.0
+            score += min(0.4, seg_idx * 0.02 + scene_idx * 0.05)
+            candidates.append(
+                {
+                    "scene_idx": scene_idx,
+                    "scene": scene,
+                    "source_scene_id": scene.scene_id,
+                    "start_sec": start_sec,
+                    "duration_sec": min(raw_dur, MAX_HOOK_CLIP_SEC),
+                    "score": score,
+                }
+            )
+
+    if not candidates:
+        return []
+    candidates.sort(key=lambda c: (-c["score"], c["scene_idx"], c["start_sec"]))
+
+    chosen: list[dict[str, Any]] = []
+    remaining = max(MIN_HOOK_CLIP_SEC, float(max_total_sec))
+
+    def _try_pick(cand: dict[str, Any]) -> None:
+        nonlocal remaining
+        if len(chosen) >= MAX_HOOK_CLIPS or remaining < MIN_HOOK_CLIP_SEC:
+            return
+        dur = min(cand["duration_sec"], remaining)
+        if dur < MIN_HOOK_CLIP_SEC:
+            return
+        chosen.append({**cand, "duration_sec": round(dur, 3)})
+        remaining = round(remaining - dur, 3)
+
+    _try_pick(candidates[0])
+    diff_scene = next(
+        (c for c in candidates if c["source_scene_id"] != chosen[0]["source_scene_id"]),
+        None,
+    )
+    if diff_scene is not None:
+        _try_pick(diff_scene)
+    else:
+        second = next(
+            (
+                c
+                for c in candidates
+                if not (
+                    c["source_scene_id"] == chosen[0]["source_scene_id"]
+                    and abs(c["start_sec"] - chosen[0]["start_sec"]) < 0.1
+                )
+            ),
+            None,
+        )
+        if second is not None:
+            _try_pick(second)
+
+    return [
+        {
+            "source_scene_id": c["source_scene_id"],
+            "start_sec": c["start_sec"],
+            "duration_sec": c["duration_sec"],
+            "scene": c["scene"],
+        }
+        for c in chosen
+    ]
+
+
+def _prefix_scene_media_paths(value: Any, prefix: str) -> Any:
+    """Rewrite `scene_media/<file>` references to `scene_media/<prefix>/<file>`."""
+    if isinstance(value, str):
+        if value.startswith("scene_media/") and not value.startswith(f"scene_media/{prefix}/"):
+            return f"scene_media/{prefix}/{value[len('scene_media/'):]}"
+        return value
+    if isinstance(value, list):
+        return [_prefix_scene_media_paths(v, prefix) for v in value]
+    if isinstance(value, dict):
+        return {k: _prefix_scene_media_paths(v, prefix) for k, v in value.items()}
+    return value
+
+
 def _build_segments_props(
     ep_dir: Path,
     scene: Any,
@@ -806,6 +939,170 @@ def main() -> None:
                 "mem_avail_after_mb": mem_after,
             }
         )
+
+    # Render otomatis cold-open teaser B&W (<= 10s, 1-2 klip inti cerita) sebelum s01.
+    should_render_hook = (not args.scene) or (args.scene == "hook")
+    if should_render_hook:
+        hook_clips_spec = select_auto_hook_clips(manifest, timings)
+        hook_mp4 = scenes_out_dir / "scene_000_hook.mp4"
+        if hook_clips_spec and (args.force or not hook_mp4.is_file()):
+            mem_before = check_available_memory_mb(profile.min_mem_mb)
+            t0 = time.monotonic()
+            shutil.rmtree(scene_media_dir, ignore_errors=True)
+            scene_media_dir.mkdir(parents=True, exist_ok=True)
+            try:
+                staged_by_scene: dict[str, dict[str, Any]] = {}
+                hook_clips_payload: list[dict[str, Any]] = []
+                for clip in hook_clips_spec:
+                    src_id = clip["source_scene_id"]
+                    if src_id not in staged_by_scene:
+                        src_scene = clip["scene"]
+                        src_timing = timings["scenes"][src_id]
+                        src_dur = float(src_timing["duration_sec"])
+                        sub_prefix = f"hook_{src_id}"
+                        sub_media_dir = scene_media_dir / sub_prefix
+                        sub_media_dir.mkdir(parents=True, exist_ok=True)
+
+                        src_lines_by_id = {dl.line_id: dl for dl in src_scene.dialogues}
+                        src_raw_beats = (
+                            [b.model_dump() for b in src_scene.beats]
+                            if src_scene.beats
+                            else list(src_scene.visual_props.get("beats", []))
+                        )
+                        src_segs = _build_segments_props(
+                            ep_dir,
+                            src_scene,
+                            src_timing,
+                            src_lines_by_id,
+                            whisper_timings,
+                            args.force,
+                            scene_media_dir=sub_media_dir,
+                            include_speech_spans=False,
+                        )
+                        src_vprops = dict(src_scene.visual_props)
+                        if src_vprops.get("asset_id"):
+                            asset_src = resolve_visual_asset(ep_dir, src_vprops["asset_id"])
+                            if asset_src:
+                                asset_dst = sub_media_dir / asset_src.name
+                                if not asset_dst.exists():
+                                    shutil.copy2(asset_src, asset_dst)
+                                src_vprops["assetPublicPath"] = f"scene_media/{sub_prefix}/{asset_dst.name}"
+
+                        src_sfx_pub = None
+                        if src_scene.sfx_in:
+                            sfx_src = resolve_sfx(src_scene.sfx_in)
+                            if sfx_src:
+                                sfx_dst = sub_media_dir / sfx_src.name
+                                if not sfx_dst.exists():
+                                    shutil.copy2(sfx_src, sfx_dst)
+                                src_sfx_pub = f"scene_media/{sub_prefix}/{sfx_dst.name}"
+
+                        src_beats = _sync_beats_with_speech(
+                            _resolve_beats_assets(src_raw_beats, ep_dir, stage_dir=sub_media_dir),
+                            src_segs,
+                        )
+                        src_beats = _populate_beat_sfx_events(
+                            src_beats,
+                            bool(src_sfx_pub),
+                            stage_dir=sub_media_dir,
+                        )
+
+                        staged_by_scene[src_id] = _prefix_scene_media_paths(
+                            {
+                                "episode_id": manifest.episode_id,
+                                "episode_title": manifest.title,
+                                "fps": manifest.fps,
+                                "resolution": list(manifest.resolution),
+                                "scene_id": src_scene.scene_id,
+                                "type": src_scene.type,
+                                "scene_role": src_scene.scene_role,
+                                "camera": src_scene.camera,
+                                "camera_mode": src_scene.camera_mode,
+                                "bg_theme": src_scene.bg_theme,
+                                "template": src_scene.template,
+                                "durationSec": src_dur,
+                                "sfxInPublicPath": src_sfx_pub,
+                                "visual_props": src_vprops,
+                                "beats": src_beats,
+                                "segments": src_segs,
+                            },
+                            sub_prefix,
+                        )
+
+                    hook_clips_payload.append(
+                        {
+                            "sourceSceneId": src_id,
+                            "startSec": clip["start_sec"],
+                            "durationSec": clip["duration_sec"],
+                            "scene": staged_by_scene[src_id],
+                        }
+                    )
+
+                hook_total_dur = min(
+                    MAX_HOOK_TOTAL_SEC,
+                    round(sum(c["duration_sec"] for c in hook_clips_spec), 3),
+                )
+                hook_props_payload = {
+                    "episode_id": manifest.episode_id,
+                    "episode_title": manifest.title,
+                    "fps": manifest.fps,
+                    "resolution": list(manifest.resolution),
+                    "scene_id": "hook",
+                    "type": "motion_graphic",
+                    "scene_role": "hook",
+                    "isHookTeaser": True,
+                    "hookClips": hook_clips_payload,
+                    "camera": "wide",
+                    "durationSec": hook_total_dur,
+                    "visual_props": {},
+                    "segments": [],
+                }
+                hook_props_path = scenes_out_dir / "scene_000_hook_props.json"
+                hook_props_path.write_text(
+                    json.dumps(hook_props_payload, indent=2, ensure_ascii=False),
+                    encoding="utf-8",
+                )
+
+                print(
+                    f"[RENDER:remotion] hook (B&W cold-open, {len(hook_clips_payload)} klip, "
+                    f"{hook_total_dur:.2f}s, MemAvail={mem_before} MB)..."
+                )
+                run_guarded(
+                    [
+                        "pnpm",
+                        "exec",
+                        "remotion",
+                        "render",
+                        "src/index.ts",
+                        "EpisodeScene",
+                        str(hook_mp4),
+                        f"--props={hook_props_path}",
+                        f"--concurrency={profile.remotion_concurrency}",
+                        f"--gl={profile.gl_renderer}",
+                        "--browser-executable=/usr/bin/chromium",
+                    ],
+                    cwd=REMOTION_DIR,
+                    min_mem_mb=profile.min_mem_mb,
+                    clean_tmp=True,
+                )
+                elapsed = round(time.monotonic() - t0, 2)
+                mem_after = check_available_memory_mb(max(512, profile.min_mem_mb // 2))
+                print(f"[OK]          {hook_mp4.name} selesai dalam {elapsed}s (MemAvail sesudah={mem_after} MB)")
+                rendered_scenes.insert(
+                    0,
+                    {
+                        "scene_id": "hook",
+                        "file": hook_mp4.name,
+                        "engine": "remotion",
+                        "duration_sec": hook_total_dur,
+                        "render_elapsed_sec": elapsed,
+                        "mem_avail_before_mb": mem_before,
+                        "mem_avail_after_mb": mem_after,
+                    },
+                )
+            finally:
+                shutil.rmtree(scene_media_dir, ignore_errors=True)
+                cleanup_render_tmp()
 
     update_status(
         ep_dir,

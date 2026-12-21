@@ -1,6 +1,10 @@
 import React, { useMemo } from 'react';
 import { Player } from '@remotion/player';
 import { AbsoluteFill, Sequence } from 'remotion';
+import {
+  buildHookTeaserSceneProps,
+  selectAutoHookClips,
+} from '../../../../remotion-studio/src/components/hook/HookTeaserScene';
 import { SceneRouter } from '../../../../remotion-studio/src/SceneRouter';
 import type { SceneRenderProps } from '../../../../remotion-studio/src/types';
 
@@ -59,18 +63,32 @@ export const EpisodePreviewPlayer: React.FC<EpisodePreviewPlayerProps> = ({
     Array.isArray(resolution) && Number(resolution[1]) > 0 ? Number(resolution[1]) : 1080;
   const isVertical = compW < compH;
 
+  const displayScenes = useMemo(() => {
+    const autoClips = selectAutoHookClips(scenes);
+    if (autoClips.length === 0) return scenes;
+    const hookScene = buildHookTeaserSceneProps(autoClips, {
+      episode_id: episodeId,
+      episode_title: scenes[0]?.episode_title || '',
+      resolution: [compW, compH],
+    });
+    return [hookScene, ...scenes];
+  }, [scenes, episodeId, compW, compH]);
+
   const activeScene = useMemo(() => {
     if (selectedSceneId === 'all') return null;
-    return scenes.find((s) => s.scene_id === selectedSceneId) ?? scenes[0] ?? null;
-  }, [scenes, selectedSceneId]);
+    return displayScenes.find((s) => s.scene_id === selectedSceneId) ?? displayScenes[0] ?? null;
+  }, [displayScenes, selectedSceneId]);
 
   const totalFrames = useMemo(() => {
     if (selectedSceneId !== 'all' && activeScene) {
       return Math.max(24, Math.round(activeScene.durationSec * fps));
     }
-    const sum = scenes.reduce((acc, s) => acc + Math.max(24, Math.round(s.durationSec * fps)), 0);
+    const sum = displayScenes.reduce(
+      (acc, s) => acc + Math.max(24, Math.round(s.durationSec * fps)),
+      0
+    );
     return Math.max(24, sum);
-  }, [scenes, activeScene, selectedSceneId, fps]);
+  }, [displayScenes, activeScene, selectedSceneId, fps]);
 
   return (
     <div className="preview-section">
@@ -100,17 +118,18 @@ export const EpisodePreviewPlayer: React.FC<EpisodePreviewPlayerProps> = ({
               className={`pill-btn ${selectedSceneId === 'all' ? 'active' : ''}`}
               onClick={() => onSelectScene('all')}
             >
-              Semua ({scenes.length})
+              Semua ({displayScenes.length})
             </button>
-            {scenes.map((sc) => (
+            {displayScenes.map((sc) => (
               <button
                 key={sc.scene_id}
                 type="button"
                 className={`pill-btn ${selectedSceneId === sc.scene_id ? 'active' : ''}`}
                 onClick={() => onSelectScene(sc.scene_id)}
               >
-                {sc.scene_id} · {sc.type === 'studio_podcast' ? 'Studio' : 'Motion'} (
-                {sc.durationSec.toFixed(0)}d)
+                {sc.isHookTeaser
+                  ? `hook · B&W (${sc.durationSec.toFixed(0)}d)`
+                  : `${sc.scene_id} · ${sc.type === 'studio_podcast' ? 'Studio' : 'Motion'} (${sc.durationSec.toFixed(0)}d)`}
               </button>
             ))}
           </div>
@@ -134,7 +153,7 @@ export const EpisodePreviewPlayer: React.FC<EpisodePreviewPlayerProps> = ({
             <Player
               key={`all-${episodeId}-${compW}x${compH}-${totalFrames}-${refreshNonce}`}
               component={FullEpisodeComposition}
-              inputProps={{ scenes, fps }}
+              inputProps={{ scenes: displayScenes, fps }}
               durationInFrames={totalFrames}
               fps={fps}
               compositionWidth={compW}

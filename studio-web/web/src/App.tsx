@@ -197,7 +197,7 @@ export const App: React.FC = () => {
     return () => {
       es.close();
     };
-  }, [isDraft, selectedEpisodeId, authenticated, loadPreview, loadHealthAndEpisodes]);
+  }, [authChecking, isDraft, selectedEpisodeId, authenticated, loadPreview, loadHealthAndEpisodes]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

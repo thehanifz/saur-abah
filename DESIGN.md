@@ -126,6 +126,7 @@ Exact schema enum values (`scripts/pipeline_common.py`, `remotion-studio/src/typ
   - **`timeline_track` (`TimelineTrackWidget`):** Horizontal (16:9) / vertical (9:16) milestone track (`milestones[]`) illuminating sequentially.
   - **`quote_highlight` (`QuoteHighlightCard`):** Large editorial quote card with ink quotation mark accents and keyword highlight sweep.
 - **`action_fx` Overlay (`from code`):** Word-timed SVG animations (`draw_circle`, `cross_out`, `signal_cut`, `rain_drops`, `coin_drop`, `highlight_arrow`, `highlighter_swipe`).
+- **`HookTeaserScene` Cold-Open (`from code`: `components/hook/HookTeaserScene.tsx`):** Automatic pre-`s01` black-and-white teaser (`16:9` & `9:16`) selecting **1–2 dialogue clips (`<= 10.0s` total)** from `climax`/`story` scenes (skipping `s01`, `intro`, `closing`, single-scene episodes, and episodes with an explicit `hook_source_scene_id`). Reuses source audio/visemes/beats/subtitles via nested `<Sequence>` offsets with zero extra TTS. Renders plain monochrome (`grayscale(1) contrast(1.14) brightness(0.94)`), subtle dark edge vignette, and warm-white `#FAF4EA` flash transitions (`4–5f`) between clips and into `s01` (zero extra teaser text labels).
 
 ## Motion
 

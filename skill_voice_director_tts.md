@@ -30,8 +30,9 @@ Jangan ubah pasangan suara dasar ini agar identitas karakter konsisten di seluru
    * **Abah memanggil Cucu** dengan panggilan **`Jang`** atau **`Ujang`**. Dilarang memakai `Ka`, `Raka`, atau sapaan kasar `maneh/manéh` dari Abah kepada Ujang.
    * **Cucu memanggil Abah** dengan **`Bah`** atau **`Abah`**.
    * **Komunikasi General 2 Arah (Bukan Satu Arah):** Podcast ini bersifat obrolan setara dua generasi. **Abah** berbagi pengalaman hidup, sejarah, dan kearifan zaman dulu, sedangkan **Cucu (`Jang`)** juga aktif menjadi penjelas ketika topik menyentuh teknologi modern, sistem digital, atau fenomena zaman sekarang yang di luar pemahaman generasi Abah.
-   * **Opening Scene 1 (`s01`) per Format:**
-     * **Long-Form `16:9`:** Wajib basa-basi & bercanda hangat suasana Saung (teh hangat, gorengan, atau celetukan keseharian) lebih dulu sebelum masuk ke premis utama.
+   * **Opening Scene 1 (`s01`) & Cold-Open B&W Otomatis:**
+     * **Cold-Open Hook B&W Otomatis (`16:9` & `9:16`):** Sebelum `s01`, live preview & renderer otomatis memotong **1–2 baris dialog inti** dari scene `climax`/`story` (`<= 10.0s`, hitam-putih polos + flash `#FAF4EA`, tanpa TTS baru dan tanpa label teks). Dilewati otomatis jika episode hanya 1 scene atau sudah punya `hook_source_scene_id` eksplisit.
+     * **Long-Form `16:9`:** `s01` (`scene_role: "intro"`) tetap basa-basi & bercanda hangat suasana Saung (teh hangat, gorengan, atau celetukan keseharian) lebih dulu sebelum masuk ke premis utama.
      * **Short `9:16` (`2–3 menit`, `4–6` scene, `±220–300` kata total):** Dilarang basa-basi di `s01` (`scene_role: "hook"`); baris pertama langsung memicu konflik/hook dalam 3 detik pertama.
    * **Gimmick Pose (`gimmick` opsional):** Tiap baris dialog dapat menyertakan `gimmick` (`"rest"`, `"explain"`, `"sip_tea"`, `"wave"`, `"thumbs_up"`) untuk artikulasi tangan karakter di `SaungStudioSvg`.
 2. **Gaya Bahasa Sunda-Indonesia (Ramah Penonton Nasional):**

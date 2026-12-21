@@ -10,8 +10,9 @@ Dikunci bersama Kevin, 15 Desember 2026 (uji A/B ep004). Berlaku untuk episode b
 
 ## Struktur naskah (anti-ribet)
 
-- Long-form: **10–16 scene** (standar penuh **14–16 scene @ 50–60 detik** atau versi padat), **10–12 visual beats** per scene (beat 3–5 detik).
+- Long-form: **10–16 scene** (standar penuh **14–16 scene @ 50–60 detik** atau versi padat), **10–12 visual beats** per scene (beat 3–5 detik). `s01` boleh tetap berupa `intro` hangat di Saung.
 - Short (`9:16`, `1080×1920`): **4–6 scene**, total durasi **2–3 menit** (`±220–300` kata, `1` file WAV per scene `s01.wav..s06.wav`), dengan `s01` langsung hook tanpa basa-basi.
+- **Cold-Open Hook B&W Otomatis (`16:9` & `9:16`):** `04_render_scenes.py` & live preview otomatis mengambil **1–2 potongan dialog asli** dari scene `climax`/`story` (`<= 10.0 detik`, B&W polos + flash) sebelum `s01` — **tidak perlu generate WAV tambahan** di Google AI Studio.
 - Generate voice 14–16 kali (1 scene = 1 file WAV), upload 1:1 per scene, **tanpa potong WAV**; revisi per scene mudah.
 - Cadangan bila naskah terpaksa 25–30 scene pendek: generate per batch 4–5 scene (5–6 batch), lalu split otomatis via Whisper/jeda (`scripts/prepare_uploaded_audio.py`).
 - Tempo bicara aktual lebih pelan dari estimasi 130 wpm: scene ±115 kata menghasilkan 59–76 detik. Timing beats di manifest wajib disinkronkan ulang ke durasi WAV asli sebelum render (beat terakhir jangan sampai diam belasan detik).

@@ -190,6 +190,13 @@ export interface MotionVisualProps {
   studio_bg?: string;
 }
 
+export interface HookTeaserClip {
+  sourceSceneId: string;
+  startSec: number;
+  durationSec: number;
+  scene: SceneRenderProps;
+}
+
 export interface SceneRenderProps extends Record<string, unknown> {
   episode_id: string;
   episode_title: string;
@@ -198,6 +205,8 @@ export interface SceneRenderProps extends Record<string, unknown> {
   type: 'studio_podcast' | 'motion_graphic';
   scene_role?: 'hook' | 'intro' | 'story' | 'climax' | 'closing';
   hook_source_scene_id?: string | null;
+  isHookTeaser?: boolean;
+  hookClips?: HookTeaserClip[];
   camera: CameraAngle;
   camera_mode?: 'speaker_locked' | 'fixed';
   bg_theme?: 'paper_warm' | 'dark_editorial' | 'sage_nostalgia' | 'sunset_sepia';
