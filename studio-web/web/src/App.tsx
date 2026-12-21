@@ -115,7 +115,7 @@ export const App: React.FC = () => {
         } catch {
           // ignore storage restrictions
         }
-        const numbered = list.filter((e) => /^ep\\d+/i.test(e.episodeId));
+        const numbered = list.filter((e) => /^ep\d+/i.test(e.episodeId));
         return numbered[numbered.length - 1]?.episodeId || list[list.length - 1]?.episodeId || '';
       });
     } catch (err) {
