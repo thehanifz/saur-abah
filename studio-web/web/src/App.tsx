@@ -58,7 +58,9 @@ function readInitialSelection(): { episodeId: string; step: StudioStep; isDraft:
 export const App: React.FC = () => {
   const initialSel = useRef(readInitialSelection()).current;
   const [authRequired, setAuthRequired] = useState(false);
-  const [authenticated, setAuthenticated] = useState(true);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [authChecking, setAuthChecking] = useState(true);
+  const [authCheckError, setAuthCheckError] = useState<string | null>(null);
   const [loginToken, setLoginToken] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
 
@@ -89,31 +91,38 @@ export const App: React.FC = () => {
   const [manifestError, setManifestError] = useState<string | null>(null);
 
   const loadHealthAndEpisodes = useCallback(async (preferredEpisodeId?: string) => {
-    const hRes = await fetch('/api/health');
-    const h = await hRes.json();
-    setAuthRequired(Boolean(h.authRequired));
-    setAuthenticated(Boolean(h.authenticated));
-    if (h.authRequired && !h.authenticated) return;
+    setAuthCheckError(null);
+    try {
+      const hRes = await fetch('/api/health');
+      if (!hRes.ok) throw new Error(`Health check gagal (${hRes.status}).`);
+      const h = await hRes.json();
+      setAuthRequired(Boolean(h.authRequired));
+      setAuthenticated(Boolean(h.authenticated));
+      if (h.authRequired && !h.authenticated) return;
 
-    const epRes = await fetch('/api/episodes');
-    const epJson = await epRes.json();
-    const list: EpisodeSummary[] = epJson.episodes || [];
-    setEpisodes(list);
-    setSelectedEpisodeId((cur) => {
-      if (preferredEpisodeId && list.some((e) => e.episodeId === preferredEpisodeId)) {
-        return preferredEpisodeId;
-      }
-      if (isDraftRef.current) return '';
-      if (cur && list.some((e) => e.episodeId === cur)) return cur;
-      try {
-        const saved = (window.localStorage.getItem(STORAGE_EP_KEY) || '').trim();
-        if (saved && list.some((e) => e.episodeId === saved)) return saved;
-      } catch {
-        // ignore storage restrictions
-      }
-      const numbered = list.filter((e) => /^ep\d+/i.test(e.episodeId));
-      return (numbered[numbered.length - 1]?.episodeId || list[list.length - 1]?.episodeId || '');
-    });
+      const epRes = await fetch('/api/episodes');
+      if (!epRes.ok) throw new Error(`Gagal memuat daftar episode (${epRes.status}).`);
+      const epJson = await epRes.json();
+      const list: EpisodeSummary[] = epJson.episodes || [];
+      setEpisodes(list);
+      setSelectedEpisodeId((cur) => {
+        if (preferredEpisodeId && list.some((e) => e.episodeId === preferredEpisodeId)) return preferredEpisodeId;
+        if (isDraftRef.current) return '';
+        if (cur && list.some((e) => e.episodeId === cur)) return cur;
+        try {
+          const saved = (window.localStorage.getItem(STORAGE_EP_KEY) || '').trim();
+          if (saved && list.some((e) => e.episodeId === saved)) return saved;
+        } catch {
+          // ignore storage restrictions
+        }
+        const numbered = list.filter((e) => /^ep\\d+/i.test(e.episodeId));
+        return numbered[numbered.length - 1]?.episodeId || list[list.length - 1]?.episodeId || '';
+      });
+    } catch (err) {
+      setAuthCheckError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setAuthChecking(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -156,8 +165,17 @@ export const App: React.FC = () => {
     void loadHealthAndEpisodes();
   }, [loadHealthAndEpisodes]);
 
+  const handleAcpEpisodeUpdated = useCallback(() => {
+    if (selectedEpisodeId) void loadPreview(selectedEpisodeId);
+    void loadHealthAndEpisodes();
+  }, [selectedEpisodeId, loadPreview, loadHealthAndEpisodes]);
+
+  const handleAcpDraftUpdated = useCallback((draft: Record<string, any> | null) => {
+    setDraftManifest(draft);
+  }, []);
+
   useEffect(() => {
-    if (isDraft || !selectedEpisodeId || !authenticated) return;
+    if (authChecking || isDraft || !selectedEpisodeId || !authenticated) return;
     setViewMode('live');
     void loadPreview(selectedEpisodeId);
 
@@ -391,6 +409,30 @@ export const App: React.FC = () => {
         : `Tersimpan dengan catatan: ${(data.validationLogs || []).join(' | ')}`
     );
   };
+
+  if (authChecking) {
+    return (
+      <div className="auth-wall" role="status" aria-live="polite">
+        <div className="auth-card">
+          <h1>POVcast Motion — Studio</h1>
+          <p>Memeriksa akses dan memuat ruang kerja...</p>
+          <div className="loading-indicator" aria-hidden="true" />
+        </div>
+      </div>
+    );
+  }
+
+  if (authCheckError && !authenticated) {
+    return (
+      <div className="auth-wall" role="alert">
+        <div className="auth-card">
+          <h1>Studio belum dapat dimuat</h1>
+          <p>{authCheckError}</p>
+          <button type="button" className="btn btn-primary" onClick={() => { setAuthChecking(true); void loadHealthAndEpisodes(); }}>Coba lagi</button>
+        </div>
+      </div>
+    );
+  }
 
   if (authRequired && !authenticated) {
     return (
@@ -725,11 +767,8 @@ export const App: React.FC = () => {
               activeStep={activeStep}
               activeSceneId={inspectorSceneId}
               resetNonce={draftResetNonce}
-              onEpisodeUpdated={() => {
-                if (selectedEpisodeId) void loadPreview(selectedEpisodeId);
-                void loadHealthAndEpisodes();
-              }}
-              onDraftUpdated={(draft) => setDraftManifest(draft)}
+              onEpisodeUpdated={handleAcpEpisodeUpdated}
+              onDraftUpdated={handleAcpDraftUpdated}
               onCollapse={() => setRightCollapsed(true)}
             />
           </section>
