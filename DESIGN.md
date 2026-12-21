@@ -85,7 +85,7 @@ motion:
 - **`sage_nostalgia` (`from code` + calibrated):** Soft tea-garden sage (`#E5ECDC`) with ink `#1F2B24`, accent `#2C594D`, and layered curved village hills. Fits outdoor village, childhood, and serene reflection scenes.
 - **`sunset_sepia` (`from code` + calibrated):** Late-afternoon amber-peach (`#F2D5B7`) with ink `#2B1A12`, accent `#8A391E`, glowing sun disk, and dusk hills. Fits memories, waiting, afternoon travel, and emotional beats.
 - **`dark_editorial` (`from code` + calibrated):** Deep forest charcoal (`#19221F`) with warm cream ink `#F7EFE2`, drafting blueprint grid, and amber highlight `#E0914D`. Fits serious contrasts, urgent stories (telegrams), night settings, and key takeaways.
-- **Studio Backdrop (`from code`: `SaungBackdropLayers.tsx`):** Bright warm bamboo weave `#E6C48E`, foliage green `#7DB544`, pastel sunset sky (`#6F93C4` → `#F2A980` → `#FFE8A8`) with soft light shafts & vignette, wood table `#B27A45`, dark timber outline `#2B1D12`.
+- **Studio Backdrop (`from code`: `SaungBackdropLayers.tsx`):** Bright warm bamboo weave `#E6C48E`, foliage green `#7DB544`, pastel sunset sky (`#6F93C4` → `#F2A980` → `#FFE8A8`) with soft light shafts, subtle palm sway, and vignette; wood table `#B27A45`, dark timber outline `#2B1D12`. Preserve the lighter pastel treatment; do not revert to the older dark amber/brown backdrop.
 - **Contrast Rule:** Body/headline ink must maintain `>= 7:1` against card/canvas fills; kicker pills maintain `>= 6:1`; subtitles render `#FAF4EA` over `rgba(16, 11, 8, 0.90)` (`> 14:1`).
 
 ## Typography
@@ -100,7 +100,7 @@ motion:
 
 ## Illustration Style
 
-- **Visual Identity (`from code`):** Flat 2D warm editorial vector illustration, bold saturated warm tones (terracotta, forest sage, ochre, cream), dark warm-brown outlines (`~8–12px` at `1024×1024`), generous outer padding, crisp transparent RGBA cutout, and **zero gibberish text or watermarks inside raster images**.
+- **Visual Identity (`from code`):** Flat 2D warm editorial vector illustration, dark warm-brown outlines (`~8–12px` at `1024×1024`), generous outer padding, crisp transparent RGBA cutout, and **zero gibberish text or watermarks inside raster images**. General editorial assets may use terracotta, forest sage, ochre, and cream; the Saung hosts use the dedicated pastel costume palette specified below.
 - **Static Prompt Suffix Source:** `STYLE_SUFFIX` and solid `#FFFFFF` isolation live centrally in [kaggle-worker/burst_kernel.py](kaggle-worker/burst_kernel.py); do not duplicate the suffix inside manifests or here.
 - **Crisp SVG Exceptions:** Dense numeric grids or tiny text (e.g., `CalendarDec2026SVG` inside `VisualBeatsScene.tsx`) and action annotations (`action_fx`) render directly in local Remotion vector SVG rather than raster diffusion.
 
@@ -112,7 +112,7 @@ motion:
 ## Scene Layouts
 
 Exact schema enum values (`scripts/pipeline_common.py`, `remotion-studio/src/types.ts`):
-- **`studio_podcast` (`StudioPodcastScene.tsx` / `SaungStudioSvg.tsx`):** 4-layer parallax pure-SVG bamboo saung (`0.28x` sunset rice fields, `0.94x` 1-point perspective bamboo saung, `1.00x` rattan chairs + articulated `AbahSvgRig`/`CucuSvgRig`, `1.07x` wood table + boom mics + gorengan + steaming tea), speaker-locked `9f` camera (`1.0x` wide / `1.85x` closeup on `16:9`; `1.38x` `closeup_abah`/`closeup_cucu` on `9:16` holding active/nearest speaker during pauses so hosts are never cropped out on `slice`), Rhubarb lip-sync, eye blink, and FK arm gimmicks. Required at opening, closing, and every 2–3 motion scenes.
+- **`studio_podcast` (`StudioPodcastScene.tsx` / `SaungStudioSvg.tsx`):** 4-layer parallax pure-SVG bamboo saung (`0.28x` sunset rice fields, `0.94x` 1-point perspective bamboo saung, `1.00x` rattan chairs + articulated `AbahSvgRig`/`CucuSvgRig`, `1.07x` wood table + boom mics + gorengan + steaming tea). In `speaker_locked` mode, the active speaker receives a close-up by default and the nearest upcoming/previous speaker is held during dialogue gaps; explicit `camera_focus: "wide"` or a named close-up overrides this. Landscape uses `1.0x` wide / `1.85x` close-up; vertical uses `1.38x` close-up to keep the host inside the `9:16` slice. Camera changes ease over `9f`. Includes Rhubarb lip-sync, eye blink, deterministic 12-frame FK arm-pose blending, and mug opacity blending. Required at opening, closing, and every 2–3 motion scenes.
 - **`editorial_card` (`VisualBeatsScene.tsx`):** Two-column balanced card (`rounded: 28px`) alternating asset pedestal left/right per beat with `1–3` numbered `card_points[]`.
 - **`multi_element` (`VisualBeatsScene.tsx`):** Two or three paired/sequenced asset pedestals (`rounded: 32px`, `350px` box on 1080p) with staggered `4f` reveal.
 - **`split_contrast` (`VisualBeatsScene.tsx`):** Side-by-side comparison (`contrast_left` green border `#356659` vs `contrast_right` terracotta `#993D22`), zero invented percentage bars.

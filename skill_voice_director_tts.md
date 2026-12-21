@@ -26,8 +26,8 @@ Jangan ubah pasangan suara dasar ini agar identitas karakter konsisten di seluru
 ## 2. Aturan Penulisan Naskah Ekspresif (Wajib Dipatuhi `agy`)
 
 1. **Panggilan & Dinamika Komunikasi 2 Arah (WAJIB KONSISTEN — Rujuk `character_lock.md`):**
-   * **Kunci Karakter Penuh (`character_lock.md`):** Abah bersifat jenaka (1–2 tebak-tebakan/plesetan per scene, bukan penceramah), ahli sejarah era 1960–1990-an, dan ahli peribahasa Indonesia/Sunda; Ujang banyak ngomong & ekspresif, banyak membantah dulu sebelum diyakinkan, banyak ngeluh tapi tetap nurut, kepo akut, korban FOMO, *mindset* jalan pintas, sering salah paham peribahasa, dan perhatian diam-diam ke Abah.
-   * **Abah memanggil Cucu** dengan panggilan **`Jang`** (dilarang memakai panggilan *"Ka"* atau *"Raka"* pada dialog Abah).
+   * **Kunci Karakter Penuh (`character_lock.md`):** Abah jenaka dan santai (humor/analogi muncul alami, tanpa kuota wajib per scene), bukan penceramah, ahli sejarah era 1960–1990-an, dan ahli peribahasa Indonesia/Sunda; Ujang banyak bicara dan ekspresif, berani membantah, mengeluh, penasaran, rentan FOMO, cenderung mencari jalan pintas, merespons humor secara natural, serta perhatian diam-diam kepada Abah.
+   * **Abah memanggil Cucu** dengan panggilan **`Jang`** atau **`Ujang`**. Dilarang memakai `Ka`, `Raka`, atau sapaan kasar `maneh/manéh` dari Abah kepada Ujang.
    * **Cucu memanggil Abah** dengan **`Bah`** atau **`Abah`**.
    * **Komunikasi General 2 Arah (Bukan Satu Arah):** Podcast ini bersifat obrolan setara dua generasi. **Abah** berbagi pengalaman hidup, sejarah, dan kearifan zaman dulu, sedangkan **Cucu (`Jang`)** juga aktif menjadi penjelas ketika topik menyentuh teknologi modern, sistem digital, atau fenomena zaman sekarang yang di luar pemahaman generasi Abah.
    * **Opening Scene 1 (`s01`) per Format:**
@@ -35,7 +35,7 @@ Jangan ubah pasangan suara dasar ini agar identitas karakter konsisten di seluru
      * **Short `9:16` (`2–3 menit`, `4–6` scene, `±220–300` kata total):** Dilarang basa-basi di `s01` (`scene_role: "hook"`); baris pertama langsung memicu konflik/hook dalam 3 detik pertama.
    * **Gimmick Pose (`gimmick` opsional):** Tiap baris dialog dapat menyertakan `gimmick` (`"rest"`, `"explain"`, `"sip_tea"`, `"wave"`, `"thumbs_up"`) untuk artikulasi tangan karakter di `SaungStudioSvg`.
 2. **Gaya Bahasa Sunda-Indonesia (Ramah Penonton Nasional):**
-   * Komposisi wajib: **75–85% Bahasa Indonesia lisan santai + 15–25% kosakata/partikel Sunda akrab** (*mah*, *teh*, *atuh*, *da*, *pisan*, *wae*, *ari*, *geuning*, *sok*, *nya*, *ulah salah*, *euy*).
+   * Komposisi wajib: **75–85% Bahasa Indonesia lisan santai**. Abah memakai sekitar **15–25%** kosakata/partikel Sunda akrab; Ujang sekitar **10%** agar tetap terdengar sebagai anak muda Bandung. Gunakan kosakata seperti *mah*, *téh*, *atuh*, *da*, *pisan*, *waé*, *ari*, *geuning*, *sok*, *nya*, dan *euy* secara alami.
    * **Abah** memakai sentuhan Sunda yang lebih hangat (**~20–25%**), sedangkan **Cucu** lebih ringan bergaya anak muda Bandung (**~10%**).
    * Inti penjelasan fakta/sains/cerita tetap menggunakan **Bahasa Indonesia yang mudah dipahami penonton se-Indonesia**.
 3. **Emosi Lewat Teks Dialog (`[...]`), Bukan Kolom Style:**
@@ -46,7 +46,7 @@ Jangan ubah pasangan suara dasar ini agar identitas karakter konsisten di seluru
    * **Di field `tts_text`:** Gunakan tanda aksen **`é`** untuk vokal taling (*téh*, *waé*, *éta*, *capé*, *ké*, *béré*), ejaan lisan (*enggak*, *kayak*, *gimana*, *lho*, *hape*), eja angka/satuan secara fonetik (*"seribu enam ratus kilometer per jam"*), serta **wajib ejaan fonetik wajib untuk akronim/brand**: `QRIS` → **`kyuris`**, `POVcast Motion` → **`pofkes mousyen`** (dilarang menulis `QRIS`, `POVcast`, atau `P-O-V cast Motion` di `tts_text`).
    * **Di field `display_text`:** Tulis bersih **tanpa tag `[...]` / `<...>` dan tanpa aksen `é`** (*teh*, *wae*, *eta*, *cape*), ejaan baku layar rapi (`QRIS`, `POVcast Motion`, *Wi-Fi*, tanda hubung rapat tanpa spasi) untuk subtitle dan teks layar.
    * **Larangan Istilah:** Istilah Gen-Z lebay seperti `literally` dan `jujurly` dilarang di `tts_text` maupun `display_text`.
-   * **Aturan Humor Abah & Respons Ujang (Mulai ep007+):** Candaan Abah dibatasi ke **tebak-tebakan jenaka singkat atau plesetan kata**. Ujang langsung merespons dengan ekspresi emosi natural (`[sighs]`, heran, gemas, tertawa kecil) dan **dilarang menyebut/memvalidasi** label meta seperti `"jokes bapak-bapak"`.
+   * **Aturan Humor Abah & Respons Ujang:** Humor Abah boleh berupa analogi lucu, celetukan, tebak-tebakan, atau plesetan yang relevan; jangan memaksakan jumlah candaan per scene. Ujang merespons secara emosional dan natural (`[sighs]`, heran, gemas, tertawa kecil, atau salah paham peribahasa), serta **dilarang menyebut/memvalidasi** label meta seperti `jokes bapak-bapak`.
 5. **Kontrol Ekspresi di Dalam Teks:**
    * Reaksi vokal (format standar Muse kurung siku): `[laughs]`, `[sighs]`, `[gasps]`, `[short pause]`.
    * Sahutan latar serentak (*backchanneling*): gunakan tanda pipa `|...|`, contoh: `Kita BIKIN sendiri dari kulit jeruk Bali, |hah?| rodanya pakai sandal jepit bekas.`
@@ -54,7 +54,7 @@ Jangan ubah pasangan suara dasar ini agar identitas karakter konsisten di seluru
    * Jeda napas/berpikir: gunakan elipsis (`...`), terutama pada dialog Abah agar ritmenya terasa tenang dan tua.
 6. **Struktur Scene & Audio (Anti-Ribet):**
    * Long-form target **14–16 scene** @ **50–60 detik/scene** (`1 scene = 1 file WAV` utuh `audio/s01.wav..sXX.wav` tanpa potong manual, lalu diselaraskan memakai `faster-whisper` Kaggle jika perlu).
-   * Scene studio (`studio_podcast`) dirender otomatis lewat **4-layer parallax `SaungStudioSvg`** (`AbahSvgRig` ber-iket Sunda Makutawangsa & `CucuSvgRig`) yang identik antara pratinjau Web Studio dan render final Remotion.
+   * Scene studio (`studio_podcast`) dirender otomatis lewat **4-layer parallax `SaungStudioSvg`** (`AbahSvgRig` ber-iket Sunda Makutawangsa dan baju pangsi/koko krem; `CucuSvgRig` berkaus krem dan overshirt biru slate) yang identik antara pratinjau Web Studio dan render final Remotion. Mode `speaker_locked` mengikuti pembicara aktif dengan close-up dan menahan pembicara terdekat saat jeda; `camera_focus` eksplisit tetap dapat mengatur framing.
 
 ---
 

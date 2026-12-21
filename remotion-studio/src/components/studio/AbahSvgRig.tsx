@@ -119,7 +119,7 @@ export const AbahSvgRig: React.FC<CharacterSvgRigProps> = ({
             strokeLinejoin="round"
           />
 
-          {/* Siluet Badan Proporsional: Baju Pangsi / Koko Cokelat Tanah */}
+          {/* Siluet Badan Proporsional: Baju Pangsi / Koko krem */}
           <path
             d="M -92 238 L -98 112 C -98 58, -66 32, -20 26 L 34 26 C 68 34, 86 64, 92 114 L 88 238 Z"
             fill="#E8DCC4"

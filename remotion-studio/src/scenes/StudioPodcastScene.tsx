@@ -30,20 +30,37 @@ function getTargetCameraAt(
   camera: string,
   cameraMode?: string
 ): StudioCameraPreset {
-  if (cameraMode === 'fixed' && camera !== 'speaker_locked') {
+  if (cameraMode === 'fixed') {
     return camera === 'closeup_abah' || camera === 'closeup_cucu' ? camera : 'wide';
   }
+
   const active = segments.find((s) => tSec >= s.startSec && tSec <= s.endSec);
-  if (!active) {
-    return 'wide';
-  }
-  if (
-    active.camera_focus === 'wide' ||
-    active.camera_focus === 'closeup_abah' ||
-    active.camera_focus === 'closeup_cucu'
-  ) {
+  const nearest =
+    active ??
+    segments.reduce<SceneDialogueSegment | undefined>((best, segment) => {
+      if (!best) return segment;
+      const distance = (candidate: SceneDialogueSegment) =>
+        tSec < candidate.startSec
+          ? candidate.startSec - tSec
+          : tSec > candidate.endSec
+            ? tSec - candidate.endSec
+            : 0;
+      return distance(segment) < distance(best) ? segment : best;
+    }, undefined);
+
+  // Explicit per-line framing always wins over automatic speaker locking.
+  if (active?.camera_focus === 'wide') return 'wide';
+  if (active?.camera_focus === 'closeup_abah' || active?.camera_focus === 'closeup_cucu') {
     return active.camera_focus;
   }
+
+  // Follow the active speaker and hold the nearest speaker during dialogue gaps.
+  if (cameraMode === 'speaker_locked' || camera === 'speaker_locked') {
+    if (!nearest) return 'wide';
+    return nearest.speaker === 'abah' ? 'closeup_abah' : 'closeup_cucu';
+  }
+
+  if (!active) return 'wide';
   const emotion = (active.emotion || 'neutral').trim().toLowerCase();
   if (EMPHASIS_EMOTIONS.has(emotion)) {
     return active.speaker === 'abah' ? 'closeup_abah' : 'closeup_cucu';

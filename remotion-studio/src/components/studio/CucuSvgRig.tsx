@@ -103,7 +103,7 @@ export const CucuSvgRig: React.FC<CharacterSvgRigProps> = ({
             strokeLinejoin="round"
           />
 
-          {/* Siluet Badan Proporsional: Kaos Dalam Hijau Sage */}
+          {/* Siluet Badan Proporsional: Kaos dalam krem */}
           <path
             d="M -84 236 L -88 108 C -82 56, -54 28, -16 24 L 30 24 C 72 28, 96 56, 98 112 L 92 236 Z"
             fill="#F1E6D0"
@@ -112,7 +112,7 @@ export const CucuSvgRig: React.FC<CharacterSvgRigProps> = ({
             strokeLinejoin="round"
           />
 
-          {/* Kemeja Luar Warm Ochre Terbuka (Proporsional mengikuti bahu) */}
+          {/* Overshirt biru slate terbuka (proporsional mengikuti bahu) */}
           <path
             d="M -86 236 L -90 110 C -84 56, -56 28, -20 24 L -38 236 Z"
             fill="#4C7C93"
