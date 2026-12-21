@@ -61,6 +61,10 @@ export const AcpChatPanel: React.FC<AcpChatPanelProps> = ({
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const onEpisodeUpdatedRef = useRef(onEpisodeUpdated);
+  const onDraftUpdatedRef = useRef(onDraftUpdated);
+  onEpisodeUpdatedRef.current = onEpisodeUpdated;
+  onDraftUpdatedRef.current = onDraftUpdated;
 
   useEffect(() => {
     if (activeStep === 1) setMode('script');
@@ -127,11 +131,11 @@ export const AcpChatPanel: React.FC<AcpChatPanelProps> = ({
             fetch('/api/draft')
               .then((r) => (r.ok ? r.json() : null))
               .then((d) => {
-                if (d?.draft) onDraftUpdated(d.draft);
+                if (d?.draft) onDraftUpdatedRef.current(d.draft);
               })
               .catch(() => {});
           } else {
-            onEpisodeUpdated();
+            onEpisodeUpdatedRef.current();
           }
         } else if (payload.type === 'error') {
           const errText = String(payload.data?.error || 'Gagal berkomunikasi dengan Co-Director AI.');
@@ -147,7 +151,7 @@ export const AcpChatPanel: React.FC<AcpChatPanelProps> = ({
       cancelled = true;
       es.close();
     };
-  }, [sessionKey, episodeId, isDraft, resetNonce, onEpisodeUpdated, onDraftUpdated]);
+  }, [sessionKey, episodeId, isDraft, resetNonce]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -196,9 +200,9 @@ export const AcpChatPanel: React.FC<AcpChatPanelProps> = ({
         ]);
       }
       if (isDraft) {
-        if (json.draftManifest) onDraftUpdated(json.draftManifest as Record<string, any>);
+        if (json.draftManifest) onDraftUpdatedRef.current(json.draftManifest as Record<string, any>);
       } else {
-        onEpisodeUpdated();
+        onEpisodeUpdatedRef.current();
       }
     } catch (err) {
       const errText = err instanceof Error ? err.message : String(err);
