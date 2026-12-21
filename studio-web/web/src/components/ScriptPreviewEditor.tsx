@@ -136,6 +136,7 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
 
   const handleAddLine = (sIdx: number) => {
     dirtyRef.current = true;
+    dirtyRef.current = true;
     setScenes((prev) =>
       prev.map((sc, idx) => {
         if (idx !== sIdx) return sc;
@@ -161,6 +162,7 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
   };
 
   const handleDeleteLine = (sIdx: number, dIdx: number) => {
+    dirtyRef.current = true;
     setScenes((prev) =>
       prev.map((sc, idx) => {
         if (idx !== sIdx || sc.dialogues.length <= 1) return sc;
@@ -232,7 +234,10 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
           <input
             type="text"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              dirtyRef.current = true;
+              setTitle(e.target.value);
+            }}
             placeholder="Judul akan otomatis muncul setelah Co-Director selesai membuat naskah..."
           />
         </div>
@@ -281,7 +286,8 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
                     value={String(sc.scene_role || 'story')}
                     onChange={(e) => {
                       const roleVal = e.target.value as ScriptScene['scene_role'];
-                      setScenes((prev) =>
+                      dirtyRef.current = true;
+    setScenes((prev) =>
                         prev.map((item, i) => (i === sIdx ? { ...item, scene_role: roleVal } : item))
                       );
                     }}
@@ -298,7 +304,8 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
                     onChange={(e) => {
                       const val =
                         e.target.value === 'motion_graphic' ? 'motion_graphic' : 'studio_podcast';
-                      setScenes((prev) =>
+                      dirtyRef.current = true;
+    setScenes((prev) =>
                         prev.map((item, i) => (i === sIdx ? { ...item, type: val } : item))
                       );
                     }}
@@ -320,7 +327,8 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
                         value={dl.speaker}
                         onChange={(e) => {
                           const spk = e.target.value === 'cucu' ? 'cucu' : 'abah';
-                          setScenes((prev) =>
+                          dirtyRef.current = true;
+    setScenes((prev) =>
                             prev.map((item, i) =>
                               i === sIdx
                                 ? {
@@ -342,7 +350,8 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
                         value={dl.emotion}
                         onChange={(e) => {
                           const emo = e.target.value;
-                          setScenes((prev) =>
+                          dirtyRef.current = true;
+    setScenes((prev) =>
                             prev.map((item, i) =>
                               i === sIdx
                                 ? {
@@ -386,7 +395,8 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
                           value={dl.display_text}
                           onChange={(e) => {
                             const val = e.target.value;
-                            setScenes((prev) =>
+                            dirtyRef.current = true;
+    setScenes((prev) =>
                               prev.map((item, i) =>
                                 i === sIdx
                                   ? {
@@ -408,7 +418,8 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
                           value={dl.tts_text}
                           onChange={(e) => {
                             const val = e.target.value;
-                            setScenes((prev) =>
+                            dirtyRef.current = true;
+    setScenes((prev) =>
                               prev.map((item, i) =>
                                 i === sIdx
                                   ? {
