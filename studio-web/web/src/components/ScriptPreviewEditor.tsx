@@ -96,12 +96,15 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
   const [scenes, setScenes] = useState<ScriptScene[]>([]);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
+  const dirtyRef = React.useRef(false);
 
   useEffect(() => {
+    if (dirtyRef.current) return;
     setFeedback(null);
     setTitle(String(manifest?.title || ''));
     setFormatRatio(parseResolution(manifest));
     setScenes(parseScenes(manifest));
+    dirtyRef.current = false;
   }, [manifest]);
 
   const handleAddScene = () => {
@@ -124,6 +127,7 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
         ],
       },
     ];
+    dirtyRef.current = true;
     setScenes(nextScenes);
     if (isDraft && onSaveDraftLocal) {
       onSaveDraftLocal({ ...(manifest || {}), title: title || 'POVcast Motion — Draf Baru', scenes: nextScenes });
@@ -131,6 +135,7 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
   };
 
   const handleAddLine = (sIdx: number) => {
+    dirtyRef.current = true;
     setScenes((prev) =>
       prev.map((sc, idx) => {
         if (idx !== sIdx) return sc;
@@ -189,6 +194,7 @@ export const ScriptPreviewEditor: React.FC<ScriptPreviewEditorProps> = ({
       } else {
         await onSaveExistingScript({ title: cleanTitle, scenes, resolution, startAudio });
       }
+      dirtyRef.current = false;
       setFeedback({
         ok: true,
         msg: startAudio
