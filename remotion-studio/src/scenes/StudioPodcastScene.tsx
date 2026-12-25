@@ -180,7 +180,7 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
           });
       })()}
 
-      {/* 4-Layer Parallax Saung Studio & Illustrated Abah/Cucu Stage */}
+      {/* Panggung saung ilustrasi + Abah/Cucu berlapis */}
       <div style={{ position: 'absolute', inset: 0 }}>
         <SaungStudioSvg
           frame={frame}

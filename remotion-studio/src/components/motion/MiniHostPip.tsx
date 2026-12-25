@@ -1,14 +1,9 @@
 import React from 'react';
 import type { ThemePalette } from '../../theme';
 import type { SceneDialogueSegment } from '../../types';
-import { AbahSvgRig } from '../studio/AbahSvgRig';
-import { CucuSvgRig } from '../studio/CucuSvgRig';
+import { HostIllustration } from '../studio/HostIllustration';
 import { getHostPose } from '../studio/hostPose';
-import {
-  SaungFarSceneryLayer,
-  SaungStructureLayer,
-  SaungSvgDefs,
-} from '../studio/SaungBackdropLayers';
+import { SaungBackdrop, SaungDefs } from '../studio/SaungIllustration';
 import { getVisemeAt } from './motionPrimitives';
 
 interface MiniHostPipProps {
@@ -58,29 +53,10 @@ export const MiniHostPip: React.FC<MiniHostPipProps> = ({
       }}
     >
       <svg viewBox="0 0 320 320" width="100%" height="100%">
-        <SaungSvgDefs idPrefix="pip" />
+        <SaungDefs idPrefix="pip" />
         <g transform={viewTransform}>
-          <SaungFarSceneryLayer tSec={tSec} idPrefix="pip" />
-          <SaungStructureLayer tSec={tSec} idPrefix="pip" />
-          {speaker === 'abah' ? (
-            <AbahSvgRig
-              frame={frame}
-              fps={fps}
-              viseme={viseme}
-              pose={pose}
-              includeChair
-              idPrefix="pip"
-            />
-          ) : (
-            <CucuSvgRig
-              frame={frame}
-              fps={fps}
-              viseme={viseme}
-              pose={pose}
-              includeChair
-              idPrefix="pip"
-            />
-          )}
+          <SaungBackdrop tSec={tSec} idPrefix="pip" />
+          <HostIllustration who={speaker} frame={frame} fps={fps} viseme={viseme} pose={pose} />
         </g>
       </svg>
       <div

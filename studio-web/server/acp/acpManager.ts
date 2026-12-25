@@ -227,7 +227,7 @@ export function buildDirectorSystemPrompt({
     '- Workspace aktif: /mnt/nvme/saur-abah.',
     '- Panduan wajib: `DESIGN.md`, `.agents/skills/editorial-svg-motion/SKILL.md`, `character_lock.md`, `panduan-muse.md`, `pengaturan_generate_naskah_dan_voice.md`, `prd_cerita_dari_abah.md`, `skill_voice_director_tts.md`, `skill_visual_director.md`, `system_constraints_hardware_guardrails.md`.',
     '- Konvensi Studio Terbaru (Standar Muse & Full 2D SVG):',
-    '  * Short = 9:16 ([1080, 1920]); Long-Form = 16:9 ([1920, 1080]) 14-16 scene (50-60 detik/scene, 10-12 beats/scene, studio pakai `SaungStudioSvg` murni SVG).',
+    '  * Short = 9:16 ([1080, 1920]); Long-Form = 16:9 ([1920, 1080]) 14-16 scene (50-60 detik/scene, 10-12 beats/scene, studio pakai panggung ilustrasi `SaungStudioSvg`).',
     '  * Pisahkan `tts_text` (tag `[emosi]` & `[laughs]`/`[sighs]` + aksen `é` + fonetik `kyuris`/`pofkes mousyen`) vs `display_text`; motion graphic utamakan Full 2D SVG lokal (`assets_to_generate: []`, `assets/*.svg`) dengan beats 3-5s & `sync_keyword`.',
     '  * Kaggle bersifat situasional (`--whisper-only` untuk `word_timings.json` atau raster opsional jika ada `assets_to_generate[]`); jika antrean Kaggle macet QUEUED > 30 menit, reset via `kaggle kernels delete -y`.',
     '- JANGAN pernah membaca/menampilkan `.env` atau token API.',

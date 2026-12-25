@@ -1,8 +1,7 @@
 import React, { useMemo } from 'react';
 import { Easing, interpolate } from 'remotion';
 import type { VisemeCode } from '../../types';
-import { AbahSvgRig } from './AbahSvgRig';
-import { CucuSvgRig } from './CucuSvgRig';
+import { HostIllustration } from './HostIllustration';
 import {
   computeSipReactions,
   findActiveSegment,
@@ -11,13 +10,13 @@ import {
   type HostSegment,
 } from './hostPose';
 import {
-  SaungFarSceneryLayer,
-  SaungLightShafts,
+  SaungAir,
+  SaungBackdrop,
+  SaungDefs,
+  SaungMics,
+  SaungTableCups,
   SaungVignette,
-  SaungForegroundLayer,
-  SaungStructureLayer,
-  SaungSvgDefs,
-} from './SaungBackdropLayers';
+} from './SaungIllustration';
 
 export type StudioCameraPreset = 'wide' | 'closeup_abah' | 'closeup_cucu';
 
@@ -50,7 +49,8 @@ function getCoordsForPreset(
   }
   if (preset === 'closeup_abah') return { x: 430, y: 35, zoom: 1.85 };
   if (preset === 'closeup_cucu') return { x: -430, y: 35, zoom: 1.85 };
-  return { x: 0, y: 0, zoom: 1.0 };
+  // Bingkai lebar 16:9: dekat sedikit agar ujung bawah ilustrasi karakter berada di luar layar
+  return { x: 0, y: 52, zoom: 1.12 };
 }
 
 const NO_SEGMENTS: readonly HostSegment[] = [];
@@ -82,8 +82,7 @@ export const SaungStudioSvg: React.FC<SaungStudioSvgProps> = ({
   const push = 1 + 0.01 * Math.min(8, Math.max(0, shotSec));
   const zoom = interpolate(eased, [0, 1], [fromCoords.zoom, toCoords.zoom]) * push;
 
-  const layerTransform = (factor: number) =>
-    `translate(${(960 + panX * factor).toFixed(2)}, ${(540 + panY * factor).toFixed(2)}) scale(${zoom.toFixed(4)}) translate(-960, -540)`;
+  const worldTransform = `translate(${(960 + panX).toFixed(2)}, ${(540 + panY).toFixed(2)}) scale(${zoom.toFixed(4)}) translate(-960, -540)`;
 
   const reactions = useMemo(() => computeSipReactions(segments), [segments]);
   const activeSegment = findActiveSegment(segments, tSec);
@@ -98,35 +97,15 @@ export const SaungStudioSvg: React.FC<SaungStudioSvgProps> = ({
       preserveAspectRatio={isVertical ? 'xMidYMid slice' : 'xMidYMid meet'}
       style={{ overflow: 'hidden', display: 'block' }}
     >
-      <SaungSvgDefs idPrefix={idPrefix} />
-
-      {/* Layer 1: Sunset & Sawah Terasering (0.28x parallax) */}
-      <g transform={layerTransform(0.28)}>
-        <SaungFarSceneryLayer tSec={tSec} idPrefix={idPrefix} />
+      <SaungDefs idPrefix={idPrefix} />
+      <g transform={worldTransform}>
+        <SaungBackdrop tSec={tSec} idPrefix={idPrefix} />
+        <SaungTableCups tSec={tSec} abah={!isHoldingCup(abahPose)} cucu={!isHoldingCup(cucuPose)} />
+        <HostIllustration who="abah" frame={frame} fps={fps} viseme={abahViseme} pose={abahPose} />
+        <HostIllustration who="cucu" frame={frame} fps={fps} viseme={cucuViseme} pose={cucuPose} />
+        <SaungMics idPrefix={idPrefix} />
+        <SaungAir tSec={tSec} />
       </g>
-
-      {/* Layer 2: Saung Bambu 1-Point Perspective (0.94x parallax) */}
-      <g transform={layerTransform(0.94)}>
-        <SaungStructureLayer tSec={tSec} idPrefix={idPrefix} />
-        <SaungLightShafts tSec={tSec} idPrefix={idPrefix} />
-      </g>
-
-      {/* Layer 3: Karakter & Kursi Rotan (1.00x main anchor) */}
-      <g transform={layerTransform(1.0)}>
-        <AbahSvgRig frame={frame} fps={fps} viseme={abahViseme} pose={abahPose} idPrefix={idPrefix} />
-        <CucuSvgRig frame={frame} fps={fps} viseme={cucuViseme} pose={cucuPose} idPrefix={idPrefix} />
-      </g>
-
-      {/* Layer 4: Meja Kayu, Mic, Gorengan, Teh (1.07x foreground parallax) */}
-      <g transform={layerTransform(1.07)}>
-        <SaungForegroundLayer
-          tSec={tSec}
-          abahMugOpacity={isHoldingCup(abahPose) ? 0 : 1}
-          cucuMugOpacity={isHoldingCup(cucuPose) ? 0 : 1}
-          idPrefix={idPrefix}
-        />
-      </g>
-
       <SaungVignette idPrefix={idPrefix} />
     </svg>
   );

@@ -1,9 +1,9 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { continueRender, delayRender } from 'remotion';
+import React from 'react';
 import { resolveMediaSrc } from '../../media';
 import type { SpeakerId, VisemeCode } from '../../types';
 import { mouthForViseme, type HostPose } from './hostPose';
 import { HOST_PLACEMENT, HOST_SPRITES } from './hostSprites';
+import { useImageGate } from './useImageGate';
 
 export interface HostIllustrationProps {
   who: SpeakerId;
@@ -53,22 +53,7 @@ export const HostIllustration: React.FC<HostIllustrationProps> = ({
   pose,
 }) => {
   const sprites = HOST_SPRITES[who];
-  const total = Object.keys(sprites).length;
-  const loaded = useRef(new Set<string>());
-  const released = useRef(false);
-  const [handle] = useState(() => delayRender(`Memuat gambar karakter ${who}`));
-
-  const release = useCallback(() => {
-    if (released.current) return;
-    released.current = true;
-    continueRender(handle);
-  }, [handle]);
-  useEffect(() => release, [release]);
-
-  const onLoad = (name: string) => {
-    loaded.current.add(name);
-    if (loaded.current.size >= total) release();
-  };
+  const onLoad = useImageGate(Object.keys(sprites).length, `karakter ${who}`);
 
   const cfg = CONFIG[who];
   const place = HOST_PLACEMENT[who];
