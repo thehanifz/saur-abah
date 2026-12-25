@@ -99,7 +99,7 @@ export const AbahSvgRig: React.FC<CharacterSvgRigProps> = ({
   const emo = emotion.trim().toLowerCase();
   const emotionTilt = emo === 'curious' ? -2.4 : emo === 'complaining' ? 1.8 : 0;
   const idleNod = Math.sin(tSec * 1.3) * 0.7;
-  const speakNod = Math.sin(tSec * 4.6) * 1.8 + Math.sin(tSec * 2.1) * 0.8 + emotionTilt;
+  const speakNod = Math.sin(tSec * 2.4) * 0.8 + Math.sin(tSec * 1.1) * 0.4 + emotionTilt;
   const headNod = idleNod * (1 - sw) + speakNod * sw;
   const eyeScaleY = blinkScaleY(tSec, 4.1, 0);
   const brows = getAbahBrowPaths(emotion);

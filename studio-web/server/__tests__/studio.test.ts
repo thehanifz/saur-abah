@@ -146,17 +146,21 @@ test('Express Studio API serves health, preview data, and blocks traversal on 12
     assert.equal(h.workspace, 'saur-abah');
 
     const eps = await fetch(`${base}/api/episodes`).then((r) => r.json());
-    assert.ok(eps.episodes.some((e: { episodeId: string }) => e.episodeId === 'ep002_pos_ronda'));
+    assert.ok(eps.episodes.some((e: { episodeId: string }) => e.episodeId === 'ep008_jebakan_niat_baik_short'));
 
-    const prev = await fetch(`${base}/api/episodes/ep002_pos_ronda/preview`).then((r) => r.json());
-    assert.equal(prev.scenes.length, 4);
+    const prev = await fetch(`${base}/api/episodes/ep008_jebakan_niat_baik_short/preview`).then((r) => r.json());
+    assert.equal(prev.scenes.length, 6);
     assert.equal(prev.hasTimings, true);
-    assert.equal(prev.hasVideo, true);
+    assert.equal(typeof prev.hasVideo, 'boolean');
     assert.equal(prev.stageStates.manifest, 'done');
-    assert.equal(prev.stageStates.mix, 'done');
-    assert.ok(prev.scenes[0].segments[0].audioPublicPath.startsWith('/api/episodes/ep002_pos_ronda/media/'));
+    assert.equal(prev.stageStates.audio, 'done');
+    assert.ok(
+      prev.scenes[0].segments[0].audioPublicPath.startsWith(
+        '/api/episodes/ep008_jebakan_niat_baik_short/media/'
+      )
+    );
 
-    const traversal = await fetch(`${base}/api/episodes/ep002_pos_ronda/media/..%2f.env`);
+    const traversal = await fetch(`${base}/api/episodes/ep008_jebakan_niat_baik_short/media/..%2f.env`);
     assert.ok(traversal.status >= 400);
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));

@@ -18,7 +18,12 @@ export function resolveArmGimmick(
   emotion: string | undefined,
   tSec: number
 ): ArmGimmick {
-  if (explicitGimmick) return explicitGimmick;
+  // Gestur bicara hanya muncul sebentar tiap beberapa detik, sisanya tangan diam.
+  const gestureOn = tSec % 6 < 1.8;
+  if (explicitGimmick) {
+    const isGesture = explicitGimmick === 'explain' || explicitGimmick === 'wave';
+    return isGesture && !gestureOn ? 'rest' : explicitGimmick;
+  }
   if (!isSpeaking) {
     // Subtle occasional tea sip while listening cleanly on a deterministic cycle
     const cycle = tSec % 16;
@@ -26,12 +31,12 @@ export function resolveArmGimmick(
     return 'rest';
   }
   const emo = (emotion || 'warm').trim().toLowerCase();
-  if (emo === 'laughing' || emo === 'mischievous') return 'wave';
+  if (emo === 'laughing' || emo === 'mischievous') return gestureOn ? 'wave' : 'rest';
   if (emo === 'punchline' || emo === 'surprised') return 'thumbs_up';
   if (emo === 'nostalgic' || emo === 'reflective' || emo === 'closing') {
-    return (tSec % 10) > 6.5 ? 'sip_tea' : 'explain';
+    return (tSec % 10) > 6.5 ? 'sip_tea' : gestureOn ? 'explain' : 'rest';
   }
-  return 'explain';
+  return gestureOn ? 'explain' : 'rest';
 }
 
 /**
@@ -75,9 +80,9 @@ export function getArmTargetAngles(
     case 'explain':
       // Lengan atas turun, lengan bawah terangkat ke depan dada agar gestur terlihat di atas meja
       return {
-        shoulderDeg: base - 26 * s + s * Math.sin(t * 3.4) * 7,
-        elbowDeg: s * (-66 + Math.cos(t * 3.4) * 12),
-        handDeg: s * (-6 + Math.sin(t * 4.6) * 12),
+        shoulderDeg: base - 26 * s + s * Math.sin(t * 2.0) * 2,
+        elbowDeg: s * (-66 + Math.cos(t * 2.0) * 3),
+        handDeg: s * (-6 + Math.sin(t * 2.0) * 3),
         pose: 'explain',
       };
     case 'sip_tea':
@@ -89,9 +94,9 @@ export function getArmTargetAngles(
       };
     case 'wave':
       return {
-        shoulderDeg: base - 34 * s + s * Math.sin(t * 4.2) * 5,
-        elbowDeg: s * (-92 + Math.sin(t * 7.0) * 18),
-        handDeg: s * (Math.cos(t * 7.0) * 20),
+        shoulderDeg: base - 34 * s + s * Math.sin(t * 2.4) * 2,
+        elbowDeg: s * (-92 + Math.sin(t * 4.0) * 7),
+        handDeg: s * (Math.cos(t * 4.0) * 8),
         pose: 'wave',
       };
     case 'thumbs_up':
@@ -178,29 +183,19 @@ export function blinkScaleY(tSec: number, period: number, offset: number): numbe
 
 const OUTLINE = '#2B1D12';
 
-const OpenHand: React.FC<{ skin: string }> = ({ skin }) => {
-  // Telapak terbuka santai: jari mengarah ke +x
-  const fingers = [
-    { x1: 17, y1: -9, x2: 36, y2: -15 },
-    { x1: 19, y1: -3, x2: 40, y2: -5 },
-    { x1: 19, y1: 3, x2: 39, y2: 5 },
-    { x1: 17, y1: 9, x2: 33, y2: 14 },
-  ];
-  return (
-    <g>
-      <path d="M 6 -13 L 24 -27" stroke={OUTLINE} strokeWidth={10} strokeLinecap="round" />
-      {fingers.map((f, i) => (
-        <line key={`o${i}`} x1={f.x1} y1={f.y1} x2={f.x2} y2={f.y2} stroke={OUTLINE} strokeWidth={10.5} strokeLinecap="round" />
-      ))}
-      <ellipse cx={8} cy={0} rx={16} ry={14} fill={skin} stroke={OUTLINE} strokeWidth={2.6} />
-      <path d="M 6 -13 L 24 -27" stroke={skin} strokeWidth={5.6} strokeLinecap="round" />
-      {fingers.map((f, i) => (
-        <line key={`f${i}`} x1={f.x1} y1={f.y1} x2={f.x2} y2={f.y2} stroke={skin} strokeWidth={5.8} strokeLinecap="round" />
-      ))}
-      <ellipse cx={8} cy={0} rx={13.5} ry={11.5} fill={skin} />
-    </g>
-  );
-};
+const OpenHand: React.FC<{ skin: string }> = ({ skin }) => (
+  // Bentuk sederhana: telapak + ibu jari, jari menyatu (mengarah ke +x)
+  <g>
+    <path
+      d="M -5 -11 C 2 -13, 8 -14, 12 -22 C 15 -27, 22 -24, 20 -17 L 17 -11 C 30 -11, 37 -7, 36 1 C 35 10, 22 13, 8 13 L -6 11 Z"
+      fill={skin}
+      stroke={OUTLINE}
+      strokeWidth={2.8}
+      strokeLinejoin="round"
+    />
+    <path d="M 23 0 L 34 1 M 22 6 L 31 7" fill="none" stroke={OUTLINE} strokeWidth={1.6} strokeLinecap="round" />
+  </g>
+);
 
 const RestHand: React.FC<{ skin: string }> = ({ skin }) => (
   <g>

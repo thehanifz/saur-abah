@@ -83,7 +83,7 @@ export const CucuSvgRig: React.FC<CharacterSvgRigProps> = ({
   const emo = emotion.trim().toLowerCase();
   const emotionTilt = emo === 'curious' ? -2.4 : emo === 'complaining' ? 1.8 : 0;
   const idleNod = Math.sin(tSec * 1.5 + 0.8) * 0.7;
-  const speakNod = Math.sin(tSec * 5.0) * 2.0 + Math.sin(tSec * 2.4 + 1) * 0.8 - emotionTilt;
+  const speakNod = Math.sin(tSec * 2.6) * 0.9 + Math.sin(tSec * 1.2 + 1) * 0.4 - emotionTilt;
   const headNod = idleNod * (1 - sw) + speakNod * sw;
   const eyeScaleY = blinkScaleY(tSec, 3.7, 1.9);
   const brows = getCucuBrowPaths(emotion);

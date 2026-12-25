@@ -441,10 +441,20 @@ DRAMATIC_HOOK_EMOTIONS = {
     "laughing",
     "curious",
 }
-MAX_HOOK_TOTAL_SEC = 10.0
-MAX_HOOK_CLIP_SEC = 5.5
+MAX_HOOK_TOTAL_SEC = 15.0
+MAX_HOOK_CLIP_SEC = 8.0
 MIN_HOOK_CLIP_SEC = 1.5
 MAX_HOOK_CLIPS = 2
+HOOK_GAP_SEC = 1.0
+HOOK_OUTRO_PAD_SEC = 1.0
+
+
+def compute_hook_total_duration_sec(clips: list[dict[str, Any]]) -> float:
+    if not clips:
+        return 0.0
+    speech = sum(max(0.5, float(c["duration_sec"])) for c in clips)
+    gaps = max(0, len(clips) - 1) * HOOK_GAP_SEC
+    return round(speech + gaps + HOOK_OUTRO_PAD_SEC, 3)
 
 
 def select_auto_hook_clips(
@@ -452,11 +462,13 @@ def select_auto_hook_clips(
     timings: dict[str, Any],
     *,
     max_total_sec: float = MAX_HOOK_TOTAL_SEC,
+    whisper_timings: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
-    """Pilih otomatis 1-2 potongan dialog inti cerita untuk cold-open B&W (<= 10.0s).
+    """Pilih otomatis 1-2 baris dialog UTUH inti cerita untuk cold-open B&W.
 
-    Aturan skor identik dengan `selectAutoHookClips` di `HookTeaserScene.tsx`.
-    Mengembalikan [] jika episode hanya 1 scene atau sudah punya scene hook eksplisit.
+    Tidak pernah memotong kalimat di tengah; menyediakan ruang jeda 1.0s antar-klip
+    dan 1.0s sebelum s01. Total durasi (termasuk jeda) dijamin <= 15.0s.
+    Aturan identik dengan `selectAutoHookClips` di `HookTeaserScene.tsx`.
     """
     scenes = list(getattr(manifest, "scenes", []) or [])
     if len(scenes) < 2:
@@ -478,18 +490,22 @@ def select_auto_hook_clips(
         for seg_idx, li in enumerate(lines):
             start_sec = max(0.0, float(li.get("start_sec") or 0.0))
             raw_dur = float(li.get("end_sec") or 0.0) - start_sec
-            if raw_dur < MIN_HOOK_CLIP_SEC:
+            # Hanya ambil baris dialog UTUH yang muat <= MAX_HOOK_CLIP_SEC (anti-potong kalimat).
+            if raw_dur < MIN_HOOK_CLIP_SEC or raw_dur > MAX_HOOK_CLIP_SEC:
                 continue
-            dl = by_id.get(li.get("line_id"))
+            line_id = str(li.get("line_id") or "")
+            dl = by_id.get(line_id)
             emo = str((dl.emotion if dl is not None else li.get("emotion")) or "").strip().lower()
             score = 0.0
-            if scene.scene_role == "climax":
-                score += 4.0
             if emo in DRAMATIC_HOOK_EMOTIONS:
-                score += 3.0
+                score += 5.0
+            if scene.scene_role == "climax":
+                score += 2.0
             if scene.type == "motion_graphic":
                 score += 1.0
-            if 2.0 <= raw_dur <= MAX_HOOK_CLIP_SEC:
+            if raw_dur <= 6.5:
+                score += 2.0
+            elif raw_dur <= 8.0:
                 score += 1.0
             score += min(0.4, seg_idx * 0.02 + scene_idx * 0.05)
             candidates.append(
@@ -497,8 +513,8 @@ def select_auto_hook_clips(
                     "scene_idx": scene_idx,
                     "scene": scene,
                     "source_scene_id": scene.scene_id,
-                    "start_sec": start_sec,
-                    "duration_sec": min(raw_dur, MAX_HOOK_CLIP_SEC),
+                    "start_sec": round(start_sec, 3),
+                    "duration_sec": round(raw_dur, 3),
                     "score": score,
                 }
             )
@@ -508,39 +524,39 @@ def select_auto_hook_clips(
     candidates.sort(key=lambda c: (-c["score"], c["scene_idx"], c["start_sec"]))
 
     chosen: list[dict[str, Any]] = []
-    remaining = max(MIN_HOOK_CLIP_SEC, float(max_total_sec))
+    speech_budget = max(MIN_HOOK_CLIP_SEC, float(max_total_sec) - HOOK_OUTRO_PAD_SEC)
 
     def _try_pick(cand: dict[str, Any]) -> None:
-        nonlocal remaining
-        if len(chosen) >= MAX_HOOK_CLIPS or remaining < MIN_HOOK_CLIP_SEC:
+        nonlocal speech_budget
+        if len(chosen) >= MAX_HOOK_CLIPS:
             return
-        dur = min(cand["duration_sec"], remaining)
-        if dur < MIN_HOOK_CLIP_SEC:
+        needed = cand["duration_sec"] + (HOOK_GAP_SEC if chosen else 0.0)
+        if needed > speech_budget:
             return
-        chosen.append({**cand, "duration_sec": round(dur, 3)})
-        remaining = round(remaining - dur, 3)
+        chosen.append(cand)
+        speech_budget = round(speech_budget - needed, 3)
 
-    _try_pick(candidates[0])
-    diff_scene = next(
-        (c for c in candidates if c["source_scene_id"] != chosen[0]["source_scene_id"]),
-        None,
-    )
-    if diff_scene is not None:
-        _try_pick(diff_scene)
-    else:
-        second = next(
-            (
-                c
-                for c in candidates
-                if not (
-                    c["source_scene_id"] == chosen[0]["source_scene_id"]
-                    and abs(c["start_sec"] - chosen[0]["start_sec"]) < 0.1
-                )
-            ),
-            None,
-        )
-        if second is not None:
-            _try_pick(second)
+    for cand in candidates:
+        if not chosen:
+            _try_pick(cand)
+            continue
+        if cand["source_scene_id"] != chosen[0]["source_scene_id"]:
+            _try_pick(cand)
+            if len(chosen) >= MAX_HOOK_CLIPS:
+                break
+    if len(chosen) == 1:
+        for cand in candidates:
+            same = (
+                cand["source_scene_id"] == chosen[0]["source_scene_id"]
+                and abs(cand["start_sec"] - chosen[0]["start_sec"]) < 0.1
+            )
+            if not same:
+                _try_pick(cand)
+                if len(chosen) >= MAX_HOOK_CLIPS:
+                    break
+
+    # Urutkan kronologis agar konflik muncul sebelum reaksi/klimaks.
+    chosen.sort(key=lambda c: (c["scene_idx"], c["start_sec"]))
 
     return [
         {
@@ -691,7 +707,7 @@ def main() -> None:
     args = parser.parse_args()
 
     ep_dir, manifest = load_manifest(args.episode_id)
-    if args.scene and args.scene not in {s.scene_id for s in manifest.scenes}:
+    if args.scene and args.scene != "hook" and args.scene not in {s.scene_id for s in manifest.scenes}:
         raise ValueError(f"Scene '{args.scene}' tidak ditemukan di {args.episode_id}")
     timings_path = ep_dir / "timings.json"
     if not timings_path.is_file():
@@ -943,7 +959,9 @@ def main() -> None:
     # Render otomatis cold-open teaser B&W (<= 10s, 1-2 klip inti cerita) sebelum s01.
     should_render_hook = (not args.scene) or (args.scene == "hook")
     if should_render_hook:
-        hook_clips_spec = select_auto_hook_clips(manifest, timings)
+        hook_clips_spec = select_auto_hook_clips(
+            manifest, timings, whisper_timings=whisper_timings
+        )
         hook_mp4 = scenes_out_dir / "scene_000_hook.mp4"
         if hook_clips_spec and (args.force or not hook_mp4.is_file()):
             mem_before = check_available_memory_mb(profile.min_mem_mb)
@@ -1040,7 +1058,7 @@ def main() -> None:
 
                 hook_total_dur = min(
                     MAX_HOOK_TOTAL_SEC,
-                    round(sum(c["duration_sec"] for c in hook_clips_spec), 3),
+                    compute_hook_total_duration_sec(hook_clips_spec),
                 )
                 hook_props_payload = {
                     "episode_id": manifest.episode_id,

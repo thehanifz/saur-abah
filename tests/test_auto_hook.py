@@ -64,13 +64,14 @@ def test_explicit_hook_skips_auto_hook() -> None:
     assert render_scenes.select_auto_hook_clips(manifest, timings) == []
 
 
-def test_picks_two_different_scenes_max_10s_and_skips_intro_closing() -> None:
+def test_picks_two_whole_clips_chronologically_with_1s_pauses() -> None:
     manifest = SimpleNamespace(
         scenes=[
             _scene("s01", "studio_podcast", "intro", ["surprised"]),
             _scene("s02", "motion_graphic", "story", ["warm", "complaining"]),
-            _scene("s03", "motion_graphic", "climax", ["punchline", "neutral"]),
-            _scene("s04", "studio_podcast", "closing", ["laughing"]),
+            _scene("s03", "studio_podcast", "story", ["surprised"]),
+            _scene("s04", "motion_graphic", "climax", ["warm"]),
+            _scene("s05", "studio_podcast", "closing", ["laughing"]),
         ]
     )
     timings = {
@@ -78,28 +79,38 @@ def test_picks_two_different_scenes_max_10s_and_skips_intro_closing() -> None:
             "s01": {"lines": [{"line_id": "s01_d1", "start_sec": 0.0, "end_sec": 5.0}]},
             "s02": {
                 "lines": [
-                    {"line_id": "s02_d1", "start_sec": 0.0, "end_sec": 4.0},
-                    {"line_id": "s02_d2", "start_sec": 4.2, "end_sec": 12.0},
+                    {"line_id": "s02_d1", "start_sec": 0.0, "end_sec": 11.05},
+                    {"line_id": "s02_d2", "start_sec": 11.05, "end_sec": 18.2},
                 ]
             },
             "s03": {
                 "lines": [
-                    {"line_id": "s03_d1", "start_sec": 2.0, "end_sec": 9.0},
-                    {"line_id": "s03_d2", "start_sec": 9.2, "end_sec": 13.0},
+                    {"line_id": "s03_d1", "start_sec": 30.28, "end_sec": 35.99},
                 ]
             },
-            "s04": {"lines": [{"line_id": "s04_d1", "start_sec": 0.0, "end_sec": 4.0}]},
+            "s04": {
+                "lines": [
+                    {"line_id": "s04_d1", "start_sec": 12.48, "end_sec": 24.55},
+                ]
+            },
+            "s05": {"lines": [{"line_id": "s05_d1", "start_sec": 0.0, "end_sec": 4.0}]},
         }
     }
     clips = render_scenes.select_auto_hook_clips(manifest, timings)
     assert len(clips) == 2
-    assert clips[0]["source_scene_id"] == "s03"
-    assert clips[1]["source_scene_id"] == "s02"
-    assert clips[0]["start_sec"] == 2.0
-    assert clips[1]["start_sec"] == 4.2
-    total = sum(c["duration_sec"] for c in clips)
-    assert total <= 10.0
-    assert all(c["source_scene_id"] not in ("s01", "s04") for c in clips)
+    # Urutan kronologis: konflik (s02) dulu, lalu reaksi (s03).
+    assert clips[0]["source_scene_id"] == "s02"
+    assert clips[1]["source_scene_id"] == "s03"
+    # Tidak memotong kalimat di tengah — kedua durasi utuh.
+    assert clips[0]["start_sec"] == 11.05
+    assert abs(clips[0]["duration_sec"] - 7.15) < 0.01
+    assert clips[1]["start_sec"] == 30.28
+    assert abs(clips[1]["duration_sec"] - 5.71) < 0.01
+    # Termasuk jeda 1.0s antar-klip + 1.0s outro pad <= 15.0s.
+    total = render_scenes.compute_hook_total_duration_sec(clips)
+    assert abs(total - 14.86) < 0.01
+    assert total <= 15.0
+    assert all(c["source_scene_id"] not in ("s01", "s04", "s05") for c in clips)
 
 
 def test_prefix_scene_media_paths_is_idempotent() -> None:

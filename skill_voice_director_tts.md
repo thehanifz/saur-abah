@@ -32,7 +32,7 @@ Jangan ubah pasangan suara dasar ini agar identitas karakter konsisten di seluru
    * **Komunikasi General 2 Arah (Bukan Satu Arah):** Podcast ini bersifat obrolan setara dua generasi. **Abah** berbagi pengalaman hidup, sejarah, dan kearifan zaman dulu, sedangkan **Cucu (`Jang`)** juga aktif menjadi penjelas ketika topik menyentuh teknologi modern, sistem digital, atau fenomena zaman sekarang yang di luar pemahaman generasi Abah.
    * **Opening Scene 1 (`s01`) & Cold-Open B&W Otomatis:**
      * **Cold-Open Hook B&W Otomatis (`16:9` & `9:16`):** Sebelum `s01`, live preview & renderer otomatis memotong **1–2 baris dialog inti** dari scene `climax`/`story` (`<= 10.0s`, hitam-putih polos + flash `#FAF4EA`, tanpa TTS baru dan tanpa label teks). Dilewati otomatis jika episode hanya 1 scene atau sudah punya `hook_source_scene_id` eksplisit.
-     * **Long-Form `16:9`:** `s01` (`scene_role: "intro"`) tetap basa-basi & bercanda hangat suasana Saung (teh hangat, gorengan, atau celetukan keseharian) lebih dulu sebelum masuk ke premis utama.
+     * **Long-Form `16:9`:** `s01` (`scene_role: "intro"`) wajib dibuka tenang, hangat, dan akrab di suasana Saung (sapaan sore, **properti perhatian kecil** Ujang seperti teh jahe hangat, koyo hangat, atau camilan, serta candaan lembut yang tidak kasar/sarkastik) **tanpa langsung masuk keluhan (`[complaining, animated]`) di `d001`**, karena rasa penasaran awal sudah dibawa cold-open B&W. Tutup `s01` dengan jembatan halus menuju cerita utama di `s02`, lalu bangun **callback properti kecil** tersebut di penutup `s10`.
      * **Short `9:16` (`2–3 menit`, `4–6` scene, `±220–300` kata total):** Dilarang basa-basi di `s01` (`scene_role: "hook"`); baris pertama langsung memicu konflik/hook dalam 3 detik pertama.
    * **Gimmick Pose (`gimmick` opsional):** Tiap baris dialog dapat menyertakan `gimmick` (`"rest"`, `"explain"`, `"sip_tea"`, `"wave"`, `"thumbs_up"`) untuk artikulasi tangan karakter di `SaungStudioSvg`.
 2. **Gaya Bahasa Sunda-Indonesia (Ramah Penonton Nasional):**
@@ -54,42 +54,53 @@ Jangan ubah pasangan suara dasar ini agar identitas karakter konsisten di seluru
    * Penekanan kata: gunakan huruf **KAPITAL** pada 1–2 kata kunci (`BIKIN`, `JADI`, `CEPAT`).
    * Jeda napas/berpikir: gunakan elipsis (`...`), terutama pada dialog Abah agar ritmenya terasa tenang dan tua.
 6. **Struktur Scene & Audio (Anti-Ribet):**
-   * Long-form target **14–16 scene** @ **50–60 detik/scene** (`1 scene = 1 file WAV` utuh `audio/s01.wav..sXX.wav` tanpa potong manual, lalu diselaraskan memakai `faster-whisper` Kaggle jika perlu).
+   * Long-form target **14–16 scene** @ **50–60 detik/scene** (standar penuh) atau **versi padat 10 scene** (acuan **`ep009_tubuh_ayah_tempat_bermain`**: `4` studio : `6` motion, ±`750–800` kata, `2–3` baris dialog/scene, ±`64–87` kata/scene; `1 scene = 1 file WAV` utuh `audio/s01.wav..sXX.wav` tanpa potong manual, lalu diselaraskan memakai `faster-whisper` Kaggle jika perlu).
+   * **Kerangka 10 Scene (Humor Realita + Refleksi, acuan `ep009`):** `s01` (studio `intro`: hangat + properti perhatian kecil + jembatan halus, *no-complaining* di `d001`) → `s02–s03` (motion `story`: penggambaran realita lucu + logika praktis/bantahan Ujang) → `s04` (studio `story`: paribasa Sunda/peribahasa + salah paham ringan Ujang + makna) → `s05–s06` (motion `story`: nostalgia saksi mata Abah era 1960–1990-an vs era digital) → `s07` (studio `story`: pembelaan batas realistis Ujang + jalan tengah Abah) → `s08–s09` (motion `climax`: refleksi inti & kesadaran Ujang) → `s10` (studio `closing`: aksi nyata + CTA `POVcast Motion`/`pofkes mousyen` + callback properti `s01`).
    * Scene studio (`studio_podcast`) dirender otomatis lewat **4-layer parallax `SaungStudioSvg`** (`AbahSvgRig` ber-iket Sunda Makutawangsa dan baju pangsi/koko krem; `CucuSvgRig` berkaus krem dan overshirt biru slate) yang identik antara pratinjau Web Studio dan render final Remotion. Mode `speaker_locked` mengikuti pembicara aktif dengan close-up dan menahan pembicara terdekat saat jeda; `camera_focus` eksplisit tetap dapat mengatur framing.
 
 ---
 
-## 3. Kontrak Format `episode_manifest.json` (Bagian Dialog)
+## 3. Kontrak Format `episode_manifest.json` (Bagian Dialog — Acuan Opening Hangat `ep009`)
 
 ```json
 {
-  "episode_id": "ep000_tes_mainan",
-  "title": "Mainan Zaman Dulu vs Sekarang",
+  "episode_id": "ep009_tubuh_ayah_tempat_bermain",
+  "title": "Tubuh Ayah, Taman Bermain Paling Singkat — POVcast Motion",
   "fps": 24,
   "resolution": [1920, 1080],
   "scenes": [
     {
       "scene_id": "s01",
       "type": "studio_podcast",
-      "camera": "wide",
+      "scene_role": "intro",
+      "camera": "speaker_locked",
       "dialogues": [
         {
           "line_id": "d001",
           "speaker": "cucu",
-          "emotion": "complaining",
-          "gimmick": "explain",
-          "tts_text": "[complaining, animated] Bah, liat téh keponakan aku di depan. Dari tadi pagi duduk waé, jempolnya doang yang gerak-gerak main hape! [sighs] Beda pisan ya sama zaman Abah dulu?",
-          "display_text": "Bah, liat teh keponakan aku di depan. Dari tadi pagi duduk wae, jempolnya doang yang gerak-gerak main hape! Beda pisan ya sama zaman Abah dulu?",
-          "pause_after_ms": 350
+          "emotion": "warm",
+          "gimmick": "wave",
+          "tts_text": "[warm] Sore, Bah... angin di saung lagi sejuk pisan ya. Nih aku bawain téh jahe hangat sama koyo hangat buat Abah, biar pundaknya enak.",
+          "display_text": "Sore, Bah... angin di saung lagi sejuk pisan ya. Nih aku bawain teh jahe hangat sama koyo hangat buat Abah, biar pundaknya enak.",
+          "pause_after_ms": 300
         },
         {
           "line_id": "d002",
           "speaker": "abah",
-          "emotion": "mischievous",
+          "emotion": "warm",
           "gimmick": "sip_tea",
-          "tts_text": "[playful, chuckling] [laughs] Wah, beda jauh atuh, Jang! Kalau zaman Abah dulu mah, yang capé téh bukan jempol... tapi kaki sama lutut. Pulang-pulang geuning udah bau matahari!",
-          "display_text": "Wah, beda jauh atuh, Jang! Kalau zaman Abah dulu mah, yang cape teh bukan jempol... tapi kaki sama lutut. Pulang-pulang geuning udah bau matahari!",
-          "pause_after_ms": 400
+          "tts_text": "[warm] Alhamdulillah, nuhun pisan, Jang. Duduk atuh sini... emang paling nikmat sore-sore gini mah duduk tenang sambil nyeruput téh hangat. [playful, chuckling] Rasanya kayak semua capé ikut nguap... eh tapi dari tadi senyum-senyum sendiri, ada apa geuning?",
+          "display_text": "Alhamdulillah, nuhun pisan, Jang. Duduk atuh sini... emang paling nikmat sore-sore gini mah duduk tenang sambil nyeruput teh hangat. Rasanya kayak semua cape ikut nguap... eh tapi dari tadi senyum-senyum sendiri, ada apa geuning?",
+          "pause_after_ms": 350
+        },
+        {
+          "line_id": "d003",
+          "speaker": "cucu",
+          "emotion": "warm",
+          "gimmick": "explain",
+          "tts_text": "[warm] [laughs] Enggak apa-apa, Bah, adem aja rasanya di sini. Jadi inget kemarin sore mampir ke rumah sepupuku... suasana ruang tamunya jauh pisan dari tenang kayak saung ini!",
+          "display_text": "Enggak apa-apa, Bah, adem aja rasanya di sini. Jadi inget kemarin sore mampir ke rumah sepupuku... suasana ruang tamunya jauh pisan dari tenang kayak saung ini!",
+          "pause_after_ms": 350
         }
       ]
     }
