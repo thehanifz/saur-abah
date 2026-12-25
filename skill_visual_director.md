@@ -86,21 +86,20 @@ Sebelum pratinjau Web UI diserahkan ke pengguna maupun sebelum Stage 4 (`04_rend
 
 ## 3. Aturan Rigging & Kamera Studio (`StudioPodcastScene` & `SaungStudioSvg`)
 
-Scene `studio_podcast` secara default memakai stage vektor **4-layer parallax `SaungStudioSvg`** (`AbahSvgRig` ber-iket Sunda Makutawangsa & baju koko krem `#E8DCC4` + `CucuSvgRig` berkaos krem `#F1E6D0` & overshirt biru slate `#4C7C93` + 12-frame FK pose blending & 5 gimmick `rest`/`explain`/`sip_tea`/`wave`/`thumbs_up`), dengan fallback aset PNG berlapis (`assets-shared/characters/{abah,cucu}/` dan `assets-shared/studio/layout.json`) untuk `fast_compositor.py`. Sebelum `s01`, **`HookTeaserScene`** otomatis menampilkan **1–2 cuplikan dialog inti (`climax`/`story`, `<= 20.0s`)** dalam hitam-putih polos (`grayscale(1) contrast(1.14) brightness(0.94)`), vignette gelap halus, dan **flash `#FAF4EA`** (`4–5f`, tanpa teks label tambahan) baik di `16:9` maupun `9:16`:
+Scene `studio_podcast` secara default memakai stage vektor **4-layer parallax `SaungStudioSvg`** (karakter ilustrasi berlapis `AbahSvgRig` & `CucuSvgRig` dari `remotion-studio/public/characters/` + 5 gimmick `rest`/`explain`/`sip_tea`/`wave`/`thumbs_up`), dengan fallback aset PNG berlapis (`assets-shared/characters/{abah,cucu}/` dan `assets-shared/studio/layout.json`) untuk `fast_compositor.py`. Sebelum `s01`, **`HookTeaserScene`** otomatis menampilkan **1–2 cuplikan dialog inti (`climax`/`story`, `<= 20.0s`)** dalam hitam-putih polos (`grayscale(1) contrast(1.14) brightness(0.94)`), vignette gelap halus, dan **flash `#FAF4EA`** (`4–5f`, tanpa teks label tambahan) baik di `16:9` maupun `9:16`:
 
 1. **Kamera Terkunci ke Pembicara Aktif (*Speaker-Locked Framing*):**
-   - **Landscape `16:9` (`1920×1080`):** Potong framing kamera secara dinamis mengikuti pergantian `speaker` pada setiap baris dialog (`24fps`, ease `9f`):
+   - **Landscape `16:9` (`1920×1080`):** Potong framing kamera secara dinamis mengikuti pergantian `speaker` pada setiap baris dialog (`24fps`, *hard cut* antar-closeup, ease `9f` dari/ke `wide`):
      - `speaker == "cucu"` -> `camera: "closeup_cucu"` (`1.85x` di `SaungStudioSvg` / `1.18x` di fallback PNG).
      - `speaker == "abah"` -> `camera: "closeup_abah"` (`1.85x` di `SaungStudioSvg` / `1.18x` di fallback PNG).
      - Saat jeda antar-dialog, mode `speaker_locked` **tetap menahan `closeup` pembicara terdekat** (tidak melompat balik ke `wide`); gunakan `camera_focus: "wide"` eksplisit pada baris dialog atau `camera_mode: "fixed"` bila ingin frame `wide` (`1.0x`).
-   - **Vertikal `9:16` (`1080×1920`):** `closeup_abah`/`closeup_cucu` memakai `zoom 1.38x` (`panX ±660`). Saat jeda antar-dialog, kamera tetap menahan closeup pembicara aktif/terdekat (tidak kembali ke `wide` karena `preserveAspectRatio="xMidYMid slice"` akan memotong kedua karakter keluar layar).
-   - **DILARANG** mengarahkan kamera *close-up* ke wajah karakter yang sedang diam selama karakter lain berbicara.
+   - **Vertikal `9:16` (`1080×1920`):** `closeup_abah` memakai `zoom 1.38x` dan `closeup_cucu` `1.25x` (agar tangan Ujang tetap masuk bingkai). Saat jeda antar-dialog, kamera tetap menahan closeup pembicara aktif/terdekat (tidak kembali ke `wide` karena `preserveAspectRatio="xMidYMid slice"` akan memotong kedua karakter keluar layar).
+   - **Selingan reaksi:** kamera hanya boleh *close-up* ke pendengar sebagai reaksi singkat (**maks. `2.4 detik`**), tidak menutup akhir kalimat/punchline. Selingan menyeruput teh dipilih otomatis (`computeSipReactions()` di `hostPose.ts`) pada baris `>= 5.5 detik`; beri `camera_focus` eksplisit pada baris itu untuk mematikannya.
 2. **Animasi Hidup Prosedural (Zero-GPU):**
-   - **Kedipan Mata (*Auto-Blink*):** Kedipan prosedural selama **4 frame** setiap `105` frame (Abah) dan `90` frame (Cucu) dengan offset fase berbeda agar tidak berkedip bersamaan.
-   - **Anggukan & Napas (*Micro-Motion*):**
-     - Saat karakter sedang berbicara (`isSpeaking == true`): anggukan kepala halus `Math.sin(frame * 0.42) * 2.0` derajat pada poros leher (`transformOrigin: "50% 85%"`).
-     - Saat karakter diam mendengarkan (`isSpeaking == false`): gerak napas halus sebesar `Math.sin(frame * 0.12) * 2.5` piksel vertikal.
-   - **Tutup Mulut saat Selesai Bicara:** Pastikan viseme kembali ke mulut tertutup (`mouth_X`) segera setelah `end_sec` baris dialog berakhir.
+   - **Kedipan, anggukan & napas:** diatur otomatis di `HostIllustration.tsx` dengan fase berbeda untuk Abah dan Ujang.
+   - **Ekspresi & gestur (`hostPose.ts`):** `complaining` → alis mengeluh, `surprised`/`punchline`/`[gasps]` → kaget (Ujang), tag tawa (`<laugh>`/`[laughs]`) → tertawa tepat di posisi tag, `sip_tea`/`nostalgic` → memegang cangkir, `wave` → melambai. Gestur menjelaskan muncul `3` dari tiap `6` detik.
+   - **DILARANG** menekuk lengan lewat kode; gestur baru = ilustrasi pose baru.
+   - **Tutup Mulut saat Selesai Bicara:** Pastikan viseme kembali ke mulut tertutup (`mulut_tutup`) segera setelah `end_sec` baris dialog berakhir.
 
 ---
 

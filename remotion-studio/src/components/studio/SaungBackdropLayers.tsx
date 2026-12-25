@@ -437,13 +437,13 @@ export const SaungForegroundLayer: React.FC<{
         </g>
       </g>
 
-      {/* CANGKIR KRIM ABAH */}
+      {/* CANGKIR COKELAT ABAH */}
       {abahMugOpacity > 0.01 && (
         <g opacity={abahMugOpacity} transform="translate(650, 815)">
           <ellipse cx={0} cy={48} rx={36} ry={9} fill="#2B1D12" opacity={0.35} />
-          <path d="M -28 -8 C -48 -8, -48 28, -28 28" fill="none" stroke="#EFE4D2" strokeWidth={8} strokeLinecap="round" />
+          <path d="M -28 -8 C -48 -8, -48 28, -28 28" fill="none" stroke="#B08A68" strokeWidth={8} strokeLinecap="round" />
           <path d="M -28 -8 C -48 -8, -48 28, -28 28" fill="none" stroke="#2B1D12" strokeWidth={2.8} strokeLinecap="round" />
-          <path d="M -28 -18 L 28 -18 L 24 42 C 23 48, -23 48, -24 42 Z" fill="#EFE4D2" stroke="#2B1D12" strokeWidth={2.8} />
+          <path d="M -28 -18 L 28 -18 L 24 42 C 23 48, -23 48, -24 42 Z" fill="#B08A68" stroke="#2B1D12" strokeWidth={2.8} />
           <ellipse cx={0} cy={-18} rx={28} ry={7} fill="#4E2A14" stroke="#2B1D12" strokeWidth={2.2} />
           <path
             d="M -8 -30 Q -16 -46 -6 -62 Q 2 -76 -8 -90"
@@ -487,13 +487,13 @@ export const SaungForegroundLayer: React.FC<{
         <circle cx={0} cy={-13} r={7} fill="#9E5E36" stroke="#2B1D12" strokeWidth={2.4} />
       </g>
 
-      {/* CANGKIR TERAKOTA CUCU */}
+      {/* CANGKIR KRIM CUCU */}
       {cucuMugOpacity > 0.01 && (
         <g opacity={cucuMugOpacity} transform="translate(1325, 825)">
           <ellipse cx={0} cy={40} rx={42} ry={10} fill="#B57B45" stroke="#2B1D12" strokeWidth={2.4} />
-          <path d="M 24 -6 C 42 -6, 42 24, 24 24" fill="none" stroke="#A65A34" strokeWidth={7} strokeLinecap="round" />
+          <path d="M 24 -6 C 42 -6, 42 24, 24 24" fill="none" stroke="#E6DFCF" strokeWidth={7} strokeLinecap="round" />
           <path d="M 24 -6 C 42 -6, 42 24, 24 24" fill="none" stroke="#2B1D12" strokeWidth={2.6} strokeLinecap="round" />
-          <path d="M -24 -14 L 24 -14 L 20 34 C 19 39, -19 39, -20 34 Z" fill="#A65A34" stroke="#2B1D12" strokeWidth={2.8} />
+          <path d="M -24 -14 L 24 -14 L 20 34 C 19 39, -19 39, -20 34 Z" fill="#E6DFCF" stroke="#2B1D12" strokeWidth={2.8} />
           <ellipse cx={0} cy={-14} rx={24} ry={6} fill="#3D2010" stroke="#2B1D12" strokeWidth={2} />
           <path
             d="M -6 -26 Q -14 -42 -4 -58 Q 4 -72 -6 -86"

@@ -1,9 +1,15 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Easing, interpolate } from 'remotion';
-import type { ArmGimmick, SceneDialogueSegment, VisemeCode } from '../../types';
+import type { VisemeCode } from '../../types';
 import { AbahSvgRig } from './AbahSvgRig';
-import { getBlendedArm, type ArmPose } from './articulatedArm';
 import { CucuSvgRig } from './CucuSvgRig';
+import {
+  computeSipReactions,
+  findActiveSegment,
+  getHostPose,
+  isHoldingCup,
+  type HostSegment,
+} from './hostPose';
 import {
   SaungFarSceneryLayer,
   SaungLightShafts,
@@ -15,34 +21,6 @@ import {
 
 export type StudioCameraPreset = 'wide' | 'closeup_abah' | 'closeup_cucu';
 
-export interface SaungCharacterInput {
-  isSpeaking: boolean;
-  viseme: VisemeCode;
-  emotion?: string;
-  gimmick?: ArmGimmick;
-}
-
-type SaungSegmentSample = Pick<
-  SceneDialogueSegment,
-  'speaker' | 'startSec' | 'endSec' | 'emotion' | 'gimmick'
->;
-
-/** Bangun sampler input Abah/Cucu pada waktu tSec untuk blending gerakan lintas segmen. */
-export function buildSaungInputAt(
-  segments: readonly SaungSegmentSample[]
-): (tSec: number) => { abah: SaungCharacterInput; cucu: SaungCharacterInput } {
-  return (tSec: number) => {
-    const seg = segments.find((x) => tSec >= x.startSec && tSec <= x.endSec);
-    const pick = (who: 'abah' | 'cucu'): SaungCharacterInput => ({
-      isSpeaking: seg?.speaker === who,
-      viseme: 'X',
-      emotion: seg?.speaker === who ? seg.emotion : 'warm',
-      gimmick: seg?.speaker === who ? seg.gimmick : undefined,
-    });
-    return { abah: pick('abah'), cucu: pick('cucu') };
-  };
-}
-
 interface SaungStudioSvgProps {
   frame: number;
   fps: number;
@@ -50,10 +28,12 @@ interface SaungStudioSvgProps {
   cameraPreset: StudioCameraPreset;
   prevCameraPreset?: StudioCameraPreset;
   cameraTransitionProg?: number;
-  abah: SaungCharacterInput;
-  cucu: SaungCharacterInput;
-  /** Input karakter pada waktu tSec (untuk blending gerakan ~10 frame ke belakang). */
-  inputAt?: (tSec: number) => { abah: SaungCharacterInput; cucu: SaungCharacterInput };
+  abahViseme: VisemeCode;
+  cucuViseme: VisemeCode;
+  /** Seluruh baris dialog scene; menentukan gestur, ekspresi, dan selingan minum teh. */
+  segments?: readonly HostSegment[];
+  /** Detik sejak shot kamera ini dimulai (untuk dorongan zoom pelan). */
+  shotSec?: number;
   idPrefix?: string;
 }
 
@@ -64,13 +44,16 @@ function getCoordsForPreset(
   if (isVertical) {
     // 1080x1920 slice framing: center Abah (~480) or Cucu (~1445) cleanly above bottom subtitle
     if (preset === 'closeup_abah') return { x: 660, y: 12, zoom: 1.38 };
-    if (preset === 'closeup_cucu') return { x: -660, y: 12, zoom: 1.38 };
+    // Ujang sedikit lebih lebar & digeser agar tangan yang bergestur ke kiri tetap masuk bingkai
+    if (preset === 'closeup_cucu') return { x: -494, y: 12, zoom: 1.25 };
     return { x: 0, y: 0, zoom: 1.0 };
   }
   if (preset === 'closeup_abah') return { x: 430, y: 35, zoom: 1.85 };
   if (preset === 'closeup_cucu') return { x: -430, y: 35, zoom: 1.85 };
   return { x: 0, y: 0, zoom: 1.0 };
 }
+
+const NO_SEGMENTS: readonly HostSegment[] = [];
 
 export const SaungStudioSvg: React.FC<SaungStudioSvgProps> = ({
   frame,
@@ -79,9 +62,10 @@ export const SaungStudioSvg: React.FC<SaungStudioSvgProps> = ({
   cameraPreset,
   prevCameraPreset,
   cameraTransitionProg = 1,
-  abah,
-  cucu,
-  inputAt,
+  abahViseme,
+  cucuViseme,
+  segments = NO_SEGMENTS,
+  shotSec = 0,
   idPrefix = 'saung',
 }) => {
   const tSec = frame / Math.max(1, fps);
@@ -95,16 +79,16 @@ export const SaungStudioSvg: React.FC<SaungStudioSvgProps> = ({
 
   const panX = interpolate(eased, [0, 1], [fromCoords.x, toCoords.x]);
   const panY = interpolate(eased, [0, 1], [fromCoords.y, toCoords.y]);
-  const zoom = interpolate(eased, [0, 1], [fromCoords.zoom, toCoords.zoom]);
+  const push = 1 + 0.01 * Math.min(8, Math.max(0, shotSec));
+  const zoom = interpolate(eased, [0, 1], [fromCoords.zoom, toCoords.zoom]) * push;
 
   const layerTransform = (factor: number) =>
     `translate(${(960 + panX * factor).toFixed(2)}, ${(540 + panY * factor).toFixed(2)}) scale(${zoom.toFixed(4)}) translate(-960, -540)`;
 
-  const abahBlend = getBlendedArm(true, frame, fps, (t) => (inputAt ? inputAt(t).abah : abah));
-  const cucuBlend = getBlendedArm(false, frame, fps, (t) => (inputAt ? inputAt(t).cucu : cucu));
-  const holdW = (w?: Partial<Record<ArmPose, number>>) => w?.hold_mug ?? 0;
-  const abahMugOpacity = 1 - holdW(abahBlend.arm.poseWeights);
-  const cucuMugOpacity = 1 - holdW(cucuBlend.arm.poseWeights);
+  const reactions = useMemo(() => computeSipReactions(segments), [segments]);
+  const activeSegment = findActiveSegment(segments, tSec);
+  const abahPose = getHostPose('abah', activeSegment, reactions, tSec, isVertical);
+  const cucuPose = getHostPose('cucu', activeSegment, reactions, tSec, isVertical);
 
   return (
     <svg
@@ -129,36 +113,16 @@ export const SaungStudioSvg: React.FC<SaungStudioSvgProps> = ({
 
       {/* Layer 3: Karakter & Kursi Rotan (1.00x main anchor) */}
       <g transform={layerTransform(1.0)}>
-        <AbahSvgRig
-          frame={frame}
-          fps={fps}
-          isSpeaking={abah.isSpeaking}
-          viseme={abah.viseme}
-          emotion={abah.emotion}
-          gimmick={abah.gimmick}
-          arm={abahBlend.arm}
-          speakWeight={abahBlend.speakWeight}
-          idPrefix={idPrefix}
-        />
-        <CucuSvgRig
-          frame={frame}
-          fps={fps}
-          isSpeaking={cucu.isSpeaking}
-          viseme={cucu.viseme}
-          emotion={cucu.emotion}
-          gimmick={cucu.gimmick}
-          arm={cucuBlend.arm}
-          speakWeight={cucuBlend.speakWeight}
-          idPrefix={idPrefix}
-        />
+        <AbahSvgRig frame={frame} fps={fps} viseme={abahViseme} pose={abahPose} idPrefix={idPrefix} />
+        <CucuSvgRig frame={frame} fps={fps} viseme={cucuViseme} pose={cucuPose} idPrefix={idPrefix} />
       </g>
 
       {/* Layer 4: Meja Kayu, Mic, Gorengan, Teh (1.07x foreground parallax) */}
       <g transform={layerTransform(1.07)}>
         <SaungForegroundLayer
           tSec={tSec}
-          abahMugOpacity={abahMugOpacity}
-          cucuMugOpacity={cucuMugOpacity}
+          abahMugOpacity={isHoldingCup(abahPose) ? 0 : 1}
+          cucuMugOpacity={isHoldingCup(cucuPose) ? 0 : 1}
           idPrefix={idPrefix}
         />
       </g>

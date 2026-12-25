@@ -3,6 +3,7 @@ import type { ThemePalette } from '../../theme';
 import type { SceneDialogueSegment } from '../../types';
 import { AbahSvgRig } from '../studio/AbahSvgRig';
 import { CucuSvgRig } from '../studio/CucuSvgRig';
+import { getHostPose } from '../studio/hostPose';
 import {
   SaungFarSceneryLayer,
   SaungStructureLayer,
@@ -33,10 +34,11 @@ export const MiniHostPip: React.FC<MiniHostPipProps> = ({
     : 'X';
   const size = isVertical ? 148 : 176;
   const tSec = frame / Math.max(1, fps);
-  // Center crop cleanly around Abah's Makutawangsa iket + face (478, 500) or Cucu's (1440, 500)
-  const focusX = speaker === 'abah' ? 478 : 1440;
-  const focusY = 500;
-  const zoom = 1.52;
+  // Center crop around Abah's iket + face or Cucu's face (ruang saung 1920x1080)
+  const focusX = speaker === 'abah' ? 498 : 1420;
+  const focusY = 482;
+  const zoom = 1.32;
+  const pose = getHostPose(speaker, activeSegment, [], currentSec, isVertical);
   const viewTransform = `translate(160, 160) scale(${zoom}) translate(${-focusX}, ${-focusY})`;
 
   return (
@@ -64,10 +66,8 @@ export const MiniHostPip: React.FC<MiniHostPipProps> = ({
             <AbahSvgRig
               frame={frame}
               fps={fps}
-              isSpeaking={Boolean(activeSegment)}
               viseme={viseme}
-              emotion={activeSegment?.emotion}
-              gimmick={activeSegment?.gimmick}
+              pose={pose}
               includeChair
               idPrefix="pip"
             />
@@ -75,10 +75,8 @@ export const MiniHostPip: React.FC<MiniHostPipProps> = ({
             <CucuSvgRig
               frame={frame}
               fps={fps}
-              isSpeaking={Boolean(activeSegment)}
               viseme={viseme}
-              emotion={activeSegment?.emotion}
-              gimmick={activeSegment?.gimmick}
+              pose={pose}
               includeChair
               idPrefix="pip"
             />

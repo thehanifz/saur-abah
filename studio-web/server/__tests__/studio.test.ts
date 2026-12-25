@@ -374,3 +374,37 @@ test('3-mode ACP prompts lock context accurately, support 9:16/Hook, & draft app
     }
   }
 });
+
+test('host pose: selingan minum teh, jendela tawa, dan ekspresi mengikuti baris dialog', async () => {
+  const { computeSipReactions, getHostPose, getLaughWindow } = await import(
+    '../../../remotion-studio/src/components/studio/hostPose'
+  );
+  const words = Array.from({ length: 10 }, (_, i) => ({ word: `w${i}`, startSec: i, endSec: i + 0.8 }));
+  const line = {
+    speaker: 'abah' as const,
+    startSec: 6,
+    endSec: 16,
+    emotion: 'mischievous',
+    gimmick: 'explain' as const,
+    words,
+    rawText: '[playful, chuckling] satu dua! [laughs] tiga empat lima enam tujuh delapan sembilan sepuluh',
+  };
+  const reactions = computeSipReactions([line]);
+  assert.equal(reactions.length, 1);
+  assert.equal(reactions[0].host, 'cucu');
+  assert.ok(reactions[0].endSec <= line.endSec - 1.2 + 1e-6);
+  const mid = reactions[0].startSec + 1;
+  assert.equal(getHostPose('cucu', line, reactions, mid, true).body, 'seruput');
+  assert.notEqual(getHostPose('abah', line, reactions, mid, true).body, 'seruput');
+
+  const laugh = getLaughWindow(line);
+  assert.ok(laugh && laugh[1] === 2 && laugh[0] < laugh[1]);
+  assert.equal(getHostPose('abah', line, reactions, 6 + laugh![0] + 0.1, true).head, 'tawa');
+
+  // camera_focus eksplisit & baris pendek tidak pernah disela.
+  assert.equal(computeSipReactions([{ ...line, camera_focus: 'wide' as const }]).length, 0);
+  assert.equal(computeSipReactions([{ ...line, endSec: 10 }]).length, 0);
+
+  const complaint = { ...line, speaker: 'cucu' as const, emotion: 'complaining', rawText: '' };
+  assert.equal(getHostPose('cucu', complaint, [], 7, true).head, 'keluh');
+});

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   AbsoluteFill,
   Audio,
@@ -6,8 +6,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
+import { computeSipReactions, getSipReactionAt } from '../components/studio/hostPose';
 import {
-  buildSaungInputAt,
   SaungStudioSvg,
   type StudioCameraPreset,
 } from '../components/studio/SaungStudioSvg';
@@ -94,7 +94,14 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
     (s) => currentSec >= s.startSec && currentSec <= s.endSec
   );
 
+  const sipReactions = useMemo(() => computeSipReactions(segments), [segments]);
+  const followsSpeaker =
+    isVertical || (camera_mode !== 'fixed' && (camera_mode === 'speaker_locked' || camera === 'speaker_locked'));
+
   const effectiveDefaultPreset = (tSec: number): StudioCameraPreset => {
+    // Selingan reaksi: kamera pindah sebentar ke pendengar yang sedang menyeruput teh.
+    const sip = followsSpeaker ? getSipReactionAt(sipReactions, tSec) : undefined;
+    if (sip) return sip.host === 'abah' ? 'closeup_abah' : 'closeup_cucu';
     if (isVertical) {
       const active = segments.find((s) => tSec >= s.startSec && tSec <= s.endSec);
       if (active) return active.speaker === 'abah' ? 'closeup_abah' : 'closeup_cucu';
@@ -108,17 +115,19 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
     return getTargetCameraAt(segments, tSec, camera, camera_mode);
   };
 
-  // Deterministic 9-frame camera transition tracking
+  // Deterministic camera tracking: hard cut antar close-up, ease 9 frame dari/ke wide
   const transitionFrames = 9;
   let activePreset = effectiveDefaultPreset(0);
   let prevPreset = activePreset;
   let transFrame = transitionFrames;
+  let shotStartFrame = 0;
   for (let fi = 0; fi <= frame; fi += 1) {
     const preset = effectiveDefaultPreset(fi / fps);
     if (preset !== activePreset) {
       prevPreset = activePreset;
       activePreset = preset;
-      transFrame = 0;
+      transFrame = prevPreset !== 'wide' && preset !== 'wide' ? transitionFrames : 0;
+      shotStartFrame = fi;
     }
     if (transFrame < transitionFrames) {
       transFrame += 1;
@@ -135,8 +144,6 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
     activeSegment?.speaker === 'cucu'
       ? getActiveViseme(activeSegment.visemes, currentSec - activeSegment.startSec)
       : 'X';
-
-  const inputAt = buildSaungInputAt(segments);
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#1d1410', overflow: 'hidden' }}>
@@ -173,7 +180,7 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
           });
       })()}
 
-      {/* 4-Layer Parallax Saung Studio & Articulated Abah/Cucu SVG Stage */}
+      {/* 4-Layer Parallax Saung Studio & Illustrated Abah/Cucu Stage */}
       <div style={{ position: 'absolute', inset: 0 }}>
         <SaungStudioSvg
           frame={frame}
@@ -182,19 +189,10 @@ export const StudioPodcastScene: React.FC<SceneRenderProps> = ({
           cameraPreset={activePreset}
           prevCameraPreset={prevPreset}
           cameraTransitionProg={cameraTransitionProg}
-          abah={{
-            isSpeaking: activeSegment?.speaker === 'abah',
-            viseme: abahViseme,
-            emotion: activeSegment?.speaker === 'abah' ? activeSegment.emotion : 'warm',
-            gimmick: activeSegment?.speaker === 'abah' ? activeSegment.gimmick : undefined,
-          }}
-          cucu={{
-            isSpeaking: activeSegment?.speaker === 'cucu',
-            viseme: cucuViseme,
-            emotion: activeSegment?.speaker === 'cucu' ? activeSegment.emotion : 'warm',
-            gimmick: activeSegment?.speaker === 'cucu' ? activeSegment.gimmick : undefined,
-          }}
-          inputAt={inputAt}
+          abahViseme={abahViseme}
+          cucuViseme={cucuViseme}
+          segments={segments}
+          shotSec={(frame - shotStartFrame) / fps}
           idPrefix="studio"
         />
       </div>

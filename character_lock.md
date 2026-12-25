@@ -18,3 +18,8 @@ Dokumen ini mengunci karakter Abah dan Ujang (Cucu) agar konsisten di seluruh ep
 ## 3. Aturan Bahasa & Fonetik Wajib (Semua Speaker)
 - **Larangan Slang:** Istilah Gen-Z lebay seperti `literally` dan `jujurly` DILARANG di `tts_text` maupun `display_text`.
 - **Fonetik Resmi `tts_text`:** `QRIS` wajib ditulis **`kyuris`** dan `POVcast Motion` wajib ditulis **`pofkes mousyen`** di `tts_text` (di `display_text` tetap baku: `QRIS`, `POVcast Motion`), disertai aksen `é` (*téh*, *waé*, *éta*, *capé*) pada `tts_text`.
+
+## 4. Penampilan Terkunci (Ilustrasi)
+- **Abah:** 75 tahun, iket Sunda batik gelap bertepi emas dengan simpul samping, kacamata bulat, alis tebal & kumis putih, baju koko krem `#E8DCC4`, celana batik gelap, cangkir keramik cokelat. Menghadap kanan (3/4).
+- **Ujang:** awal 20-an, rambut hitam pendek sedikit berjambul, tanpa kacamata, kaos krem `#F1E6D0`, overshirt biru slate `#4C7C93`, celana gelap, cangkir krem. Menghadap kiri (3/4).
+- Pose baru dibuat dari gambar diam karakter yang sama (kanvas, posisi, dan ukuran sama), latar hijau `#00FF00`, lima jari, tanpa teks.
