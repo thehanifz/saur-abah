@@ -441,8 +441,8 @@ DRAMATIC_HOOK_EMOTIONS = {
     "laughing",
     "curious",
 }
-MAX_HOOK_TOTAL_SEC = 15.0
-MAX_HOOK_CLIP_SEC = 8.0
+MAX_HOOK_TOTAL_SEC = 20.0
+MAX_HOOK_CLIP_SEC = 10.0
 MIN_HOOK_CLIP_SEC = 1.5
 MAX_HOOK_CLIPS = 2
 HOOK_GAP_SEC = 1.0
@@ -467,7 +467,7 @@ def select_auto_hook_clips(
     """Pilih otomatis 1-2 baris dialog UTUH inti cerita untuk cold-open B&W.
 
     Tidak pernah memotong kalimat di tengah; menyediakan ruang jeda 1.0s antar-klip
-    dan 1.0s sebelum s01. Total durasi (termasuk jeda) dijamin <= 15.0s.
+    dan 1.0s sebelum s01. Total durasi (termasuk jeda) dijamin <= 20.0s.
     Aturan identik dengan `selectAutoHookClips` di `HookTeaserScene.tsx`.
     """
     scenes = list(getattr(manifest, "scenes", []) or [])
@@ -956,7 +956,7 @@ def main() -> None:
             }
         )
 
-    # Render otomatis cold-open teaser B&W (<= 10s, 1-2 klip inti cerita) sebelum s01.
+    # Render otomatis cold-open teaser B&W (<= 20s, 1-2 klip inti cerita) sebelum s01.
     should_render_hook = (not args.scene) or (args.scene == "hook")
     if should_render_hook:
         hook_clips_spec = select_auto_hook_clips(

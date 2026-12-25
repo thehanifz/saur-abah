@@ -106,10 +106,10 @@ def test_picks_two_whole_clips_chronologically_with_1s_pauses() -> None:
     assert abs(clips[0]["duration_sec"] - 7.15) < 0.01
     assert clips[1]["start_sec"] == 30.28
     assert abs(clips[1]["duration_sec"] - 5.71) < 0.01
-    # Termasuk jeda 1.0s antar-klip + 1.0s outro pad <= 15.0s.
+    # Termasuk jeda 1.0s antar-klip + 1.0s outro pad <= 20.0s.
     total = render_scenes.compute_hook_total_duration_sec(clips)
     assert abs(total - 14.86) < 0.01
-    assert total <= 15.0
+    assert total <= 20.0
     assert all(c["source_scene_id"] not in ("s01", "s04", "s05") for c in clips)
 
 

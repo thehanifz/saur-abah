@@ -11,8 +11,8 @@ const DRAMATIC_EMOTIONS = new Set([
   'curious',
 ]);
 
-export const MAX_HOOK_TOTAL_SEC = 15.0;
-const MAX_HOOK_CLIP_SEC = 8.0;
+export const MAX_HOOK_TOTAL_SEC = 20.0;
+const MAX_HOOK_CLIP_SEC = 10.0;
 const MIN_HOOK_CLIP_SEC = 1.5;
 const MAX_HOOK_CLIPS = 2;
 export const HOOK_GAP_SEC = 1.0;
@@ -29,7 +29,7 @@ interface HookCandidate {
 /**
  * Pilih otomatis 1–2 baris dialog UTUH inti cerita (climax/story) untuk cold-open B&W.
  * Tidak pernah memotong kalimat di tengah; menambahkan jeda 1.0s antar-klip dan 1.0s
- * sebelum masuk ke s01. Total durasi (termasuk jeda) dijamin <= 15.0 detik.
+ * sebelum masuk ke s01. Total durasi (termasuk jeda) dijamin <= 20.0 detik.
  */
 export function selectAutoHookClips(
   scenes: readonly SceneRenderProps[],
