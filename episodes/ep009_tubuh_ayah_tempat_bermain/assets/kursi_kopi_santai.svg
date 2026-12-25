@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <ellipse cx="200" cy="348" rx="140" ry="18" fill="#261B14" opacity="0.16"/>
+  <!-- Cozy armchair -->
+  <rect x="64" y="156" width="160" height="148" rx="28" fill="#4C7C93" stroke="#261B14" stroke-width="8"/>
+  <rect x="44" y="218" width="44" height="106" rx="18" fill="#3B6377" stroke="#261B14" stroke-width="7"/>
+  <rect x="200" y="218" width="44" height="106" rx="18" fill="#3B6377" stroke="#261B14" stroke-width="7"/>
+  <rect x="78" y="254" width="132" height="58" rx="18" fill="#E8DCC4" stroke="#261B14" stroke-width="7"/>
+  <!-- Coffee table -->
+  <rect x="256" y="274" width="96" height="18" rx="6" fill="#B27A45" stroke="#261B14" stroke-width="6"/>
+  <line x1="274" y1="292" x2="274" y2="340" stroke="#261B14" stroke-width="8" stroke-linecap="round"/>
+  <line x1="334" y1="292" x2="334" y2="340" stroke="#261B14" stroke-width="8" stroke-linecap="round"/>
+  <!-- Hot coffee cup -->
+  <path d="M276 218 L332 218 L326 274 L282 274 Z" fill="#F4ECDC" stroke="#261B14" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M332 230 Q350 230 350 246 Q350 262 328 262" fill="none" stroke="#261B14" stroke-width="6"/>
+  <!-- Steam -->
+  <path d="M294 204 Q286 184 298 166" fill="none" stroke="#993D22" stroke-width="5" stroke-linecap="round"/>
+  <path d="M316 204 Q308 184 320 166" fill="none" stroke="#E0914D" stroke-width="5" stroke-linecap="round"/>
+  <!-- Subtle relaxed music/zzz calm mark -->
+  <circle cx="144" cy="112" r="28" fill="#F4ECDC" stroke="#261B14" stroke-width="6"/>
+  <path d="M132 114 Q144 126 156 114" fill="none" stroke="#2C594D" stroke-width="5" stroke-linecap="round"/>
+</svg>

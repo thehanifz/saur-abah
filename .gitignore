@@ -1,6 +1,10 @@
 .env
 .venv/
-episodes/
+episodes/*
+!episodes/ep008_jebakan_niat_baik_short/
+!episodes/ep009_tubuh_ayah_tempat_bermain/
+episodes/**/*.mp4
+episodes/**/*.wav
 assets-shared/audio/*.wav
 remotion-studio/node_modules/
 remotion-studio/public/scene_media/

@@ -1,0 +1,795 @@
+{
+  "episode_id": "ep008_jebakan_niat_baik_short",
+  "title": "Terlalu Rajin Menolong Bisa Melumpuhkan — POVcast Motion Short",
+  "fps": 24,
+  "resolution": [1080, 1920],
+  "voice_profiles": {},
+  "assets_to_generate": [],
+  "scenes": [
+    {
+      "scene_id": "s01",
+      "type": "studio_podcast",
+      "scene_role": "hook",
+      "hook_source_scene_id": null,
+      "camera": "speaker_locked",
+      "camera_mode": "speaker_locked",
+      "bg_theme": "paper_warm",
+      "sfx_in": "whoosh_soft",
+      "visual_props": {
+        "studio_bg": "studio-saung-flat.jpg"
+      },
+      "beats": [],
+      "dialogues": [
+        {
+          "line_id": "d001",
+          "speaker": "cucu",
+          "tts_text": "[complaining, animated] Bah, aku baru bantuin temen beresin laporan kantor biar cepet kelar, kok malah dimarahin kurang ajar?!",
+          "display_text": "Bah, aku baru bantuin temen beresin laporan kantor biar cepet kelar, kok malah dimarahin kurang ajar?!",
+          "emotion": "complaining",
+          "gimmick": "explain",
+          "pause_after_ms": 250
+        },
+        {
+          "line_id": "d002",
+          "speaker": "abah",
+          "tts_text": "[playful, chuckling] Ya iyalah! [laughs] Cara paling halus melumpuhkan orang téh bukan memusuhinya, Jang... tapi terlalu rajin menolongnya!",
+          "display_text": "Ya iyalah! Cara paling halus melumpuhkan orang teh bukan memusuhinya, Jang... tapi terlalu rajin menolongnya!",
+          "emotion": "mischievous",
+          "gimmick": "explain",
+          "pause_after_ms": 250
+        },
+        {
+          "line_id": "d003",
+          "speaker": "cucu",
+          "tts_text": "[complaining, animated] Masa niat baik menolong bisa melumpuhkan sih, Bah?",
+          "display_text": "Masa niat baik menolong bisa melumpuhkan sih, Bah?",
+          "emotion": "complaining",
+          "gimmick": "explain",
+          "pause_after_ms": 300
+        }
+      ]
+    },
+    {
+      "scene_id": "s02",
+      "type": "motion_graphic",
+      "scene_role": "story",
+      "hook_source_scene_id": null,
+      "camera": "wide",
+      "camera_mode": "speaker_locked",
+      "bg_theme": "paper_warm",
+      "sfx_in": "paper_flip",
+      "visual_props": {},
+      "beats": [
+        {
+          "beat_id": "b01",
+          "line_id": "d004",
+          "start_sec": 0.0,
+          "end_sec": 4.65,
+          "transition": "paper_wipe",
+          "sfx": "notif_ping",
+          "kicker": "AWAL MULA DI KANTOR",
+          "headline": "Panik Ngerjain Laporan Pertama",
+          "highlight_word": "Panik",
+          "highlight_at_sec": 1.0,
+          "frame_style": "cutout",
+          "layout": "vox_collage",
+          "theme": "paper_warm",
+          "pip_speaker": true,
+          "sync_keyword": "panik",
+          "elements": [
+            {
+              "asset_id": "laporan_panik_rumus",
+              "x": 960,
+              "y": 540,
+              "scale": 1.0,
+              "enter_anim": "drop_spring",
+              "callout": "Macet Cari Rumus",
+              "secondary_motion": "tilt_idle"
+            }
+          ]
+        },
+        {
+          "beat_id": "b02",
+          "line_id": "d004",
+          "start_sec": 4.65,
+          "end_sec": 8.35,
+          "transition": "card_flip_slide",
+          "sfx": "card_snap",
+          "kicker": "AMBIL ALIH CEPAT",
+          "headline": "Lima Belas Menit Beres",
+          "highlight_word": "Menit",
+          "highlight_at_sec": 6.98,
+          "layout": "blueprint_callout",
+          "theme": "sunset_sepia",
+          "sync_keyword": "ambil alih",
+          "elements": [
+            {
+              "asset_id": "timer_15_menit",
+              "x": 960,
+              "y": 540,
+              "scale": 1.0,
+              "enter_anim": "pop_bounce",
+              "secondary_motion": "bob"
+            }
+          ],
+          "callouts": [
+            {
+              "label": "Diambil Alih",
+              "anchor_x": 850,
+              "anchor_y": 500,
+              "side": "left",
+              "appear_at_sec": 5.6
+            },
+            {
+              "label": "15 Menit Rapi",
+              "anchor_x": 1070,
+              "anchor_y": 560,
+              "side": "right",
+              "appear_at_sec": 6.95
+            }
+          ]
+        },
+        {
+          "beat_id": "b03",
+          "line_id": "d004",
+          "start_sec": 8.35,
+          "end_sec": 11.2,
+          "transition": "zoom_through",
+          "sfx": "sparkle_warm",
+          "kicker": "PUJIAN & TRAKTIRAN",
+          "headline": "Bos Muji Traktir Kopi",
+          "sub_label": "Kemenangan Semu",
+          "highlight_word": "Kopi",
+          "highlight_at_sec": 10.22,
+          "layout": "editorial_card",
+          "theme": "sage_nostalgia",
+          "sync_keyword": "bos",
+          "card_points": [
+            "Bos langsung memuji hasil rapi",
+            "Ditambah traktiran kopi gratis"
+          ],
+          "elements": [
+            {
+              "asset_id": "kopi_traktiran",
+              "x": 960,
+              "y": 540,
+              "scale": 1.0,
+              "enter_anim": "drop_spring",
+              "callout": "Terasa Jadi Pahlawan",
+              "secondary_motion": "steam"
+            }
+          ]
+        },
+        {
+          "beat_id": "b04",
+          "line_id": "d005",
+          "start_sec": 11.2,
+          "end_sec": 15.6,
+          "transition": "iris_ink",
+          "sfx": "brush_ink",
+          "kicker": "MINGGU DEPAN SAAT SAKIT",
+          "headline": "Giliran Sendiri Salah Total",
+          "highlight_word": "Salah",
+          "highlight_at_sec": 13.62,
+          "layout": "diagram_flow",
+          "theme": "dark_editorial",
+          "sync_keyword": "sakit",
+          "flow_nodes": [
+            {
+              "title": "Aku Sakit",
+              "subtitle": "Tidak bisa ikut bantu",
+              "appear_at_sec": 12.4
+            },
+            {
+              "title": "Salah Total",
+              "subtitle": "Laporan serupa berantakan",
+              "appear_at_sec": 13.6
+            }
+          ],
+          "action_fx": {
+            "type": "cross_out",
+            "sync_keyword": "salah",
+            "trigger_sec": 13.65,
+            "label": "SALAH TOTAL"
+          }
+        },
+        {
+          "beat_id": "b05",
+          "line_id": "d005",
+          "start_sec": 15.6,
+          "end_sec": 18.2,
+          "transition": "curtain_split",
+          "sfx": "stamp_thud",
+          "kicker": "BALIK MENYALAHKAN",
+          "headline": "Malah Aku Yang Disalahkan",
+          "highlight_word": "Malah",
+          "highlight_at_sec": 16.5,
+          "frame_style": "cutout",
+          "layout": "vox_collage",
+          "theme": "paper_warm",
+          "pip_speaker": true,
+          "sync_keyword": "terus",
+          "elements": [
+            {
+              "asset_id": "laporan_salah_total",
+              "x": 960,
+              "y": 540,
+              "scale": 1.0,
+              "enter_anim": "pop_bounce",
+              "callout": "Ketergantungan Terbongkar",
+              "secondary_motion": "tilt_idle"
+            }
+          ],
+          "stamp_badge": {
+            "text": "SALAH SASARAN!",
+            "appear_at_sec": 17.1
+          }
+        }
+      ],
+      "dialogues": [
+        {
+          "line_id": "d004",
+          "speaker": "cucu",
+          "tts_text": "[warm] Kemarin dia panik banget ngerjain laporan pertama. Kelamaan nunggu dia nyari rumus, ya langsung aku ambil alih! Lima belas menit beres rapi, bos muji, aku ditraktir kopi!",
+          "display_text": "Kemarin dia panik banget ngerjain laporan pertama. Kelamaan nunggu dia nyari rumus, ya langsung aku ambil alih! Lima belas menit beres rapi, bos muji, aku ditraktir kopi!",
+          "emotion": "warm",
+          "gimmick": "thumbs_up",
+          "pause_after_ms": 250
+        },
+        {
+          "line_id": "d005",
+          "speaker": "cucu",
+          "tts_text": "[complaining, animated] Eh pas minggu depan aku sakit, dia salah total bikin laporan serupa... terus malah nyalahin aku!",
+          "display_text": "Eh pas minggu depan aku sakit, dia salah total bikin laporan serupa... terus malah nyalahin aku!",
+          "emotion": "complaining",
+          "gimmick": "explain",
+          "pause_after_ms": 300
+        }
+      ]
+    },
+    {
+      "scene_id": "s03",
+      "type": "motion_graphic",
+      "scene_role": "story",
+      "hook_source_scene_id": null,
+      "camera": "wide",
+      "camera_mode": "speaker_locked",
+      "bg_theme": "sage_nostalgia",
+      "sfx_in": "pop_wood",
+      "visual_props": {},
+      "beats": [
+        {
+          "beat_id": "b01",
+          "line_id": "d006",
+          "start_sec": 0.0,
+          "end_sec": 3.4,
+          "transition": "paper_wipe",
+          "sfx": "stamp_thud",
+          "kicker": "NASIHAT ABAH",
+          "headline": "Itu Kemenangan Palsu",
+          "sub_label": "Abah — Saung",
+          "highlight_word": "Palsu",
+          "highlight_at_sec": 1.76,
+          "note": "Tah eta kemenangan palsu, Jang!",
+          "layout": "quote_highlight",
+          "theme": "dark_editorial",
+          "pip_speaker": true,
+          "sync_keyword": "kemenangan"
+        },
+        {
+          "beat_id": "b02",
+          "line_id": "d006",
+          "start_sec": 3.4,
+          "end_sec": 6.45,
+          "transition": "iris_ink",
+          "sfx": "pop_wood",
+          "kicker": "ANALOGI MASA KECIL",
+          "headline": "Belajar Sepeda Roda Dua",
+          "highlight_word": "Sepeda",
+          "highlight_at_sec": 5.5,
+          "layout": "blueprint_callout",
+          "theme": "sage_nostalgia",
+          "sync_keyword": "belajar",
+          "elements": [
+            {
+              "asset_id": "sepeda_roda_dua",
+              "x": 960,
+              "y": 540,
+              "scale": 1.0,
+              "enter_anim": "slide_in_left",
+              "secondary_motion": "bob"
+            }
+          ],
+          "callouts": [
+            {
+              "label": "Sadel Belakang",
+              "anchor_x": 850,
+              "anchor_y": 470,
+              "side": "left",
+              "appear_at_sec": 4.9
+            },
+            {
+              "label": "Dua Roda Seimbang",
+              "anchor_x": 1070,
+              "anchor_y": 590,
+              "side": "right",
+              "appear_at_sec": 5.6
+            }
+          ]
+        },
+        {
+          "beat_id": "b03",
+          "line_id": "d006",
+          "start_sec": 6.45,
+          "end_sec": 9.95,
+          "transition": "card_flip_slide",
+          "sfx": "card_snap",
+          "kicker": "TERLALU DILINDUNGI",
+          "headline": "Sadel Dipegangin Terus",
+          "highlight_word": "Dipegangin",
+          "highlight_at_sec": 7.8,
+          "frame_style": "cutout",
+          "layout": "vox_collage",
+          "theme": "paper_warm",
+          "sync_keyword": "sadelnya",
+          "elements": [
+            {
+              "asset_id": "tangan_pegang_sadel",
+              "x": 960,
+              "y": 540,
+              "scale": 1.0,
+              "enter_anim": "drop_spring",
+              "callout": "Tidak Pernah Dilepas",
+              "secondary_motion": "tilt_idle"
+            }
+          ],
+          "action_fx": {
+            "type": "draw_circle",
+            "sync_keyword": "dipegangin",
+            "trigger_sec": 7.85,
+            "label": "DIPEGANG TERUS"
+          }
+        },
+        {
+          "beat_id": "b04",
+          "line_id": "d006",
+          "start_sec": 9.95,
+          "end_sec": 12.6,
+          "transition": "curtain_split",
+          "sfx": "marker_cross",
+          "kicker": "EFEK BERANTAI",
+          "headline": "Sampai Gede Gak Bisa",
+          "highlight_word": "Gede",
+          "highlight_at_sec": 10.9,
+          "layout": "timeline_track",
+          "theme": "sunset_sepia",
+          "sync_keyword": "gede",
+          "milestones": [
+            {
+              "marker": "Awal",
+              "title": "Sadel Dipegang Terus",
+              "detail": "Tidak pernah dilepas"
+            },
+            {
+              "marker": "Proses",
+              "title": "Tak Pernah Jatuh",
+              "detail": "Refleks tidak terlatih"
+            },
+            {
+              "marker": "Hasil",
+              "title": "Sampai Gede Gak Bisa",
+              "detail": "Tetap bergantung",
+              "active": true
+            }
+          ]
+        },
+        {
+          "beat_id": "b05",
+          "line_id": "d007",
+          "start_sec": 12.6,
+          "end_sec": 15.1,
+          "transition": "zoom_through",
+          "kicker": "REAKSI UJANG",
+          "headline": "Iya Juga Sih Bah",
+          "layout": "studio_cutback",
+          "theme": "sage_nostalgia",
+          "cutback_speaker": "cucu"
+        },
+        {
+          "beat_id": "b06",
+          "line_id": "d007",
+          "start_sec": 15.1,
+          "end_sec": 18.1,
+          "transition": "paper_wipe",
+          "sfx": "pop_wood",
+          "kicker": "PROSES ALAMI",
+          "headline": "Rasa Oleng Melatih Badan",
+          "highlight_word": "Oleng",
+          "highlight_at_sec": 16.02,
+          "frame_style": "cutout",
+          "layout": "vox_collage",
+          "theme": "paper_warm",
+          "sync_keyword": "oleng",
+          "elements": [
+            {
+              "asset_id": "sepeda_oleng_seimbang",
+              "x": 960,
+              "y": 540,
+              "scale": 1.0,
+              "enter_anim": "drop_spring",
+              "callout": "Jatuh Dikit Itu Guru",
+              "secondary_motion": "bob"
+            }
+          ]
+        },
+        {
+          "beat_id": "b07",
+          "line_id": "d007",
+          "start_sec": 18.1,
+          "end_sec": 21.05,
+          "transition": "card_flip_slide",
+          "sfx": "sparkle_warm",
+          "kicker": "HASIL AKHIR",
+          "headline": "Refleks Badan Jadi Seimbang",
+          "sub_label": "Mandiri Sejati",
+          "highlight_word": "Seimbang",
+          "highlight_at_sec": 20.06,
+          "layout": "editorial_card",
+          "theme": "sage_nostalgia",
+          "pip_speaker": true,
+          "sync_keyword": "refleks",
+          "card_points": [
+            "Oleng melatih refleks keseimbangan",
+            "Akhirnya mampu melaju sendiri"
+          ],
+          "elements": [
+            {
+              "asset_id": "sepeda_roda_dua",
+              "x": 960,
+              "y": 540,
+              "scale": 0.95,
+              "enter_anim": "pop_bounce",
+              "callout": "Keseimbangan Terbentuk"
+            }
+          ]
+        }
+      ],
+      "dialogues": [
+        {
+          "line_id": "d006",
+          "speaker": "abah",
+          "tts_text": "[nostalgic, warm] Tah éta kemenangan palsu, Jang! Persis kayak anak kecil belajar naik sepeda roda dua... kalau sadelnya terus dipegangin orang tuanya enggak pernah dilepas, sampai gede ya enggak bakal bisa!",
+          "display_text": "Tah eta kemenangan palsu, Jang! Persis kayak anak kecil belajar naik sepeda roda dua... kalau sadelnya terus dipegangin orang tuanya enggak pernah dilepas, sampai gede ya enggak bakal bisa!",
+          "emotion": "nostalgic",
+          "gimmick": "explain",
+          "pause_after_ms": 250
+        },
+        {
+          "line_id": "d007",
+          "speaker": "cucu",
+          "tts_text": "[thoughtful] Iya juga sih, Bah... soalnya rasa oleng sama jatuh dikit pas belajar itulah yang ngelatih refleks badannya biar seimbang!",
+          "display_text": "Iya juga sih, Bah... soalnya rasa oleng sama jatuh dikit pas belajar itulah yang ngelatih refleks badannya biar seimbang!",
+          "emotion": "thoughtful",
+          "gimmick": "rest",
+          "pause_after_ms": 300
+        }
+      ]
+    },
+    {
+      "scene_id": "s04",
+      "type": "studio_podcast",
+      "scene_role": "story",
+      "hook_source_scene_id": null,
+      "camera": "speaker_locked",
+      "camera_mode": "speaker_locked",
+      "bg_theme": "paper_warm",
+      "sfx_in": "whoosh_soft",
+      "visual_props": {
+        "studio_bg": "studio-saung-flat.jpg"
+      },
+      "beats": [],
+      "dialogues": [
+        {
+          "line_id": "d008",
+          "speaker": "abah",
+          "tts_text": "[warm] Makanya paribasa Sunda bilang: ulah méré lauk, tapi béré pancingna! [laughs] Lauk téh artinya ikan, bukan lauk nasi rames, Jang!",
+          "display_text": "Makanya paribasa Sunda bilang: ulah mere lauk, tapi bere pancingna! Lauk teh artinya ikan, bukan lauk nasi rames, Jang!",
+          "emotion": "warm",
+          "gimmick": "sip_tea",
+          "pause_after_ms": 250
+        },
+        {
+          "line_id": "d009",
+          "speaker": "abah",
+          "tts_text": "[thoughtful, soft] Jujur aja: kemarin kamu ngambil alih kerjaan dia téh murni demi dia, atau karena kamu sendiri enggak sabar nunggu terus pengen cepet dipuji jadi penyelamat?",
+          "display_text": "Jujur aja: kemarin kamu ngambil alih kerjaan dia teh murni demi dia, atau karena kamu sendiri enggak sabar nunggu terus pengen cepet dipuji jadi penyelamat?",
+          "emotion": "reflective",
+          "gimmick": "explain",
+          "pause_after_ms": 250
+        },
+        {
+          "line_id": "d010",
+          "speaker": "cucu",
+          "tts_text": "[surprised] [gasps] Jleb banget, Bah! Aku sendiri yang enggak tahan ngelihat orang lain prosesnya lambat!",
+          "display_text": "Jleb banget, Bah! Aku sendiri yang enggak tahan ngelihat orang lain prosesnya lambat!",
+          "emotion": "surprised",
+          "gimmick": "explain",
+          "pause_after_ms": 300
+        }
+      ]
+    },
+    {
+      "scene_id": "s05",
+      "type": "motion_graphic",
+      "scene_role": "climax",
+      "hook_source_scene_id": null,
+      "camera": "wide",
+      "camera_mode": "speaker_locked",
+      "bg_theme": "dark_editorial",
+      "sfx_in": "card_snap",
+      "visual_props": {},
+      "beats": [
+        {
+          "beat_id": "b01",
+          "line_id": "d011",
+          "start_sec": 0.0,
+          "end_sec": 4.7,
+          "transition": "paper_wipe",
+          "sfx": "notif_ping",
+          "kicker": "POLA BERULANG",
+          "headline": "Jebakan Anak Hingga Tim",
+          "highlight_word": "Jebakan",
+          "highlight_at_sec": 0.25,
+          "frame_style": "cutout",
+          "layout": "vox_collage",
+          "theme": "dark_editorial",
+          "pip_speaker": true,
+          "sync_keyword": "jebakan",
+          "elements": [
+            {
+              "asset_id": "lingkup_anak_tim",
+              "x": 960,
+              "y": 540,
+              "scale": 1.0,
+              "enter_anim": "drop_spring",
+              "callout": "Anak • Pasangan • Tim",
+              "secondary_motion": "bob"
+            }
+          ]
+        },
+        {
+          "beat_id": "b02",
+          "line_id": "d011",
+          "start_sec": 4.7,
+          "end_sec": 8.3,
+          "transition": "curtain_split",
+          "sfx": "card_snap",
+          "kicker": "PRINSIP UTAMA",
+          "headline": "Darurat vs Ruang Tumbuh",
+          "highlight_word": "Darurat",
+          "highlight_at_sec": 6.8,
+          "layout": "split_contrast",
+          "theme": "paper_warm",
+          "sync_keyword": "bedain",
+          "contrast_left": {
+            "title": "Ruang Tumbuh",
+            "items": [
+              "Beri kesempatan mencoba",
+              "Salah kecil itu latihan"
+            ],
+            "asset_id": "jalan_datar_mandiri"
+          },
+          "contrast_right": {
+            "title": "Kondisi Darurat",
+            "items": [
+              "Risiko bahaya nyata",
+              "Wajib turun tangan cepat"
+            ],
+            "asset_id": "tepi_jurang_darurat"
+          }
+        },
+        {
+          "beat_id": "b03",
+          "line_id": "d011",
+          "start_sec": 8.3,
+          "end_sec": 12.5,
+          "transition": "zoom_through",
+          "sfx": "whoosh_soft",
+          "kicker": "ATURAN EMAS ABAH",
+          "headline": "Tolong Saat Ada Jurang",
+          "sub_label": "Jangan Gendong Terus",
+          "highlight_word": "Jurang",
+          "highlight_at_sec": 10.0,
+          "layout": "editorial_card",
+          "theme": "sunset_sepia",
+          "sync_keyword": "pegang",
+          "card_points": [
+            "Pegang tangan saat ada jurang",
+            "Jangan gendong di jalan datar"
+          ],
+          "elements": [
+            {
+              "asset_id": "tepi_jurang_darurat",
+              "x": 960,
+              "y": 540,
+              "scale": 1.0,
+              "enter_anim": "slide_in_right",
+              "callout": "Bantu di Jurang Saja"
+            }
+          ]
+        },
+        {
+          "beat_id": "b04",
+          "line_id": "d012",
+          "start_sec": 12.5,
+          "end_sec": 15.8,
+          "transition": "iris_ink",
+          "sfx": "pop_wood",
+          "kicker": "RANGKUMAN UJANG",
+          "headline": "Tiga Rem Anti Keceplosan",
+          "layout": "studio_cutback",
+          "theme": "dark_editorial",
+          "cutback_speaker": "cucu"
+        },
+        {
+          "beat_id": "b05",
+          "line_id": "d012",
+          "start_sec": 15.8,
+          "end_sec": 18.25,
+          "transition": "card_flip_slide",
+          "sfx": "scan_beep",
+          "kicker": "REM PERTAMA",
+          "headline": "Tahan Sepuluh Detik Dulu",
+          "highlight_word": "Detik",
+          "highlight_at_sec": 16.98,
+          "layout": "blueprint_callout",
+          "theme": "dark_editorial",
+          "sync_keyword": "tahan",
+          "elements": [
+            {
+              "asset_id": "rem_sepuluh_detik",
+              "x": 960,
+              "y": 540,
+              "scale": 1.0,
+              "enter_anim": "pop_bounce",
+              "secondary_motion": "bob"
+            }
+          ],
+          "callouts": [
+            {
+              "label": "Tahan 10 Detik",
+              "anchor_x": 900,
+              "anchor_y": 480,
+              "side": "left",
+              "appear_at_sec": 16.8
+            },
+            {
+              "label": "Cegah Refleks Ambil Alih",
+              "anchor_x": 1030,
+              "anchor_y": 590,
+              "side": "right",
+              "appear_at_sec": 17.35
+            }
+          ]
+        },
+        {
+          "beat_id": "b06",
+          "line_id": "d012",
+          "start_sec": 18.25,
+          "end_sec": 21.1,
+          "transition": "paper_wipe",
+          "sfx": "marker_swipe",
+          "kicker": "REM KEDUA",
+          "headline": "Tanya Macetnya Di Mana",
+          "sub_label": "Bukan Ambil Alih",
+          "highlight_word": "Macetnya",
+          "highlight_at_sec": 19.0,
+          "note": "Tanya 'macetnya di mana?', bukan langsung ambil alih.",
+          "layout": "quote_highlight",
+          "theme": "sage_nostalgia",
+          "pip_speaker": true,
+          "sync_keyword": "tanya"
+        },
+        {
+          "beat_id": "b07",
+          "line_id": "d012",
+          "start_sec": 21.1,
+          "end_sec": 24.55,
+          "transition": "curtain_split",
+          "sfx": "stamp_thud",
+          "kicker": "REM KETIGA",
+          "headline": "Biarkan Dia Tuntaskan Sendiri",
+          "highlight_word": "Tuntaskan",
+          "highlight_at_sec": 22.32,
+          "layout": "diagram_flow",
+          "theme": "paper_warm",
+          "sync_keyword": "biarkan",
+          "flow_nodes": [
+            {
+              "title": "Tahan 10 Detik",
+              "subtitle": "Cegah refleks ikut campur",
+              "appear_at_sec": 21.2
+            },
+            {
+              "title": "Tanya Macetnya",
+              "subtitle": "Arahkan tanpa merebut",
+              "appear_at_sec": 21.8
+            },
+            {
+              "title": "Tuntaskan Sendiri",
+              "subtitle": "Langkah akhir miliknya",
+              "appear_at_sec": 22.35
+            }
+          ],
+          "stamp_badge": {
+            "text": "MANDIRI!",
+            "appear_at_sec": 23.6
+          }
+        }
+      ],
+      "dialogues": [
+        {
+          "line_id": "d011",
+          "speaker": "abah",
+          "tts_text": "[warm] Jebakan ini sering kejadian ke anak, pasangan, sampai tim kerja. Jadi bedain kondisi darurat sama ruang tumbuh: pegang tangannya pas ada jurang, jangan digendong terus di jalan datar!",
+          "display_text": "Jebakan ini sering kejadian ke anak, pasangan, sampai tim kerja. Jadi bedain kondisi darurat sama ruang tumbuh: pegang tangannya pas ada jurang, jangan digendong terus di jalan datar!",
+          "emotion": "warm",
+          "gimmick": "explain",
+          "pause_after_ms": 250
+        },
+        {
+          "line_id": "d012",
+          "speaker": "cucu",
+          "tts_text": "[warm] Oke, berarti ada tiga rem biar enggak keceplosan: tahan sepuluh detik sebelum ikut campur, tanya 'macetnya di mana?' bukan ambil alih, lalu biarkan dia tuntaskan langkah terakhirnya sendiri.",
+          "display_text": "Oke, berarti ada tiga rem biar enggak keceplosan: tahan sepuluh detik sebelum ikut campur, tanya 'macetnya di mana?' bukan ambil alih, lalu biarkan dia tuntaskan langkah terakhirnya sendiri.",
+          "emotion": "warm",
+          "gimmick": "thumbs_up",
+          "pause_after_ms": 300
+        }
+      ]
+    },
+    {
+      "scene_id": "s06",
+      "type": "studio_podcast",
+      "scene_role": "closing",
+      "hook_source_scene_id": null,
+      "camera": "speaker_locked",
+      "camera_mode": "speaker_locked",
+      "bg_theme": "paper_warm",
+      "sfx_in": "whoosh_soft",
+      "visual_props": {
+        "studio_bg": "studio-saung-flat.jpg"
+      },
+      "beats": [],
+      "dialogues": [
+        {
+          "line_id": "d013",
+          "speaker": "cucu",
+          "tts_text": "[thoughtful, soft] [sighs] Besok aku minta maaf deh ke temenku, terus temenin dia belajar pelan-pelan. Kalian pernah keceplosan terlalu cepat nolong atau terlalu dimudahkan? Tulis di komentar ya!",
+          "display_text": "Besok aku minta maaf deh ke temenku, terus temenin dia belajar pelan-pelan. Kalian pernah keceplosan terlalu cepat nolong atau terlalu dimudahkan? Tulis di komentar ya!",
+          "emotion": "reflective",
+          "gimmick": "wave",
+          "pause_after_ms": 250
+        },
+        {
+          "line_id": "d014",
+          "speaker": "abah",
+          "tts_text": "[warm, closing] Sok ditunggu di komentar! Eh Jang, tolong kupasin ubi cilembu ini buat Abah dong biar Abah enggak capé!",
+          "display_text": "Sok ditunggu di komentar! Eh Jang, tolong kupasin ubi cilembu ini buat Abah dong biar Abah enggak cape!",
+          "emotion": "closing",
+          "gimmick": "sip_tea",
+          "pause_after_ms": 200
+        },
+        {
+          "line_id": "d015",
+          "speaker": "cucu",
+          "tts_text": "[playful, chuckling] Eits, katanya jangan curi perjuangan! [laughs] Aku retakin dikit aja ujungnya ya, sisanya Abah kupas sendiri biar tangannya tetep kuat!",
+          "display_text": "Eits, katanya jangan curi perjuangan! Aku retakin dikit aja ujungnya ya, sisanya Abah kupas sendiri biar tangannya tetep kuat!",
+          "emotion": "mischievous",
+          "gimmick": "thumbs_up",
+          "pause_after_ms": 300
+        }
+      ]
+    }
+  ]
+}

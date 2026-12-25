@@ -1,0 +1,4654 @@
+{
+  "episode_id": "ep009_tubuh_ayah_tempat_bermain",
+  "tts_engine": "gemini_tts_ai_studio",
+  "needs_rvc": false,
+  "timings_estimated": false,
+  "total_duration_sec": 384.51,
+  "scenes": {
+    "s01": {
+      "duration_sec": 42.89,
+      "lines": [
+        {
+          "line_id": "d001",
+          "speaker": "cucu",
+          "text": "Sore, Bah... angin di saung lagi sejuk pisan ya. Nih aku bawain teh jahe hangat sama koyo hangat buat Abah, biar pundaknya enak.",
+          "tts_text": "[warm] Sore, Bah... angin di saung lagi sejuk pisan ya. Nih aku bawain téh jahe hangat sama koyo hangat buat Abah, biar pundaknya enak.",
+          "display_text": "Sore, Bah... angin di saung lagi sejuk pisan ya. Nih aku bawain teh jahe hangat sama koyo hangat buat Abah, biar pundaknya enak.",
+          "emotion": "warm",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s01.wav",
+          "play_audio": true,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 8.58,
+          "pause_after_ms": 300,
+          "start_sec": 0.0,
+          "end_sec": 8.58,
+          "audio_offset_sec": 0.0,
+          "words": [
+            {
+              "word": "Hah,",
+              "startSec": 0.0,
+              "endSec": 0.58
+            },
+            {
+              "word": "sore,",
+              "startSec": 0.76,
+              "endSec": 1.12
+            },
+            {
+              "word": "mah.",
+              "startSec": 1.24,
+              "endSec": 1.4
+            },
+            {
+              "word": "Angin",
+              "startSec": 1.72,
+              "endSec": 2.32
+            },
+            {
+              "word": "di",
+              "startSec": 2.32,
+              "endSec": 2.42
+            },
+            {
+              "word": "Saung",
+              "startSec": 2.42,
+              "endSec": 2.64
+            },
+            {
+              "word": "lagi",
+              "startSec": 2.64,
+              "endSec": 2.82
+            },
+            {
+              "word": "sejuk",
+              "startSec": 2.82,
+              "endSec": 3.3
+            },
+            {
+              "word": "pisan,",
+              "startSec": 3.3,
+              "endSec": 3.74
+            },
+            {
+              "word": "yah.",
+              "startSec": 3.74,
+              "endSec": 3.92
+            },
+            {
+              "word": "Nih,",
+              "startSec": 4.02,
+              "endSec": 4.62
+            },
+            {
+              "word": "aku",
+              "startSec": 4.62,
+              "endSec": 4.9
+            },
+            {
+              "word": "bawain",
+              "startSec": 4.9,
+              "endSec": 5.2
+            },
+            {
+              "word": "teh",
+              "startSec": 5.2,
+              "endSec": 5.38
+            },
+            {
+              "word": "jahe",
+              "startSec": 5.38,
+              "endSec": 5.64
+            },
+            {
+              "word": "anget",
+              "startSec": 5.64,
+              "endSec": 6.02
+            },
+            {
+              "word": "sama",
+              "startSec": 6.02,
+              "endSec": 6.22
+            },
+            {
+              "word": "koyo",
+              "startSec": 6.22,
+              "endSec": 6.52
+            },
+            {
+              "word": "anget",
+              "startSec": 6.52,
+              "endSec": 6.82
+            },
+            {
+              "word": "buat",
+              "startSec": 6.82,
+              "endSec": 6.92
+            },
+            {
+              "word": "Abah",
+              "startSec": 6.92,
+              "endSec": 7.22
+            },
+            {
+              "word": "biar",
+              "startSec": 7.22,
+              "endSec": 7.52
+            },
+            {
+              "word": "pundaknya",
+              "startSec": 7.52,
+              "endSec": 7.9
+            },
+            {
+              "word": "enak.",
+              "startSec": 7.9,
+              "endSec": 8.16
+            }
+          ]
+        },
+        {
+          "line_id": "d002",
+          "speaker": "abah",
+          "text": "Alhamdulillah, nuhun pisan, Jang. Duduk atuh sini... emang paling nikmat sore-sore gini mah duduk tenang sambil nyeruput teh hangat. Rasanya kayak semua cape ikut nguap... eh tapi dari tadi senyum-senyum sendiri, ada apa geuning?",
+          "tts_text": "[warm] Alhamdulillah, nuhun pisan, Jang. Duduk atuh sini... emang paling nikmat sore-sore gini mah duduk tenang sambil nyeruput téh hangat. [playful, chuckling] Rasanya kayak semua capé ikut nguap... eh tapi dari tadi senyum-senyum sendiri, ada apa geuning?",
+          "display_text": "Alhamdulillah, nuhun pisan, Jang. Duduk atuh sini... emang paling nikmat sore-sore gini mah duduk tenang sambil nyeruput teh hangat. Rasanya kayak semua cape ikut nguap... eh tapi dari tadi senyum-senyum sendiri, ada apa geuning?",
+          "emotion": "warm",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s01.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 23.92,
+          "pause_after_ms": 350,
+          "start_sec": 8.58,
+          "end_sec": 32.5,
+          "audio_offset_sec": 8.58,
+          "words": [
+            {
+              "word": "Alhamdulillah,",
+              "startSec": 1.98,
+              "endSec": 2.58
+            },
+            {
+              "word": "nun",
+              "startSec": 2.58,
+              "endSec": 3.18
+            },
+            {
+              "word": "pisan,",
+              "startSec": 3.18,
+              "endSec": 4.14
+            },
+            {
+              "word": "Jang.",
+              "startSec": 4.14,
+              "endSec": 4.58
+            },
+            {
+              "word": "Duduk",
+              "startSec": 5.74,
+              "endSec": 6.34
+            },
+            {
+              "word": "atuh",
+              "startSec": 6.34,
+              "endSec": 6.5
+            },
+            {
+              "word": "sini.",
+              "startSec": 6.5,
+              "endSec": 6.78
+            },
+            {
+              "word": "Emang",
+              "startSec": 7.76,
+              "endSec": 8.36
+            },
+            {
+              "word": "paling",
+              "startSec": 8.36,
+              "endSec": 8.92
+            },
+            {
+              "word": "nikmat",
+              "startSec": 8.92,
+              "endSec": 9.54
+            },
+            {
+              "word": "sore",
+              "startSec": 9.54,
+              "endSec": 9.76
+            },
+            {
+              "word": "-sore",
+              "startSec": 9.76,
+              "endSec": 10.08
+            },
+            {
+              "word": "gini,",
+              "startSec": 10.08,
+              "endSec": 10.38
+            },
+            {
+              "word": "mah.",
+              "startSec": 10.42,
+              "endSec": 10.62
+            },
+            {
+              "word": "Duduk",
+              "startSec": 10.66,
+              "endSec": 11.18
+            },
+            {
+              "word": "tenang",
+              "startSec": 11.18,
+              "endSec": 11.8
+            },
+            {
+              "word": "sambil",
+              "startSec": 11.8,
+              "endSec": 12.6
+            },
+            {
+              "word": "nyurup",
+              "startSec": 12.6,
+              "endSec": 12.88
+            },
+            {
+              "word": "putih",
+              "startSec": 12.88,
+              "endSec": 13.2
+            },
+            {
+              "word": "anget.",
+              "startSec": 13.2,
+              "endSec": 13.7
+            },
+            {
+              "word": "Eh,",
+              "startSec": 14.74,
+              "endSec": 15.34
+            },
+            {
+              "word": "rasanya",
+              "startSec": 15.34,
+              "endSec": 15.94
+            },
+            {
+              "word": "kayak",
+              "startSec": 15.94,
+              "endSec": 16.22
+            },
+            {
+              "word": "semua",
+              "startSec": 16.22,
+              "endSec": 16.96
+            },
+            {
+              "word": "capek",
+              "startSec": 16.96,
+              "endSec": 17.98
+            },
+            {
+              "word": "ikut",
+              "startSec": 17.98,
+              "endSec": 18.44
+            },
+            {
+              "word": "nguap.",
+              "startSec": 18.44,
+              "endSec": 18.9
+            },
+            {
+              "word": "Eh,",
+              "startSec": 19.62,
+              "endSec": 20.18
+            },
+            {
+              "word": "tapi",
+              "startSec": 20.28,
+              "endSec": 20.68
+            },
+            {
+              "word": "dari",
+              "startSec": 20.68,
+              "endSec": 20.92
+            },
+            {
+              "word": "tadi",
+              "startSec": 20.92,
+              "endSec": 21.2
+            },
+            {
+              "word": "senyum",
+              "startSec": 21.2,
+              "endSec": 21.9
+            },
+            {
+              "word": "-senyum",
+              "startSec": 21.9,
+              "endSec": 22.18
+            },
+            {
+              "word": "sendiri,",
+              "startSec": 22.18,
+              "endSec": 22.38
+            },
+            {
+              "word": "ada",
+              "startSec": 22.52,
+              "endSec": 23.18
+            },
+            {
+              "word": "apa",
+              "startSec": 23.18,
+              "endSec": 23.5
+            },
+            {
+              "word": "gening?",
+              "startSec": 23.5,
+              "endSec": 23.9
+            }
+          ]
+        },
+        {
+          "line_id": "d003",
+          "speaker": "cucu",
+          "text": "Enggak apa-apa, Bah, adem aja rasanya di sini. Jadi inget kemarin sore mampir ke rumah sepupuku... suasana ruang tamunya jauh pisan dari tenang kayak saung ini!",
+          "tts_text": "[warm] [laughs] Enggak apa-apa, Bah, adem aja rasanya di sini. Jadi inget kemarin sore mampir ke rumah sepupuku... suasana ruang tamunya jauh pisan dari tenang kayak saung ini!",
+          "display_text": "Enggak apa-apa, Bah, adem aja rasanya di sini. Jadi inget kemarin sore mampir ke rumah sepupuku... suasana ruang tamunya jauh pisan dari tenang kayak saung ini!",
+          "emotion": "warm",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s01.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 10.39,
+          "pause_after_ms": 350,
+          "start_sec": 32.5,
+          "end_sec": 42.89,
+          "audio_offset_sec": 32.5,
+          "words": [
+            {
+              "word": "Gak",
+              "startSec": 1.46,
+              "endSec": 2.02
+            },
+            {
+              "word": "apa",
+              "startSec": 2.02,
+              "endSec": 2.12
+            },
+            {
+              "word": "-apa",
+              "startSec": 2.12,
+              "endSec": 2.34
+            },
+            {
+              "word": "bah,",
+              "startSec": 2.34,
+              "endSec": 2.48
+            },
+            {
+              "word": "adem",
+              "startSec": 2.66,
+              "endSec": 3.16
+            },
+            {
+              "word": "aja",
+              "startSec": 3.16,
+              "endSec": 3.32
+            },
+            {
+              "word": "rasanya",
+              "startSec": 3.32,
+              "endSec": 3.66
+            },
+            {
+              "word": "disini",
+              "startSec": 3.66,
+              "endSec": 4.0
+            },
+            {
+              "word": "Jadi",
+              "startSec": 4.0,
+              "endSec": 4.74
+            },
+            {
+              "word": "inget",
+              "startSec": 4.74,
+              "endSec": 5.06
+            },
+            {
+              "word": "kemarin",
+              "startSec": 5.06,
+              "endSec": 5.34
+            },
+            {
+              "word": "sore",
+              "startSec": 5.34,
+              "endSec": 5.5
+            },
+            {
+              "word": "mampir",
+              "startSec": 5.5,
+              "endSec": 5.86
+            },
+            {
+              "word": "ke",
+              "startSec": 5.86,
+              "endSec": 5.9
+            },
+            {
+              "word": "rumah",
+              "startSec": 5.9,
+              "endSec": 6.06
+            },
+            {
+              "word": "sepupuku,",
+              "startSec": 6.06,
+              "endSec": 6.56
+            },
+            {
+              "word": "suasana",
+              "startSec": 6.68,
+              "endSec": 7.3
+            },
+            {
+              "word": "ruang",
+              "startSec": 7.3,
+              "endSec": 7.54
+            },
+            {
+              "word": "tamunya",
+              "startSec": 7.54,
+              "endSec": 7.86
+            },
+            {
+              "word": "jauh",
+              "startSec": 7.86,
+              "endSec": 8.6
+            },
+            {
+              "word": "pisan",
+              "startSec": 8.6,
+              "endSec": 8.96
+            },
+            {
+              "word": "dari",
+              "startSec": 8.96,
+              "endSec": 9.14
+            },
+            {
+              "word": "tenang",
+              "startSec": 9.14,
+              "endSec": 9.5
+            },
+            {
+              "word": "kayak",
+              "startSec": 9.5,
+              "endSec": 9.68
+            },
+            {
+              "word": "sahung",
+              "startSec": 9.68,
+              "endSec": 10.02
+            },
+            {
+              "word": "ini",
+              "startSec": 10.02,
+              "endSec": 10.16
+            }
+          ]
+        }
+      ]
+    },
+    "s02": {
+      "duration_sec": 31.98,
+      "lines": [
+        {
+          "line_id": "d004",
+          "speaker": "cucu",
+          "text": "Bayangin aja, Bah! Pintu baru kebuka jam delapan malam, belum sempat lepas kaus kaki, anaknya langsung loncat ke perutnya kayak trampolin! Aku yang ngelihatnya aja ikut ngos-ngosan!",
+          "tts_text": "[complaining, animated] Bayangin aja, Bah! Pintu baru kebuka jam delapan malam, belum sempat lepas kaus kaki, anaknya langsung loncat ke perutnya kayak trampolin! [sighs] Aku yang ngelihatnya aja ikut ngos-ngosan!",
+          "display_text": "Bayangin aja, Bah! Pintu baru kebuka jam delapan malam, belum sempat lepas kaus kaki, anaknya langsung loncat ke perutnya kayak trampolin! Aku yang ngelihatnya aja ikut ngos-ngosan!",
+          "emotion": "complaining",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s02.wav",
+          "play_audio": true,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 10.8,
+          "pause_after_ms": 300,
+          "start_sec": 0.0,
+          "end_sec": 10.8,
+          "audio_offset_sec": 0.0,
+          "words": [
+            {
+              "word": "Bayangin",
+              "startSec": 0.0,
+              "endSec": 0.34
+            },
+            {
+              "word": "aja,",
+              "startSec": 0.34,
+              "endSec": 0.5
+            },
+            {
+              "word": "bah.",
+              "startSec": 0.58,
+              "endSec": 0.7
+            },
+            {
+              "word": "Pintu",
+              "startSec": 1.0,
+              "endSec": 1.6
+            },
+            {
+              "word": "baru",
+              "startSec": 1.6,
+              "endSec": 1.8
+            },
+            {
+              "word": "kebuka",
+              "startSec": 1.8,
+              "endSec": 2.2
+            },
+            {
+              "word": "jam",
+              "startSec": 2.2,
+              "endSec": 2.32
+            },
+            {
+              "word": "8",
+              "startSec": 2.32,
+              "endSec": 2.54
+            },
+            {
+              "word": "malam.",
+              "startSec": 2.54,
+              "endSec": 2.98
+            },
+            {
+              "word": "Belom",
+              "startSec": 3.18,
+              "endSec": 3.78
+            },
+            {
+              "word": "sempet",
+              "startSec": 3.78,
+              "endSec": 4.12
+            },
+            {
+              "word": "lepas",
+              "startSec": 4.12,
+              "endSec": 4.36
+            },
+            {
+              "word": "kaos",
+              "startSec": 4.36,
+              "endSec": 4.52
+            },
+            {
+              "word": "kaki,",
+              "startSec": 4.52,
+              "endSec": 4.88
+            },
+            {
+              "word": "anaknya",
+              "startSec": 4.92,
+              "endSec": 5.52
+            },
+            {
+              "word": "langsung",
+              "startSec": 5.52,
+              "endSec": 5.78
+            },
+            {
+              "word": "loncat",
+              "startSec": 5.78,
+              "endSec": 6.28
+            },
+            {
+              "word": "ke",
+              "startSec": 6.28,
+              "endSec": 6.42
+            },
+            {
+              "word": "perutnya",
+              "startSec": 6.42,
+              "endSec": 6.74
+            },
+            {
+              "word": "kayak",
+              "startSec": 6.74,
+              "endSec": 6.9
+            },
+            {
+              "word": "trampolin.",
+              "startSec": 6.9,
+              "endSec": 7.34
+            },
+            {
+              "word": "Aku",
+              "startSec": 8.02,
+              "endSec": 8.62
+            },
+            {
+              "word": "yang",
+              "startSec": 8.62,
+              "endSec": 9.04
+            },
+            {
+              "word": "ngeliatnya",
+              "startSec": 9.04,
+              "endSec": 9.5
+            },
+            {
+              "word": "aja",
+              "startSec": 9.5,
+              "endSec": 9.68
+            },
+            {
+              "word": "ikut",
+              "startSec": 9.68,
+              "endSec": 9.98
+            },
+            {
+              "word": "ngos",
+              "startSec": 9.98,
+              "endSec": 10.14
+            },
+            {
+              "word": "-ngosan.",
+              "startSec": 10.14,
+              "endSec": 10.52
+            }
+          ]
+        },
+        {
+          "line_id": "d005",
+          "speaker": "cucu",
+          "text": "Terus lanjut babak kedua: punggung jadi kuda-kudaan keliling ruang tamu, paha jadi perosotan, rambut dijambak buat tali rem, telinganya diputar-putar kayak setir mobil!",
+          "tts_text": "[warm] Terus lanjut babak kedua: punggung jadi kuda-kudaan keliling ruang tamu, paha jadi perosotan, rambut dijambak buat tali rem, telinganya diputar-putar kayak setir mobil!",
+          "display_text": "Terus lanjut babak kedua: punggung jadi kuda-kudaan keliling ruang tamu, paha jadi perosotan, rambut dijambak buat tali rem, telinganya diputar-putar kayak setir mobil!",
+          "emotion": "warm",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s02.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 10.78,
+          "pause_after_ms": 300,
+          "start_sec": 10.8,
+          "end_sec": 21.58,
+          "audio_offset_sec": 10.8,
+          "words": [
+            {
+              "word": "Terus",
+              "startSec": 0.28,
+              "endSec": 0.88
+            },
+            {
+              "word": "lanjut",
+              "startSec": 0.88,
+              "endSec": 1.5
+            },
+            {
+              "word": "babak",
+              "startSec": 1.5,
+              "endSec": 1.74
+            },
+            {
+              "word": "kedua.",
+              "startSec": 1.74,
+              "endSec": 2.02
+            },
+            {
+              "word": "Punggung",
+              "startSec": 2.42,
+              "endSec": 3.02
+            },
+            {
+              "word": "jadi",
+              "startSec": 3.02,
+              "endSec": 3.14
+            },
+            {
+              "word": "kuda",
+              "startSec": 3.14,
+              "endSec": 3.44
+            },
+            {
+              "word": "-kudaan",
+              "startSec": 3.44,
+              "endSec": 3.84
+            },
+            {
+              "word": "keliling",
+              "startSec": 3.84,
+              "endSec": 4.18
+            },
+            {
+              "word": "ruang",
+              "startSec": 4.18,
+              "endSec": 4.4
+            },
+            {
+              "word": "tamu,",
+              "startSec": 4.4,
+              "endSec": 4.74
+            },
+            {
+              "word": "paha",
+              "startSec": 4.76,
+              "endSec": 5.34
+            },
+            {
+              "word": "jadi",
+              "startSec": 5.34,
+              "endSec": 5.56
+            },
+            {
+              "word": "perosotan,",
+              "startSec": 5.56,
+              "endSec": 6.32
+            },
+            {
+              "word": "rambut",
+              "startSec": 6.38,
+              "endSec": 7.04
+            },
+            {
+              "word": "di",
+              "startSec": 7.04,
+              "endSec": 7.14
+            },
+            {
+              "word": "jambak",
+              "startSec": 7.14,
+              "endSec": 7.76
+            },
+            {
+              "word": "buat",
+              "startSec": 7.76,
+              "endSec": 7.88
+            },
+            {
+              "word": "tali",
+              "startSec": 7.88,
+              "endSec": 8.18
+            },
+            {
+              "word": "rem,",
+              "startSec": 8.18,
+              "endSec": 8.3
+            },
+            {
+              "word": "telinganya",
+              "startSec": 8.46,
+              "endSec": 9.1
+            },
+            {
+              "word": "diputer",
+              "startSec": 9.1,
+              "endSec": 9.5
+            },
+            {
+              "word": "-puter",
+              "startSec": 9.5,
+              "endSec": 9.82
+            },
+            {
+              "word": "kayak",
+              "startSec": 9.82,
+              "endSec": 9.98
+            },
+            {
+              "word": "setir",
+              "startSec": 9.98,
+              "endSec": 10.2
+            },
+            {
+              "word": "mobil.",
+              "startSec": 10.2,
+              "endSec": 10.36
+            }
+          ]
+        },
+        {
+          "line_id": "d006",
+          "speaker": "abah",
+          "text": "Lengkap pisan atuh eta mah, Jang! Bukan cuma taman bermain, tapi sudah jadi pasar malam berjalan tanpa tiket masuk!",
+          "tts_text": "[laughing] [laughs] Lengkap pisan atuh éta mah, Jang! Bukan cuma taman bermain, tapi sudah jadi pasar malam berjalan tanpa tiket masuk!",
+          "display_text": "Lengkap pisan atuh eta mah, Jang! Bukan cuma taman bermain, tapi sudah jadi pasar malam berjalan tanpa tiket masuk!",
+          "emotion": "laughing",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s02.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 10.4,
+          "pause_after_ms": 350,
+          "start_sec": 21.58,
+          "end_sec": 31.98,
+          "audio_offset_sec": 21.58,
+          "words": [
+            {
+              "word": "Lengkapisan",
+              "startSec": 2.1,
+              "endSec": 3.04
+            },
+            {
+              "word": "atuh",
+              "startSec": 3.04,
+              "endSec": 3.74
+            },
+            {
+              "word": "Itamajang",
+              "startSec": 3.74,
+              "endSec": 4.28
+            },
+            {
+              "word": "Bukan",
+              "startSec": 4.28,
+              "endSec": 5.28
+            },
+            {
+              "word": "cuma",
+              "startSec": 5.28,
+              "endSec": 5.44
+            },
+            {
+              "word": "taman",
+              "startSec": 5.44,
+              "endSec": 5.72
+            },
+            {
+              "word": "bermain",
+              "startSec": 5.72,
+              "endSec": 6.42
+            },
+            {
+              "word": "Tapi",
+              "startSec": 6.42,
+              "endSec": 7.14
+            },
+            {
+              "word": "sudah",
+              "startSec": 7.14,
+              "endSec": 7.38
+            },
+            {
+              "word": "jadi",
+              "startSec": 7.38,
+              "endSec": 7.58
+            },
+            {
+              "word": "pasar",
+              "startSec": 7.58,
+              "endSec": 7.84
+            },
+            {
+              "word": "malam",
+              "startSec": 7.84,
+              "endSec": 8.26
+            },
+            {
+              "word": "berjalan",
+              "startSec": 8.26,
+              "endSec": 8.78
+            },
+            {
+              "word": "tanpa",
+              "startSec": 8.78,
+              "endSec": 9.32
+            },
+            {
+              "word": "tiket",
+              "startSec": 9.32,
+              "endSec": 9.64
+            },
+            {
+              "word": "masuk",
+              "startSec": 9.64,
+              "endSec": 9.82
+            }
+          ]
+        }
+      ]
+    },
+    "s03": {
+      "duration_sec": 31.21,
+      "lines": [
+        {
+          "line_id": "d007",
+          "speaker": "cucu",
+          "text": "Nah kan! Menurut logikaku, kenapa enggak sekalian langganan arena main ber-AC di mal aja sih, Bah? Tinggal tap bayar pakai QRIS, matrasnya empuk, aman, bapaknya bisa duduk santai sambil ngopi!",
+          "tts_text": "[complaining, animated] Nah kan! Menurut logikaku, kenapa enggak sekalian langganan arena main ber-AC di mal aja sih, Bah? Tinggal tap bayar pakai kyuris, matrasnya empuk, aman, bapaknya bisa duduk santai sambil ngopi!",
+          "display_text": "Nah kan! Menurut logikaku, kenapa enggak sekalian langganan arena main ber-AC di mal aja sih, Bah? Tinggal tap bayar pakai QRIS, matrasnya empuk, aman, bapaknya bisa duduk santai sambil ngopi!",
+          "emotion": "complaining",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s03.wav",
+          "play_audio": true,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 11.78,
+          "pause_after_ms": 300,
+          "start_sec": 0.0,
+          "end_sec": 11.78,
+          "audio_offset_sec": 0.0,
+          "words": [
+            {
+              "word": "Nah,",
+              "startSec": 0.0,
+              "endSec": 0.16
+            },
+            {
+              "word": "kan,",
+              "startSec": 0.16,
+              "endSec": 0.52
+            },
+            {
+              "word": "menurut",
+              "startSec": 0.64,
+              "endSec": 1.58
+            },
+            {
+              "word": "logika",
+              "startSec": 1.58,
+              "endSec": 1.82
+            },
+            {
+              "word": "aku,",
+              "startSec": 1.82,
+              "endSec": 2.14
+            },
+            {
+              "word": "kenapa",
+              "startSec": 2.22,
+              "endSec": 2.8
+            },
+            {
+              "word": "gak",
+              "startSec": 2.8,
+              "endSec": 2.92
+            },
+            {
+              "word": "sekalian",
+              "startSec": 2.92,
+              "endSec": 3.32
+            },
+            {
+              "word": "langganan",
+              "startSec": 3.32,
+              "endSec": 3.68
+            },
+            {
+              "word": "area",
+              "startSec": 3.68,
+              "endSec": 3.86
+            },
+            {
+              "word": "namanya",
+              "startSec": 3.86,
+              "endSec": 4.16
+            },
+            {
+              "word": "ber",
+              "startSec": 4.16,
+              "endSec": 4.34
+            },
+            {
+              "word": "-AC",
+              "startSec": 4.34,
+              "endSec": 4.52
+            },
+            {
+              "word": "di",
+              "startSec": 4.52,
+              "endSec": 4.68
+            },
+            {
+              "word": "mall",
+              "startSec": 4.68,
+              "endSec": 4.88
+            },
+            {
+              "word": "aja",
+              "startSec": 4.88,
+              "endSec": 5.18
+            },
+            {
+              "word": "sih,",
+              "startSec": 5.18,
+              "endSec": 5.44
+            },
+            {
+              "word": "bah?",
+              "startSec": 5.46,
+              "endSec": 5.58
+            },
+            {
+              "word": "Tinggal,",
+              "startSec": 6.02,
+              "endSec": 6.5
+            },
+            {
+              "word": "teh,",
+              "startSec": 6.5,
+              "endSec": 6.64
+            },
+            {
+              "word": "bayar",
+              "startSec": 6.72,
+              "endSec": 7.1
+            },
+            {
+              "word": "pake",
+              "startSec": 7.1,
+              "endSec": 7.32
+            },
+            {
+              "word": "QRIS,",
+              "startSec": 7.32,
+              "endSec": 7.74
+            },
+            {
+              "word": "matrasnya",
+              "startSec": 7.92,
+              "endSec": 8.38
+            },
+            {
+              "word": "empuk,",
+              "startSec": 8.38,
+              "endSec": 8.94
+            },
+            {
+              "word": "aman,",
+              "startSec": 8.98,
+              "endSec": 9.36
+            },
+            {
+              "word": "bapaknya",
+              "startSec": 9.64,
+              "endSec": 10.22
+            },
+            {
+              "word": "bisa",
+              "startSec": 10.22,
+              "endSec": 10.36
+            },
+            {
+              "word": "duduk",
+              "startSec": 10.36,
+              "endSec": 10.66
+            },
+            {
+              "word": "santai",
+              "startSec": 10.66,
+              "endSec": 10.94
+            },
+            {
+              "word": "sambil",
+              "startSec": 10.94,
+              "endSec": 11.16
+            },
+            {
+              "word": "ngopi.",
+              "startSec": 11.16,
+              "endSec": 11.6
+            }
+          ]
+        },
+        {
+          "line_id": "d008",
+          "speaker": "cucu",
+          "text": "Di zaman serba praktis gini kan semua ada fasilitasnya, Bah. Ngapain juga badan yang udah cape pulang kerja harus jadi korban jungkat-jungkit?",
+          "tts_text": "[curious] Di zaman serba praktis gini kan semua ada fasilitasnya, Bah. Ngapain juga badan yang udah capé pulang kerja harus jadi korban jungkat-jungkit?",
+          "display_text": "Di zaman serba praktis gini kan semua ada fasilitasnya, Bah. Ngapain juga badan yang udah cape pulang kerja harus jadi korban jungkat-jungkit?",
+          "emotion": "curious",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s03.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 7.52,
+          "pause_after_ms": 300,
+          "start_sec": 11.78,
+          "end_sec": 19.3,
+          "audio_offset_sec": 11.78,
+          "words": [
+            {
+              "word": "Di",
+              "startSec": 0.18,
+              "endSec": 0.66
+            },
+            {
+              "word": "zaman",
+              "startSec": 0.66,
+              "endSec": 0.84
+            },
+            {
+              "word": "serba",
+              "startSec": 0.84,
+              "endSec": 1.08
+            },
+            {
+              "word": "praktis",
+              "startSec": 1.08,
+              "endSec": 1.46
+            },
+            {
+              "word": "gini",
+              "startSec": 1.46,
+              "endSec": 1.64
+            },
+            {
+              "word": "kan",
+              "startSec": 1.64,
+              "endSec": 1.74
+            },
+            {
+              "word": "semua",
+              "startSec": 1.74,
+              "endSec": 2.2
+            },
+            {
+              "word": "ada",
+              "startSec": 2.2,
+              "endSec": 2.4
+            },
+            {
+              "word": "fasilitasnya,",
+              "startSec": 2.4,
+              "endSec": 3.14
+            },
+            {
+              "word": "bah.",
+              "startSec": 3.22,
+              "endSec": 3.36
+            },
+            {
+              "word": "Ngapain",
+              "startSec": 3.62,
+              "endSec": 4.1
+            },
+            {
+              "word": "juga",
+              "startSec": 4.1,
+              "endSec": 4.26
+            },
+            {
+              "word": "badan",
+              "startSec": 4.26,
+              "endSec": 4.62
+            },
+            {
+              "word": "yang",
+              "startSec": 4.62,
+              "endSec": 4.68
+            },
+            {
+              "word": "udah",
+              "startSec": 4.68,
+              "endSec": 4.8
+            },
+            {
+              "word": "capek",
+              "startSec": 4.8,
+              "endSec": 5.18
+            },
+            {
+              "word": "pulang",
+              "startSec": 5.18,
+              "endSec": 5.4
+            },
+            {
+              "word": "kerja",
+              "startSec": 5.4,
+              "endSec": 5.68
+            },
+            {
+              "word": "harus",
+              "startSec": 5.68,
+              "endSec": 5.8
+            },
+            {
+              "word": "jadi",
+              "startSec": 5.8,
+              "endSec": 5.94
+            },
+            {
+              "word": "korban",
+              "startSec": 5.94,
+              "endSec": 6.26
+            },
+            {
+              "word": "jungkat",
+              "startSec": 6.26,
+              "endSec": 6.52
+            },
+            {
+              "word": "-jungkit?",
+              "startSec": 6.52,
+              "endSec": 7.1
+            }
+          ]
+        },
+        {
+          "line_id": "d009",
+          "speaker": "abah",
+          "text": "Ari mal mah bisa dicari di peta, Jang... tapi kehangatan punggung ayah teh enggak dijual pakai QRIS di kasir mana pun!",
+          "tts_text": "[playful, chuckling] Ari mal mah bisa dicari di peta, Jang... [laughs] tapi kehangatan punggung ayah téh enggak dijual pakai kyuris di kasir mana pun!",
+          "display_text": "Ari mal mah bisa dicari di peta, Jang... tapi kehangatan punggung ayah teh enggak dijual pakai QRIS di kasir mana pun!",
+          "emotion": "mischievous",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s03.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 11.91,
+          "pause_after_ms": 350,
+          "start_sec": 19.3,
+          "end_sec": 31.21,
+          "audio_offset_sec": 19.3,
+          "words": [
+            {
+              "word": "Arimal,",
+              "startSec": 1.98,
+              "endSec": 2.46
+            },
+            {
+              "word": "mah,",
+              "startSec": 2.66,
+              "endSec": 2.84
+            },
+            {
+              "word": "bisa",
+              "startSec": 2.88,
+              "endSec": 3.48
+            },
+            {
+              "word": "dicari",
+              "startSec": 3.48,
+              "endSec": 4.08
+            },
+            {
+              "word": "di",
+              "startSec": 4.08,
+              "endSec": 4.2
+            },
+            {
+              "word": "peta,",
+              "startSec": 4.2,
+              "endSec": 4.84
+            },
+            {
+              "word": "Jang.",
+              "startSec": 4.84,
+              "endSec": 5.1
+            },
+            {
+              "word": "Tapi",
+              "startSec": 5.1,
+              "endSec": 6.34
+            },
+            {
+              "word": "kehangatan",
+              "startSec": 6.34,
+              "endSec": 7.4
+            },
+            {
+              "word": "punggung",
+              "startSec": 7.4,
+              "endSec": 7.94
+            },
+            {
+              "word": "ayah",
+              "startSec": 7.94,
+              "endSec": 8.32
+            },
+            {
+              "word": "teh",
+              "startSec": 8.32,
+              "endSec": 8.48
+            },
+            {
+              "word": "gak",
+              "startSec": 8.48,
+              "endSec": 8.98
+            },
+            {
+              "word": "dijual",
+              "startSec": 8.98,
+              "endSec": 9.76
+            },
+            {
+              "word": "pakai",
+              "startSec": 9.76,
+              "endSec": 10.04
+            },
+            {
+              "word": "curies",
+              "startSec": 10.04,
+              "endSec": 10.76
+            },
+            {
+              "word": "di",
+              "startSec": 10.76,
+              "endSec": 10.88
+            },
+            {
+              "word": "kasir",
+              "startSec": 10.88,
+              "endSec": 11.18
+            },
+            {
+              "word": "manapun.",
+              "startSec": 11.18,
+              "endSec": 11.7
+            }
+          ]
+        }
+      ]
+    },
+    "s04": {
+      "duration_sec": 44.52,
+      "lines": [
+        {
+          "line_id": "d010",
+          "speaker": "abah",
+          "text": "Makanya paribasa Sunda bilang: melak cabe jadi cabe, melak bonteng jadi bonteng. Orang tua mah bukan cuma ngurus kebutuhan makan, tapi lagi nanam rasa aman di hati anaknya.",
+          "tts_text": "[warm] Makanya paribasa Sunda bilang: melak cabé jadi cabé, melak bonténg jadi bonténg. Orang tua mah bukan cuma ngurus kebutuhan makan, tapi lagi nanam rasa aman di hati anaknya.",
+          "display_text": "Makanya paribasa Sunda bilang: melak cabe jadi cabe, melak bonteng jadi bonteng. Orang tua mah bukan cuma ngurus kebutuhan makan, tapi lagi nanam rasa aman di hati anaknya.",
+          "emotion": "warm",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s04.wav",
+          "play_audio": true,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 17.44,
+          "pause_after_ms": 300,
+          "start_sec": 0.0,
+          "end_sec": 17.44,
+          "audio_offset_sec": 0.0,
+          "words": [
+            {
+              "word": "Makanya,",
+              "startSec": 0.0,
+              "endSec": 0.62
+            },
+            {
+              "word": "pari",
+              "startSec": 0.7,
+              "endSec": 1.5
+            },
+            {
+              "word": "basa",
+              "startSec": 1.5,
+              "endSec": 2.02
+            },
+            {
+              "word": "Sunda",
+              "startSec": 2.02,
+              "endSec": 2.4
+            },
+            {
+              "word": "bilang,",
+              "startSec": 2.4,
+              "endSec": 2.74
+            },
+            {
+              "word": "melak",
+              "startSec": 3.24,
+              "endSec": 4.14
+            },
+            {
+              "word": "cabai",
+              "startSec": 4.14,
+              "endSec": 4.72
+            },
+            {
+              "word": "jadi",
+              "startSec": 4.72,
+              "endSec": 5.18
+            },
+            {
+              "word": "cabai,",
+              "startSec": 5.18,
+              "endSec": 5.84
+            },
+            {
+              "word": "melak",
+              "startSec": 6.0,
+              "endSec": 6.72
+            },
+            {
+              "word": "bonteng",
+              "startSec": 6.72,
+              "endSec": 7.26
+            },
+            {
+              "word": "jadi",
+              "startSec": 7.26,
+              "endSec": 7.62
+            },
+            {
+              "word": "bonteng.",
+              "startSec": 7.62,
+              "endSec": 8.4
+            },
+            {
+              "word": "Orang",
+              "startSec": 9.2,
+              "endSec": 9.58
+            },
+            {
+              "word": "tua",
+              "startSec": 9.58,
+              "endSec": 9.84
+            },
+            {
+              "word": "mah",
+              "startSec": 9.84,
+              "endSec": 10.18
+            },
+            {
+              "word": "bukan",
+              "startSec": 10.18,
+              "endSec": 10.7
+            },
+            {
+              "word": "cuma",
+              "startSec": 10.7,
+              "endSec": 11.08
+            },
+            {
+              "word": "ngurus",
+              "startSec": 11.08,
+              "endSec": 11.64
+            },
+            {
+              "word": "kebutuhan",
+              "startSec": 11.64,
+              "endSec": 12.22
+            },
+            {
+              "word": "makan,",
+              "startSec": 12.22,
+              "endSec": 12.7
+            },
+            {
+              "word": "tapi",
+              "startSec": 12.8,
+              "endSec": 13.86
+            },
+            {
+              "word": "lagi",
+              "startSec": 13.86,
+              "endSec": 14.44
+            },
+            {
+              "word": "nanem",
+              "startSec": 14.44,
+              "endSec": 15.02
+            },
+            {
+              "word": "rasa",
+              "startSec": 15.02,
+              "endSec": 15.2
+            },
+            {
+              "word": "aman",
+              "startSec": 15.2,
+              "endSec": 15.84
+            },
+            {
+              "word": "di",
+              "startSec": 15.84,
+              "endSec": 16.24
+            },
+            {
+              "word": "hati",
+              "startSec": 16.24,
+              "endSec": 16.62
+            },
+            {
+              "word": "anaknya.",
+              "startSec": 16.62,
+              "endSec": 17.2
+            }
+          ]
+        },
+        {
+          "line_id": "d011",
+          "speaker": "cucu",
+          "text": "Bentar, Bah... cabe sama bonteng? Kok jadi kayak mau bikin rujak di kebun belakang sih? Hubungannya sama naik punggung ayah apa?",
+          "tts_text": "[curious] Bentar, Bah... cabé sama bonténg? Kok jadi kayak mau bikin rujak di kebun belakang sih? Hubungannya sama naik punggung ayah apa?",
+          "display_text": "Bentar, Bah... cabe sama bonteng? Kok jadi kayak mau bikin rujak di kebun belakang sih? Hubungannya sama naik punggung ayah apa?",
+          "emotion": "curious",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s04.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 7.5,
+          "pause_after_ms": 300,
+          "start_sec": 17.44,
+          "end_sec": 24.94,
+          "audio_offset_sec": 17.44,
+          "words": [
+            {
+              "word": "Bentar,",
+              "startSec": 0.24,
+              "endSec": 1.0
+            },
+            {
+              "word": "bah,",
+              "startSec": 1.0,
+              "endSec": 1.12
+            },
+            {
+              "word": "cabai",
+              "startSec": 1.18,
+              "endSec": 1.84
+            },
+            {
+              "word": "sama",
+              "startSec": 1.84,
+              "endSec": 1.98
+            },
+            {
+              "word": "bonteng",
+              "startSec": 1.98,
+              "endSec": 2.64
+            },
+            {
+              "word": "kok",
+              "startSec": 2.64,
+              "endSec": 3.0
+            },
+            {
+              "word": "jadi",
+              "startSec": 3.0,
+              "endSec": 3.26
+            },
+            {
+              "word": "kayak",
+              "startSec": 3.26,
+              "endSec": 3.4
+            },
+            {
+              "word": "mau",
+              "startSec": 3.4,
+              "endSec": 3.6
+            },
+            {
+              "word": "bikin",
+              "startSec": 3.6,
+              "endSec": 3.84
+            },
+            {
+              "word": "rujak",
+              "startSec": 3.84,
+              "endSec": 4.12
+            },
+            {
+              "word": "di",
+              "startSec": 4.12,
+              "endSec": 4.24
+            },
+            {
+              "word": "kebun",
+              "startSec": 4.24,
+              "endSec": 4.44
+            },
+            {
+              "word": "belakang",
+              "startSec": 4.44,
+              "endSec": 4.98
+            },
+            {
+              "word": "sih?",
+              "startSec": 4.98,
+              "endSec": 5.12
+            },
+            {
+              "word": "Hubungannya",
+              "startSec": 5.18,
+              "endSec": 5.92
+            },
+            {
+              "word": "sama",
+              "startSec": 5.92,
+              "endSec": 6.1
+            },
+            {
+              "word": "naik",
+              "startSec": 6.1,
+              "endSec": 6.38
+            },
+            {
+              "word": "punggung",
+              "startSec": 6.38,
+              "endSec": 6.66
+            },
+            {
+              "word": "ayah",
+              "startSec": 6.66,
+              "endSec": 6.92
+            },
+            {
+              "word": "apa?",
+              "startSec": 6.92,
+              "endSec": 7.08
+            }
+          ]
+        },
+        {
+          "line_id": "d012",
+          "speaker": "abah",
+          "text": "Lain ngajakin ngarujak, Jang! Artinya teh apa yang kita tanam, ya eta yang kita tuai nanti. Kalau dari kecil ayah rajin nanam tawa sama pelukan, pas gede anak enggak asing buat cerita dan pulang ke orang tuanya.",
+          "tts_text": "[laughing] [laughs] Lain ngajakin ngarujak, Jang! Artinya téh apa yang kita tanam, ya éta yang kita tuai nanti. Kalau dari kecil ayah rajin nanam tawa sama pelukan, pas gede anak enggak asing buat cerita dan pulang ke orang tuanya.",
+          "display_text": "Lain ngajakin ngarujak, Jang! Artinya teh apa yang kita tanam, ya eta yang kita tuai nanti. Kalau dari kecil ayah rajin nanam tawa sama pelukan, pas gede anak enggak asing buat cerita dan pulang ke orang tuanya.",
+          "emotion": "laughing",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s04.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 19.58,
+          "pause_after_ms": 350,
+          "start_sec": 24.94,
+          "end_sec": 44.52,
+          "audio_offset_sec": 24.94,
+          "words": [
+            {
+              "word": "Lain",
+              "startSec": 1.06,
+              "endSec": 1.9
+            },
+            {
+              "word": "ngajakin",
+              "startSec": 1.9,
+              "endSec": 2.42
+            },
+            {
+              "word": "ngaru",
+              "startSec": 2.42,
+              "endSec": 2.74
+            },
+            {
+              "word": "jakjang",
+              "startSec": 2.74,
+              "endSec": 3.32
+            },
+            {
+              "word": "Artinya",
+              "startSec": 3.32,
+              "endSec": 4.86
+            },
+            {
+              "word": "teh",
+              "startSec": 4.86,
+              "endSec": 5.16
+            },
+            {
+              "word": "apa",
+              "startSec": 5.16,
+              "endSec": 5.92
+            },
+            {
+              "word": "yang",
+              "startSec": 5.92,
+              "endSec": 6.24
+            },
+            {
+              "word": "kita",
+              "startSec": 6.24,
+              "endSec": 6.56
+            },
+            {
+              "word": "tanam",
+              "startSec": 6.56,
+              "endSec": 7.4
+            },
+            {
+              "word": "ya",
+              "startSec": 7.4,
+              "endSec": 7.68
+            },
+            {
+              "word": "etah",
+              "startSec": 7.68,
+              "endSec": 8.06
+            },
+            {
+              "word": "yang",
+              "startSec": 8.06,
+              "endSec": 8.3
+            },
+            {
+              "word": "kita",
+              "startSec": 8.3,
+              "endSec": 8.54
+            },
+            {
+              "word": "tuai",
+              "startSec": 8.54,
+              "endSec": 8.96
+            },
+            {
+              "word": "nanti",
+              "startSec": 8.96,
+              "endSec": 9.38
+            },
+            {
+              "word": "Kalau",
+              "startSec": 9.38,
+              "endSec": 10.24
+            },
+            {
+              "word": "dari",
+              "startSec": 10.24,
+              "endSec": 10.54
+            },
+            {
+              "word": "kecil",
+              "startSec": 10.54,
+              "endSec": 11.36
+            },
+            {
+              "word": "ayah",
+              "startSec": 11.36,
+              "endSec": 12.0
+            },
+            {
+              "word": "rajin",
+              "startSec": 12.0,
+              "endSec": 12.54
+            },
+            {
+              "word": "nanam",
+              "startSec": 12.54,
+              "endSec": 12.94
+            },
+            {
+              "word": "tawa",
+              "startSec": 12.94,
+              "endSec": 13.4
+            },
+            {
+              "word": "sama",
+              "startSec": 13.4,
+              "endSec": 13.56
+            },
+            {
+              "word": "pelukan",
+              "startSec": 13.56,
+              "endSec": 14.14
+            },
+            {
+              "word": "Pas",
+              "startSec": 14.14,
+              "endSec": 14.9
+            },
+            {
+              "word": "gede",
+              "startSec": 14.9,
+              "endSec": 15.4
+            },
+            {
+              "word": "anak",
+              "startSec": 15.4,
+              "endSec": 15.76
+            },
+            {
+              "word": "gak",
+              "startSec": 15.76,
+              "endSec": 16.02
+            },
+            {
+              "word": "asing",
+              "startSec": 16.02,
+              "endSec": 16.54
+            },
+            {
+              "word": "buat",
+              "startSec": 16.54,
+              "endSec": 16.72
+            },
+            {
+              "word": "cerita",
+              "startSec": 16.72,
+              "endSec": 17.38
+            },
+            {
+              "word": "dan",
+              "startSec": 17.38,
+              "endSec": 17.56
+            },
+            {
+              "word": "pulang",
+              "startSec": 17.56,
+              "endSec": 18.2
+            },
+            {
+              "word": "ke",
+              "startSec": 18.2,
+              "endSec": 18.3
+            },
+            {
+              "word": "orang",
+              "startSec": 18.3,
+              "endSec": 18.48
+            },
+            {
+              "word": "tuanya",
+              "startSec": 18.48,
+              "endSec": 18.94
+            }
+          ]
+        }
+      ]
+    },
+    "s05": {
+      "duration_sec": 44.75,
+      "lines": [
+        {
+          "line_id": "d013",
+          "speaker": "abah",
+          "text": "Tahun tujuh puluhan waktu Abah kecil, enggak ada mal ber-AC atau lantai busa warna-warni, Jang. Mainan pabrik juga jarang pisan... paling banter mobil-mobilan kulit jeruk Bali.",
+          "tts_text": "[nostalgic, warm] Tahun tujuh puluhan waktu Abah kecil, enggak ada mal ber-AC atau lantai busa warna-warni, Jang. Mainan pabrik juga jarang pisan... paling banter mobil-mobilan kulit jeruk Bali.",
+          "display_text": "Tahun tujuh puluhan waktu Abah kecil, enggak ada mal ber-AC atau lantai busa warna-warni, Jang. Mainan pabrik juga jarang pisan... paling banter mobil-mobilan kulit jeruk Bali.",
+          "emotion": "nostalgic",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s05.wav",
+          "play_audio": true,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 15.62,
+          "pause_after_ms": 300,
+          "start_sec": 0.0,
+          "end_sec": 15.62,
+          "audio_offset_sec": 0.0,
+          "words": [
+            {
+              "word": "Tahun",
+              "startSec": 0.0,
+              "endSec": 0.56
+            },
+            {
+              "word": "70",
+              "startSec": 0.56,
+              "endSec": 1.16
+            },
+            {
+              "word": "-an,",
+              "startSec": 1.16,
+              "endSec": 1.88
+            },
+            {
+              "word": "waktu",
+              "startSec": 2.06,
+              "endSec": 2.54
+            },
+            {
+              "word": "Abah",
+              "startSec": 2.54,
+              "endSec": 2.98
+            },
+            {
+              "word": "kecil,",
+              "startSec": 2.98,
+              "endSec": 3.58
+            },
+            {
+              "word": "nggak",
+              "startSec": 3.64,
+              "endSec": 4.82
+            },
+            {
+              "word": "ada",
+              "startSec": 4.82,
+              "endSec": 5.42
+            },
+            {
+              "word": "mal",
+              "startSec": 5.42,
+              "endSec": 6.12
+            },
+            {
+              "word": "ber",
+              "startSec": 6.12,
+              "endSec": 6.38
+            },
+            {
+              "word": "-AC",
+              "startSec": 6.38,
+              "endSec": 6.74
+            },
+            {
+              "word": "atau",
+              "startSec": 6.74,
+              "endSec": 7.26
+            },
+            {
+              "word": "lantai",
+              "startSec": 7.26,
+              "endSec": 7.86
+            },
+            {
+              "word": "busa",
+              "startSec": 7.86,
+              "endSec": 8.26
+            },
+            {
+              "word": "warna",
+              "startSec": 8.26,
+              "endSec": 8.62
+            },
+            {
+              "word": "-warni,",
+              "startSec": 8.62,
+              "endSec": 9.14
+            },
+            {
+              "word": "Jang.",
+              "startSec": 9.14,
+              "endSec": 9.38
+            },
+            {
+              "word": "Mainan",
+              "startSec": 10.18,
+              "endSec": 10.58
+            },
+            {
+              "word": "pabrik",
+              "startSec": 10.58,
+              "endSec": 11.02
+            },
+            {
+              "word": "juga",
+              "startSec": 11.02,
+              "endSec": 11.18
+            },
+            {
+              "word": "jarang",
+              "startSec": 11.18,
+              "endSec": 11.58
+            },
+            {
+              "word": "pisan,",
+              "startSec": 11.58,
+              "endSec": 11.98
+            },
+            {
+              "word": "paling",
+              "startSec": 12.16,
+              "endSec": 12.88
+            },
+            {
+              "word": "banter",
+              "startSec": 12.88,
+              "endSec": 13.38
+            },
+            {
+              "word": "mobil",
+              "startSec": 13.38,
+              "endSec": 13.88
+            },
+            {
+              "word": "-mobilan",
+              "startSec": 13.88,
+              "endSec": 14.38
+            },
+            {
+              "word": "kulit",
+              "startSec": 14.38,
+              "endSec": 14.72
+            },
+            {
+              "word": "jeruk",
+              "startSec": 14.72,
+              "endSec": 14.98
+            },
+            {
+              "word": "Bali.",
+              "startSec": 14.98,
+              "endSec": 15.2
+            }
+          ]
+        },
+        {
+          "line_id": "d014",
+          "speaker": "abah",
+          "text": "Bapak Abah pulang dari kebun sore-sore, bajunya masih bau keringat matahari. Tapi pas dia duduk di teras bambu, pundaknya teh langsung jadi menara paling tinggi di kampung! Naik ke atas sana rasanya kayak menang lihat dunia paling luas.",
+          "tts_text": "[nostalgic, warm] Bapak Abah pulang dari kebun sore-sore, bajunya masih bau keringat matahari. Tapi pas dia duduk di teras bambu, pundaknya téh langsung jadi menara paling tinggi di kampung! [short pause] Naik ke atas sana rasanya kayak menang lihat dunia paling luas.",
+          "display_text": "Bapak Abah pulang dari kebun sore-sore, bajunya masih bau keringat matahari. Tapi pas dia duduk di teras bambu, pundaknya teh langsung jadi menara paling tinggi di kampung! Naik ke atas sana rasanya kayak menang lihat dunia paling luas.",
+          "emotion": "nostalgic",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s05.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 20.3,
+          "pause_after_ms": 300,
+          "start_sec": 15.62,
+          "end_sec": 35.92,
+          "audio_offset_sec": 15.62,
+          "words": [
+            {
+              "word": "Bapak",
+              "startSec": 1.44,
+              "endSec": 1.84
+            },
+            {
+              "word": "Abah",
+              "startSec": 1.84,
+              "endSec": 2.16
+            },
+            {
+              "word": "pulang",
+              "startSec": 2.16,
+              "endSec": 2.46
+            },
+            {
+              "word": "dari",
+              "startSec": 2.46,
+              "endSec": 2.62
+            },
+            {
+              "word": "kebon",
+              "startSec": 2.62,
+              "endSec": 2.94
+            },
+            {
+              "word": "sore",
+              "startSec": 2.94,
+              "endSec": 3.14
+            },
+            {
+              "word": "-sore,",
+              "startSec": 3.14,
+              "endSec": 3.52
+            },
+            {
+              "word": "bajunya",
+              "startSec": 3.66,
+              "endSec": 4.66
+            },
+            {
+              "word": "masih",
+              "startSec": 4.66,
+              "endSec": 5.4
+            },
+            {
+              "word": "bau",
+              "startSec": 5.4,
+              "endSec": 5.8
+            },
+            {
+              "word": "keringat",
+              "startSec": 5.8,
+              "endSec": 6.12
+            },
+            {
+              "word": "matahari.",
+              "startSec": 6.12,
+              "endSec": 6.66
+            },
+            {
+              "word": "Tapi",
+              "startSec": 7.4,
+              "endSec": 7.8
+            },
+            {
+              "word": "pas",
+              "startSec": 7.8,
+              "endSec": 8.02
+            },
+            {
+              "word": "dia",
+              "startSec": 8.02,
+              "endSec": 8.28
+            },
+            {
+              "word": "duduk",
+              "startSec": 8.28,
+              "endSec": 8.82
+            },
+            {
+              "word": "di",
+              "startSec": 8.82,
+              "endSec": 8.94
+            },
+            {
+              "word": "teras",
+              "startSec": 8.94,
+              "endSec": 9.3
+            },
+            {
+              "word": "bambu,",
+              "startSec": 9.3,
+              "endSec": 9.84
+            },
+            {
+              "word": "pundaknya,",
+              "startSec": 9.92,
+              "endSec": 10.9
+            },
+            {
+              "word": "teh,",
+              "startSec": 10.94,
+              "endSec": 11.1
+            },
+            {
+              "word": "langsung",
+              "startSec": 11.14,
+              "endSec": 11.88
+            },
+            {
+              "word": "jadi",
+              "startSec": 11.88,
+              "endSec": 12.08
+            },
+            {
+              "word": "menara",
+              "startSec": 12.08,
+              "endSec": 12.54
+            },
+            {
+              "word": "paling",
+              "startSec": 12.54,
+              "endSec": 12.88
+            },
+            {
+              "word": "tinggi",
+              "startSec": 12.88,
+              "endSec": 13.46
+            },
+            {
+              "word": "di",
+              "startSec": 13.46,
+              "endSec": 13.58
+            },
+            {
+              "word": "kampung.",
+              "startSec": 13.58,
+              "endSec": 14.0
+            },
+            {
+              "word": "Naik",
+              "startSec": 15.04,
+              "endSec": 15.62
+            },
+            {
+              "word": "ke",
+              "startSec": 15.62,
+              "endSec": 15.74
+            },
+            {
+              "word": "atas",
+              "startSec": 15.74,
+              "endSec": 16.0
+            },
+            {
+              "word": "sana",
+              "startSec": 16.0,
+              "endSec": 16.22
+            },
+            {
+              "word": "rasanya",
+              "startSec": 16.22,
+              "endSec": 17.2
+            },
+            {
+              "word": "kayak",
+              "startSec": 17.2,
+              "endSec": 17.7
+            },
+            {
+              "word": "menang",
+              "startSec": 17.7,
+              "endSec": 18.44
+            },
+            {
+              "word": "Lihat",
+              "startSec": 18.44,
+              "endSec": 19.12
+            },
+            {
+              "word": "dunia",
+              "startSec": 19.12,
+              "endSec": 19.5
+            },
+            {
+              "word": "paling",
+              "startSec": 19.5,
+              "endSec": 19.72
+            },
+            {
+              "word": "luas",
+              "startSec": 19.72,
+              "endSec": 20.3
+            }
+          ]
+        },
+        {
+          "line_id": "d015",
+          "speaker": "cucu",
+          "text": "Wah... aku kebayang sih, Bah. Waktu kecil kalau digendong di pundak tuh memang rasanya kayak jadi raja lihat pawai tujuh belasan paling depan!",
+          "tts_text": "[thoughtful] Wah... aku kebayang sih, Bah. Waktu kecil kalau digéndong di pundak tuh memang rasanya kayak jadi raja lihat pawai tujuh belasan paling depan!",
+          "display_text": "Wah... aku kebayang sih, Bah. Waktu kecil kalau digendong di pundak tuh memang rasanya kayak jadi raja lihat pawai tujuh belasan paling depan!",
+          "emotion": "thoughtful",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s05.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 8.83,
+          "pause_after_ms": 350,
+          "start_sec": 35.92,
+          "end_sec": 44.75,
+          "audio_offset_sec": 35.92,
+          "words": [
+            {
+              "word": "Wah,",
+              "startSec": 0.0,
+              "endSec": 1.1
+            },
+            {
+              "word": "aku",
+              "startSec": 1.28,
+              "endSec": 2.32
+            },
+            {
+              "word": "kebayang",
+              "startSec": 2.32,
+              "endSec": 2.9
+            },
+            {
+              "word": "sih,",
+              "startSec": 2.9,
+              "endSec": 3.0
+            },
+            {
+              "word": "bah",
+              "startSec": 3.04,
+              "endSec": 3.16
+            },
+            {
+              "word": "Waktu",
+              "startSec": 3.16,
+              "endSec": 3.92
+            },
+            {
+              "word": "kecil",
+              "startSec": 3.92,
+              "endSec": 4.44
+            },
+            {
+              "word": "kalau",
+              "startSec": 4.44,
+              "endSec": 4.66
+            },
+            {
+              "word": "digendong",
+              "startSec": 4.66,
+              "endSec": 5.12
+            },
+            {
+              "word": "di",
+              "startSec": 5.12,
+              "endSec": 5.22
+            },
+            {
+              "word": "pundak",
+              "startSec": 5.22,
+              "endSec": 5.52
+            },
+            {
+              "word": "tuh",
+              "startSec": 5.52,
+              "endSec": 5.58
+            },
+            {
+              "word": "memang",
+              "startSec": 5.58,
+              "endSec": 5.72
+            },
+            {
+              "word": "rasanya",
+              "startSec": 5.72,
+              "endSec": 6.06
+            },
+            {
+              "word": "kayak",
+              "startSec": 6.06,
+              "endSec": 6.18
+            },
+            {
+              "word": "jadi",
+              "startSec": 6.18,
+              "endSec": 6.4
+            },
+            {
+              "word": "raja",
+              "startSec": 6.4,
+              "endSec": 6.86
+            },
+            {
+              "word": "Lihat",
+              "startSec": 6.86,
+              "endSec": 7.46
+            },
+            {
+              "word": "pawai",
+              "startSec": 7.46,
+              "endSec": 7.7
+            },
+            {
+              "word": "tujuh",
+              "startSec": 7.7,
+              "endSec": 7.9
+            },
+            {
+              "word": "belasan",
+              "startSec": 7.9,
+              "endSec": 8.18
+            },
+            {
+              "word": "paling",
+              "startSec": 8.18,
+              "endSec": 8.34
+            },
+            {
+              "word": "depan",
+              "startSec": 8.34,
+              "endSec": 8.72
+            }
+          ]
+        }
+      ]
+    },
+    "s06": {
+      "duration_sec": 32.54,
+      "lines": [
+        {
+          "line_id": "d016",
+          "speaker": "cucu",
+          "text": "Tapi ngomong-ngomong soal zaman sekarang, aku sering lihat di medsos dan di rumah sekitar: bapaknya pulang duduk di sofa sambil gulir layar hape, anaknya di sebelah pegang tablet masing-masing.",
+          "tts_text": "[curious] Tapi ngomong-ngomong soal zaman sekarang, aku sering lihat di medsos dan di rumah sekitar: bapaknya pulang duduk di sofa sambil gulir layar hape, anaknya di sebelah pegang tablet masing-masing.",
+          "display_text": "Tapi ngomong-ngomong soal zaman sekarang, aku sering lihat di medsos dan di rumah sekitar: bapaknya pulang duduk di sofa sambil gulir layar hape, anaknya di sebelah pegang tablet masing-masing.",
+          "emotion": "curious",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s06.wav",
+          "play_audio": true,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 10.16,
+          "pause_after_ms": 300,
+          "start_sec": 0.0,
+          "end_sec": 10.16,
+          "audio_offset_sec": 0.0,
+          "words": [
+            {
+              "word": "Tapi",
+              "startSec": 0.0,
+              "endSec": 0.1
+            },
+            {
+              "word": "ngomong",
+              "startSec": 0.1,
+              "endSec": 0.56
+            },
+            {
+              "word": "-ngomong",
+              "startSec": 0.56,
+              "endSec": 0.8
+            },
+            {
+              "word": "soal",
+              "startSec": 0.8,
+              "endSec": 1.06
+            },
+            {
+              "word": "jaman",
+              "startSec": 1.06,
+              "endSec": 1.28
+            },
+            {
+              "word": "sekarang,",
+              "startSec": 1.28,
+              "endSec": 1.52
+            },
+            {
+              "word": "aku",
+              "startSec": 1.8,
+              "endSec": 2.24
+            },
+            {
+              "word": "sering",
+              "startSec": 2.24,
+              "endSec": 2.56
+            },
+            {
+              "word": "liat",
+              "startSec": 2.56,
+              "endSec": 2.8
+            },
+            {
+              "word": "di",
+              "startSec": 2.8,
+              "endSec": 2.9
+            },
+            {
+              "word": "medsos",
+              "startSec": 2.9,
+              "endSec": 3.22
+            },
+            {
+              "word": "dan",
+              "startSec": 3.22,
+              "endSec": 3.5
+            },
+            {
+              "word": "di",
+              "startSec": 3.5,
+              "endSec": 3.68
+            },
+            {
+              "word": "rumah",
+              "startSec": 3.68,
+              "endSec": 3.86
+            },
+            {
+              "word": "sekitar",
+              "startSec": 3.86,
+              "endSec": 4.24
+            },
+            {
+              "word": "bapaknya",
+              "startSec": 4.24,
+              "endSec": 5.06
+            },
+            {
+              "word": "pulang",
+              "startSec": 5.06,
+              "endSec": 5.52
+            },
+            {
+              "word": "duduk",
+              "startSec": 5.52,
+              "endSec": 5.98
+            },
+            {
+              "word": "di",
+              "startSec": 5.98,
+              "endSec": 6.02
+            },
+            {
+              "word": "sofa",
+              "startSec": 6.02,
+              "endSec": 6.22
+            },
+            {
+              "word": "sambil",
+              "startSec": 6.22,
+              "endSec": 6.64
+            },
+            {
+              "word": "gulir",
+              "startSec": 6.64,
+              "endSec": 6.92
+            },
+            {
+              "word": "layar",
+              "startSec": 6.92,
+              "endSec": 7.12
+            },
+            {
+              "word": "HP,",
+              "startSec": 7.12,
+              "endSec": 7.36
+            },
+            {
+              "word": "anaknya",
+              "startSec": 7.5,
+              "endSec": 8.16
+            },
+            {
+              "word": "di",
+              "startSec": 8.16,
+              "endSec": 8.28
+            },
+            {
+              "word": "sebelah",
+              "startSec": 8.28,
+              "endSec": 8.6
+            },
+            {
+              "word": "pegang",
+              "startSec": 8.6,
+              "endSec": 8.96
+            },
+            {
+              "word": "tablet",
+              "startSec": 8.96,
+              "endSec": 9.16
+            },
+            {
+              "word": "masing",
+              "startSec": 9.16,
+              "endSec": 9.44
+            },
+            {
+              "word": "-masing.",
+              "startSec": 9.44,
+              "endSec": 9.74
+            }
+          ]
+        },
+        {
+          "line_id": "d017",
+          "speaker": "cucu",
+          "text": "Kelihatannya sih tenang enggak ada yang teriak-teriak atau loncat di perut... tapi ya sepi banget kayak ruang tunggu klinik!",
+          "tts_text": "[complaining, animated] [sighs] Kelihatannya sih tenang enggak ada yang teriak-teriak atau loncat di perut... tapi ya sepi banget kayak ruang tunggu klinik!",
+          "display_text": "Kelihatannya sih tenang enggak ada yang teriak-teriak atau loncat di perut... tapi ya sepi banget kayak ruang tunggu klinik!",
+          "emotion": "complaining",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s06.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 6.31,
+          "pause_after_ms": 300,
+          "start_sec": 10.16,
+          "end_sec": 16.47,
+          "audio_offset_sec": 10.16,
+          "words": [
+            {
+              "word": "Keliatannya",
+              "startSec": 0.08,
+              "endSec": 0.62
+            },
+            {
+              "word": "sih",
+              "startSec": 0.62,
+              "endSec": 0.74
+            },
+            {
+              "word": "tenang,",
+              "startSec": 0.74,
+              "endSec": 1.4
+            },
+            {
+              "word": "gak",
+              "startSec": 1.4,
+              "endSec": 1.58
+            },
+            {
+              "word": "ada",
+              "startSec": 1.58,
+              "endSec": 1.74
+            },
+            {
+              "word": "yang",
+              "startSec": 1.74,
+              "endSec": 1.82
+            },
+            {
+              "word": "teriak",
+              "startSec": 1.82,
+              "endSec": 2.06
+            },
+            {
+              "word": "-teriak",
+              "startSec": 2.06,
+              "endSec": 2.4
+            },
+            {
+              "word": "atau",
+              "startSec": 2.4,
+              "endSec": 2.54
+            },
+            {
+              "word": "loncat",
+              "startSec": 2.54,
+              "endSec": 2.82
+            },
+            {
+              "word": "di",
+              "startSec": 2.82,
+              "endSec": 2.96
+            },
+            {
+              "word": "perut,",
+              "startSec": 2.96,
+              "endSec": 3.26
+            },
+            {
+              "word": "tapi",
+              "startSec": 3.3,
+              "endSec": 3.76
+            },
+            {
+              "word": "ya",
+              "startSec": 3.76,
+              "endSec": 4.0
+            },
+            {
+              "word": "sepi",
+              "startSec": 4.0,
+              "endSec": 4.4
+            },
+            {
+              "word": "banget",
+              "startSec": 4.4,
+              "endSec": 4.66
+            },
+            {
+              "word": "kayak",
+              "startSec": 4.66,
+              "endSec": 5.14
+            },
+            {
+              "word": "ruang",
+              "startSec": 5.14,
+              "endSec": 5.42
+            },
+            {
+              "word": "tunggu",
+              "startSec": 5.42,
+              "endSec": 5.64
+            },
+            {
+              "word": "klinik.",
+              "startSec": 5.64,
+              "endSec": 5.96
+            }
+          ]
+        },
+        {
+          "line_id": "d018",
+          "speaker": "abah",
+          "text": "Tah eta bedanya, Jang. Satu atap belum tentu satu rasa... badan boleh bersebelahan di sofa, tapi kalau enggak ada sentuhan dan tawa bersama, hati anak teh tetap merasa jauh.",
+          "tts_text": "[thoughtful, soft] Tah éta bedanya, Jang. Satu atap belum tentu satu rasa... badan boleh bersebelahan di sofa, tapi kalau enggak ada sentuhan dan tawa bersama, hati anak téh tetap merasa jauh.",
+          "display_text": "Tah eta bedanya, Jang. Satu atap belum tentu satu rasa... badan boleh bersebelahan di sofa, tapi kalau enggak ada sentuhan dan tawa bersama, hati anak teh tetap merasa jauh.",
+          "emotion": "reflective",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s06.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 16.07,
+          "pause_after_ms": 350,
+          "start_sec": 16.47,
+          "end_sec": 32.54,
+          "audio_offset_sec": 16.47,
+          "words": [
+            {
+              "word": "Tah,",
+              "startSec": 0.35,
+              "endSec": 0.71
+            },
+            {
+              "word": "etah",
+              "startSec": 0.71,
+              "endSec": 1.71
+            },
+            {
+              "word": "bedanya,",
+              "startSec": 1.71,
+              "endSec": 2.39
+            },
+            {
+              "word": "Jang.",
+              "startSec": 2.49,
+              "endSec": 2.77
+            },
+            {
+              "word": "Satu",
+              "startSec": 3.39,
+              "endSec": 4.11
+            },
+            {
+              "word": "atap",
+              "startSec": 4.11,
+              "endSec": 4.59
+            },
+            {
+              "word": "belum",
+              "startSec": 4.59,
+              "endSec": 4.89
+            },
+            {
+              "word": "tentu",
+              "startSec": 4.89,
+              "endSec": 5.35
+            },
+            {
+              "word": "satu",
+              "startSec": 5.35,
+              "endSec": 5.51
+            },
+            {
+              "word": "rasa.",
+              "startSec": 5.51,
+              "endSec": 5.91
+            },
+            {
+              "word": "Badan",
+              "startSec": 7.11,
+              "endSec": 7.83
+            },
+            {
+              "word": "boleh",
+              "startSec": 7.83,
+              "endSec": 8.11
+            },
+            {
+              "word": "bersebelahan",
+              "startSec": 8.11,
+              "endSec": 8.95
+            },
+            {
+              "word": "di",
+              "startSec": 8.95,
+              "endSec": 9.21
+            },
+            {
+              "word": "sofa,",
+              "startSec": 9.21,
+              "endSec": 9.51
+            },
+            {
+              "word": "tapi",
+              "startSec": 10.07,
+              "endSec": 10.43
+            },
+            {
+              "word": "kalau",
+              "startSec": 10.43,
+              "endSec": 10.73
+            },
+            {
+              "word": "nggak",
+              "startSec": 10.73,
+              "endSec": 10.95
+            },
+            {
+              "word": "ada",
+              "startSec": 10.95,
+              "endSec": 11.17
+            },
+            {
+              "word": "sentuhan",
+              "startSec": 11.17,
+              "endSec": 11.75
+            },
+            {
+              "word": "dan",
+              "startSec": 11.75,
+              "endSec": 12.11
+            },
+            {
+              "word": "tawa",
+              "startSec": 12.11,
+              "endSec": 12.47
+            },
+            {
+              "word": "bersama,",
+              "startSec": 12.47,
+              "endSec": 13.05
+            },
+            {
+              "word": "hati",
+              "startSec": 13.57,
+              "endSec": 13.93
+            },
+            {
+              "word": "anak",
+              "startSec": 13.93,
+              "endSec": 14.07
+            },
+            {
+              "word": "teh",
+              "startSec": 14.07,
+              "endSec": 14.33
+            },
+            {
+              "word": "tetap",
+              "startSec": 14.33,
+              "endSec": 14.85
+            },
+            {
+              "word": "merasa",
+              "startSec": 14.85,
+              "endSec": 15.31
+            },
+            {
+              "word": "jauh.",
+              "startSec": 15.31,
+              "endSec": 15.87
+            }
+          ]
+        }
+      ]
+    },
+    "s07": {
+      "duration_sec": 38.55,
+      "lines": [
+        {
+          "line_id": "d019",
+          "speaker": "cucu",
+          "text": "Tapi aku masih bela sepupuku dikit deh, Bah! Manusia kan punya batas. Kalau punggung udah encok banget habis lembur, masa dipaksa jadi perosotan juga tiap malam?",
+          "tts_text": "[complaining, animated] Tapi aku masih bela sepupuku dikit deh, Bah! Manusia kan punya batas. Kalau punggung udah encok banget habis lembur, masa dipaksa jadi perosotan juga tiap malam?",
+          "display_text": "Tapi aku masih bela sepupuku dikit deh, Bah! Manusia kan punya batas. Kalau punggung udah encok banget habis lembur, masa dipaksa jadi perosotan juga tiap malam?",
+          "emotion": "complaining",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s07.wav",
+          "play_audio": true,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 8.28,
+          "pause_after_ms": 300,
+          "start_sec": 0.0,
+          "end_sec": 8.28,
+          "audio_offset_sec": 0.0,
+          "words": [
+            {
+              "word": "Tapi",
+              "startSec": 0.0,
+              "endSec": 0.1
+            },
+            {
+              "word": "aku",
+              "startSec": 0.1,
+              "endSec": 0.2
+            },
+            {
+              "word": "masih",
+              "startSec": 0.2,
+              "endSec": 0.42
+            },
+            {
+              "word": "belas",
+              "startSec": 0.42,
+              "endSec": 0.72
+            },
+            {
+              "word": "pupuku",
+              "startSec": 0.72,
+              "endSec": 1.02
+            },
+            {
+              "word": "dikit",
+              "startSec": 1.02,
+              "endSec": 1.36
+            },
+            {
+              "word": "deh,",
+              "startSec": 1.36,
+              "endSec": 1.48
+            },
+            {
+              "word": "bah.",
+              "startSec": 1.48,
+              "endSec": 1.6
+            },
+            {
+              "word": "Manusia",
+              "startSec": 1.7,
+              "endSec": 2.42
+            },
+            {
+              "word": "kan",
+              "startSec": 2.42,
+              "endSec": 2.54
+            },
+            {
+              "word": "punya",
+              "startSec": 2.54,
+              "endSec": 2.72
+            },
+            {
+              "word": "batas,",
+              "startSec": 2.72,
+              "endSec": 3.26
+            },
+            {
+              "word": "kalau",
+              "startSec": 3.3,
+              "endSec": 3.8
+            },
+            {
+              "word": "punggung",
+              "startSec": 3.8,
+              "endSec": 4.24
+            },
+            {
+              "word": "udah",
+              "startSec": 4.24,
+              "endSec": 4.38
+            },
+            {
+              "word": "ncok",
+              "startSec": 4.38,
+              "endSec": 4.82
+            },
+            {
+              "word": "banget",
+              "startSec": 4.82,
+              "endSec": 5.02
+            },
+            {
+              "word": "abis",
+              "startSec": 5.02,
+              "endSec": 5.32
+            },
+            {
+              "word": "lembur,",
+              "startSec": 5.32,
+              "endSec": 5.7
+            },
+            {
+              "word": "masa",
+              "startSec": 5.72,
+              "endSec": 6.16
+            },
+            {
+              "word": "dipaksa",
+              "startSec": 6.16,
+              "endSec": 6.58
+            },
+            {
+              "word": "jadi",
+              "startSec": 6.58,
+              "endSec": 6.7
+            },
+            {
+              "word": "perosotan",
+              "startSec": 6.7,
+              "endSec": 7.2
+            },
+            {
+              "word": "juga",
+              "startSec": 7.2,
+              "endSec": 7.44
+            },
+            {
+              "word": "tiap",
+              "startSec": 7.44,
+              "endSec": 7.86
+            },
+            {
+              "word": "malem?",
+              "startSec": 7.86,
+              "endSec": 8.2
+            }
+          ]
+        },
+        {
+          "line_id": "d020",
+          "speaker": "abah",
+          "text": "Ya jangan kayak kuda delman yang enggak dikasih minum atuh, Jang! Kalau lagi demam atau pinggang beneran sakit mah, bilang aja baik-baik... ganti main tebak-tebakan atau baca cerita sambil rebahan.",
+          "tts_text": "[playful, chuckling] Ya jangan kayak kuda delman yang enggak dikasih minum atuh, Jang! [laughs] Kalau lagi demam atau pinggang beneran sakit mah, bilang aja baik-baik... ganti main tebak-tebakan atau baca cerita sambil rebahan.",
+          "display_text": "Ya jangan kayak kuda delman yang enggak dikasih minum atuh, Jang! Kalau lagi demam atau pinggang beneran sakit mah, bilang aja baik-baik... ganti main tebak-tebakan atau baca cerita sambil rebahan.",
+          "emotion": "mischievous",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s07.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 17.2,
+          "pause_after_ms": 300,
+          "start_sec": 8.28,
+          "end_sec": 25.48,
+          "audio_offset_sec": 8.28,
+          "words": [
+            {
+              "word": "Ya,",
+              "startSec": 0.64,
+              "endSec": 1.0
+            },
+            {
+              "word": "jangan",
+              "startSec": 1.16,
+              "endSec": 1.8
+            },
+            {
+              "word": "kayak",
+              "startSec": 1.8,
+              "endSec": 2.16
+            },
+            {
+              "word": "kuda",
+              "startSec": 2.16,
+              "endSec": 2.62
+            },
+            {
+              "word": "Delman",
+              "startSec": 2.62,
+              "endSec": 2.96
+            },
+            {
+              "word": "yang",
+              "startSec": 2.96,
+              "endSec": 3.22
+            },
+            {
+              "word": "gak",
+              "startSec": 3.22,
+              "endSec": 3.4
+            },
+            {
+              "word": "dikasih",
+              "startSec": 3.4,
+              "endSec": 3.76
+            },
+            {
+              "word": "minum,",
+              "startSec": 3.76,
+              "endSec": 4.32
+            },
+            {
+              "word": "atuh,",
+              "startSec": 4.32,
+              "endSec": 4.6
+            },
+            {
+              "word": "Jang.",
+              "startSec": 4.6,
+              "endSec": 4.9
+            },
+            {
+              "word": "Kalau",
+              "startSec": 6.54,
+              "endSec": 6.9
+            },
+            {
+              "word": "lagi",
+              "startSec": 6.9,
+              "endSec": 7.3
+            },
+            {
+              "word": "demam",
+              "startSec": 7.3,
+              "endSec": 8.02
+            },
+            {
+              "word": "atau",
+              "startSec": 8.02,
+              "endSec": 8.4
+            },
+            {
+              "word": "pinggang",
+              "startSec": 8.4,
+              "endSec": 8.94
+            },
+            {
+              "word": "beneran",
+              "startSec": 8.94,
+              "endSec": 9.4
+            },
+            {
+              "word": "sakit,",
+              "startSec": 9.4,
+              "endSec": 9.84
+            },
+            {
+              "word": "mah,",
+              "startSec": 9.84,
+              "endSec": 10.0
+            },
+            {
+              "word": "bilang",
+              "startSec": 10.06,
+              "endSec": 10.7
+            },
+            {
+              "word": "aja",
+              "startSec": 10.7,
+              "endSec": 10.86
+            },
+            {
+              "word": "baik",
+              "startSec": 10.86,
+              "endSec": 11.12
+            },
+            {
+              "word": "-baik.",
+              "startSec": 11.12,
+              "endSec": 11.52
+            },
+            {
+              "word": "Ganti",
+              "startSec": 11.96,
+              "endSec": 12.68
+            },
+            {
+              "word": "main",
+              "startSec": 12.68,
+              "endSec": 13.28
+            },
+            {
+              "word": "tebak",
+              "startSec": 13.28,
+              "endSec": 13.66
+            },
+            {
+              "word": "-tebakan",
+              "startSec": 13.66,
+              "endSec": 14.1
+            },
+            {
+              "word": "atau",
+              "startSec": 14.1,
+              "endSec": 14.92
+            },
+            {
+              "word": "baca",
+              "startSec": 14.92,
+              "endSec": 15.58
+            },
+            {
+              "word": "cerita",
+              "startSec": 15.58,
+              "endSec": 16.12
+            },
+            {
+              "word": "sambil",
+              "startSec": 16.12,
+              "endSec": 16.44
+            },
+            {
+              "word": "rebahan.",
+              "startSec": 16.44,
+              "endSec": 16.78
+            }
+          ]
+        },
+        {
+          "line_id": "d021",
+          "speaker": "abah",
+          "text": "Kuncinya bukan seberapa akrobat ayah bisa jungkir balik, tapi seberapa sering ayah bilang: ayo sini dekat ayah... jangan sampai anak selalu dengar kata nanti dulu.",
+          "tts_text": "[warm] Kuncinya bukan seberapa akrobat ayah bisa jungkir balik, tapi seberapa sering ayah bilang: ayo sini dekat ayah... jangan sampai anak selalu dengar kata nanti dulu.",
+          "display_text": "Kuncinya bukan seberapa akrobat ayah bisa jungkir balik, tapi seberapa sering ayah bilang: ayo sini dekat ayah... jangan sampai anak selalu dengar kata nanti dulu.",
+          "emotion": "warm",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s07.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 13.07,
+          "pause_after_ms": 350,
+          "start_sec": 25.48,
+          "end_sec": 38.55,
+          "audio_offset_sec": 25.48,
+          "words": [
+            {
+              "word": "Kuncinya",
+              "startSec": 0.72,
+              "endSec": 1.44
+            },
+            {
+              "word": "bukan",
+              "startSec": 1.44,
+              "endSec": 1.6
+            },
+            {
+              "word": "seberapa",
+              "startSec": 1.6,
+              "endSec": 2.14
+            },
+            {
+              "word": "akrobat",
+              "startSec": 2.14,
+              "endSec": 2.72
+            },
+            {
+              "word": "ayah",
+              "startSec": 2.72,
+              "endSec": 3.2
+            },
+            {
+              "word": "bisa",
+              "startSec": 3.2,
+              "endSec": 3.4
+            },
+            {
+              "word": "jungkir",
+              "startSec": 3.4,
+              "endSec": 3.84
+            },
+            {
+              "word": "balik.",
+              "startSec": 3.84,
+              "endSec": 4.32
+            },
+            {
+              "word": "Tapi",
+              "startSec": 4.52,
+              "endSec": 5.22
+            },
+            {
+              "word": "seberapa",
+              "startSec": 5.22,
+              "endSec": 5.64
+            },
+            {
+              "word": "sering",
+              "startSec": 5.64,
+              "endSec": 6.04
+            },
+            {
+              "word": "ayah",
+              "startSec": 6.04,
+              "endSec": 6.34
+            },
+            {
+              "word": "bilang,",
+              "startSec": 6.34,
+              "endSec": 6.52
+            },
+            {
+              "word": "ayo",
+              "startSec": 6.76,
+              "endSec": 7.52
+            },
+            {
+              "word": "sini",
+              "startSec": 7.52,
+              "endSec": 7.92
+            },
+            {
+              "word": "dekat",
+              "startSec": 7.92,
+              "endSec": 8.26
+            },
+            {
+              "word": "ayah.",
+              "startSec": 8.26,
+              "endSec": 8.66
+            },
+            {
+              "word": "Jangan",
+              "startSec": 9.56,
+              "endSec": 9.96
+            },
+            {
+              "word": "sampai",
+              "startSec": 9.96,
+              "endSec": 10.24
+            },
+            {
+              "word": "anak",
+              "startSec": 10.24,
+              "endSec": 10.64
+            },
+            {
+              "word": "selalu",
+              "startSec": 10.64,
+              "endSec": 11.12
+            },
+            {
+              "word": "dengar",
+              "startSec": 11.12,
+              "endSec": 11.42
+            },
+            {
+              "word": "kata,",
+              "startSec": 11.42,
+              "endSec": 11.82
+            },
+            {
+              "word": "nanti",
+              "startSec": 11.86,
+              "endSec": 12.54
+            },
+            {
+              "word": "dulu.",
+              "startSec": 12.54,
+              "endSec": 12.74
+            }
+          ]
+        }
+      ]
+    },
+    "s08": {
+      "duration_sec": 39.79,
+      "lines": [
+        {
+          "line_id": "d022",
+          "speaker": "abah",
+          "text": "Orang bilang ayah teh tulang punggung keluarga. Betul pisan! Tapi sebelum punggung itu kaku memikul beban hidup, di mata anak kecil punggung yang sama teh kasur paling aman sedunia.",
+          "tts_text": "[warm] Orang bilang ayah téh tulang punggung keluarga. Betul pisan! Tapi sebelum punggung itu kaku memikul beban hidup, di mata anak kecil punggung yang sama téh kasur paling aman sedunia.",
+          "display_text": "Orang bilang ayah teh tulang punggung keluarga. Betul pisan! Tapi sebelum punggung itu kaku memikul beban hidup, di mata anak kecil punggung yang sama teh kasur paling aman sedunia.",
+          "emotion": "warm",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s08.wav",
+          "play_audio": true,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 18.86,
+          "pause_after_ms": 300,
+          "start_sec": 0.0,
+          "end_sec": 18.86,
+          "audio_offset_sec": 0.0,
+          "words": [
+            {
+              "word": "Orang",
+              "startSec": 0.0,
+              "endSec": 0.46
+            },
+            {
+              "word": "bilang,",
+              "startSec": 0.46,
+              "endSec": 0.78
+            },
+            {
+              "word": "ayah",
+              "startSec": 1.24,
+              "endSec": 2.28
+            },
+            {
+              "word": "teh",
+              "startSec": 2.28,
+              "endSec": 2.52
+            },
+            {
+              "word": "tulang",
+              "startSec": 2.52,
+              "endSec": 3.18
+            },
+            {
+              "word": "punggung",
+              "startSec": 3.18,
+              "endSec": 3.68
+            },
+            {
+              "word": "keluarga.",
+              "startSec": 3.68,
+              "endSec": 4.5
+            },
+            {
+              "word": "Betul",
+              "startSec": 4.6,
+              "endSec": 5.64
+            },
+            {
+              "word": "pisan,",
+              "startSec": 5.64,
+              "endSec": 6.08
+            },
+            {
+              "word": "tapi",
+              "startSec": 6.2,
+              "endSec": 7.48
+            },
+            {
+              "word": "sebelum",
+              "startSec": 7.48,
+              "endSec": 8.8
+            },
+            {
+              "word": "punggung",
+              "startSec": 8.8,
+              "endSec": 9.32
+            },
+            {
+              "word": "itu",
+              "startSec": 9.32,
+              "endSec": 9.56
+            },
+            {
+              "word": "kaku",
+              "startSec": 9.56,
+              "endSec": 10.2
+            },
+            {
+              "word": "memikul",
+              "startSec": 10.2,
+              "endSec": 10.88
+            },
+            {
+              "word": "beban",
+              "startSec": 10.88,
+              "endSec": 11.16
+            },
+            {
+              "word": "hidup,",
+              "startSec": 11.16,
+              "endSec": 11.72
+            },
+            {
+              "word": "di",
+              "startSec": 11.8,
+              "endSec": 12.6
+            },
+            {
+              "word": "mata",
+              "startSec": 12.6,
+              "endSec": 12.88
+            },
+            {
+              "word": "anak",
+              "startSec": 12.88,
+              "endSec": 13.3
+            },
+            {
+              "word": "kecil,",
+              "startSec": 13.3,
+              "endSec": 13.94
+            },
+            {
+              "word": "punggung",
+              "startSec": 13.98,
+              "endSec": 14.94
+            },
+            {
+              "word": "yang",
+              "startSec": 14.94,
+              "endSec": 15.1
+            },
+            {
+              "word": "sama",
+              "startSec": 15.1,
+              "endSec": 15.36
+            },
+            {
+              "word": "teh",
+              "startSec": 15.36,
+              "endSec": 15.72
+            },
+            {
+              "word": "kasur",
+              "startSec": 15.72,
+              "endSec": 16.36
+            },
+            {
+              "word": "paling",
+              "startSec": 16.36,
+              "endSec": 16.8
+            },
+            {
+              "word": "aman",
+              "startSec": 16.8,
+              "endSec": 17.56
+            },
+            {
+              "word": "sedunia.",
+              "startSec": 17.56,
+              "endSec": 18.44
+            }
+          ]
+        },
+        {
+          "line_id": "d023",
+          "speaker": "abah",
+          "text": "Di arena bermain berbayar, tiketnya mahal tapi kenangannya sering cuma bertahan sampai besok pagi. Di tubuh ayah, tiketnya cuma pelukan sama tawa... tapi rasa aman yang tumbuh di dada anak bisa bertahan sampai dia tua.",
+          "tts_text": "[thoughtful, soft] Di arena bermain berbayar, tiketnya mahal tapi kenangannya sering cuma bertahan sampai besok pagi. Di tubuh ayah, tiketnya cuma pelukan sama tawa... tapi rasa aman yang tumbuh di dada anak bisa bertahan sampai dia tua.",
+          "display_text": "Di arena bermain berbayar, tiketnya mahal tapi kenangannya sering cuma bertahan sampai besok pagi. Di tubuh ayah, tiketnya cuma pelukan sama tawa... tapi rasa aman yang tumbuh di dada anak bisa bertahan sampai dia tua.",
+          "emotion": "reflective",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s08.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 20.93,
+          "pause_after_ms": 350,
+          "start_sec": 18.86,
+          "end_sec": 39.79,
+          "audio_offset_sec": 18.86,
+          "words": [
+            {
+              "word": "Di",
+              "startSec": 0.56,
+              "endSec": 1.08
+            },
+            {
+              "word": "arena",
+              "startSec": 1.08,
+              "endSec": 1.74
+            },
+            {
+              "word": "bermain",
+              "startSec": 1.74,
+              "endSec": 2.42
+            },
+            {
+              "word": "berbayar,",
+              "startSec": 2.42,
+              "endSec": 3.2
+            },
+            {
+              "word": "tiketnya",
+              "startSec": 3.2,
+              "endSec": 4.04
+            },
+            {
+              "word": "mahal,",
+              "startSec": 4.04,
+              "endSec": 4.72
+            },
+            {
+              "word": "tapi",
+              "startSec": 4.74,
+              "endSec": 5.46
+            },
+            {
+              "word": "kenangannya",
+              "startSec": 5.46,
+              "endSec": 6.12
+            },
+            {
+              "word": "sering",
+              "startSec": 6.12,
+              "endSec": 6.88
+            },
+            {
+              "word": "cuma",
+              "startSec": 6.88,
+              "endSec": 7.06
+            },
+            {
+              "word": "bertahan",
+              "startSec": 7.06,
+              "endSec": 7.66
+            },
+            {
+              "word": "sampai",
+              "startSec": 7.66,
+              "endSec": 7.94
+            },
+            {
+              "word": "besok",
+              "startSec": 7.94,
+              "endSec": 8.34
+            },
+            {
+              "word": "pagi.",
+              "startSec": 8.34,
+              "endSec": 8.82
+            },
+            {
+              "word": "Di",
+              "startSec": 8.82,
+              "endSec": 9.8
+            },
+            {
+              "word": "tubuh",
+              "startSec": 9.8,
+              "endSec": 10.36
+            },
+            {
+              "word": "ayah,",
+              "startSec": 10.36,
+              "endSec": 10.92
+            },
+            {
+              "word": "tiketnya",
+              "startSec": 10.92,
+              "endSec": 12.02
+            },
+            {
+              "word": "cuma",
+              "startSec": 12.02,
+              "endSec": 12.54
+            },
+            {
+              "word": "pelukan",
+              "startSec": 12.54,
+              "endSec": 13.24
+            },
+            {
+              "word": "sama",
+              "startSec": 13.24,
+              "endSec": 13.5
+            },
+            {
+              "word": "tawa.",
+              "startSec": 13.5,
+              "endSec": 13.96
+            },
+            {
+              "word": "Tapi",
+              "startSec": 14.42,
+              "endSec": 14.94
+            },
+            {
+              "word": "rasa",
+              "startSec": 14.94,
+              "endSec": 15.72
+            },
+            {
+              "word": "aman",
+              "startSec": 15.72,
+              "endSec": 16.38
+            },
+            {
+              "word": "yang",
+              "startSec": 16.38,
+              "endSec": 16.7
+            },
+            {
+              "word": "tumbuh",
+              "startSec": 16.7,
+              "endSec": 17.26
+            },
+            {
+              "word": "di",
+              "startSec": 17.26,
+              "endSec": 17.36
+            },
+            {
+              "word": "dada",
+              "startSec": 17.36,
+              "endSec": 17.62
+            },
+            {
+              "word": "anak",
+              "startSec": 17.62,
+              "endSec": 17.92
+            },
+            {
+              "word": "bisa",
+              "startSec": 17.92,
+              "endSec": 18.56
+            },
+            {
+              "word": "bertahan",
+              "startSec": 18.56,
+              "endSec": 19.62
+            },
+            {
+              "word": "sampai",
+              "startSec": 19.62,
+              "endSec": 19.94
+            },
+            {
+              "word": "dia",
+              "startSec": 19.94,
+              "endSec": 20.3
+            },
+            {
+              "word": "tua.",
+              "startSec": 20.3,
+              "endSec": 20.56
+            }
+          ]
+        }
+      ]
+    },
+    "s09": {
+      "duration_sec": 42.14,
+      "lines": [
+        {
+          "line_id": "d024",
+          "speaker": "cucu",
+          "text": "Aduh, jadi mikir keras aku, Bah... Soalnya masa kayak gitu kan ada batas waktunya ya! Enggak bakal selamanya ayah kuat nggendong, dan enggak bakal selamanya anak mau loncat ke perut bapaknya.",
+          "tts_text": "[surprised] [gasps] Aduh, jadi mikir keras aku, Bah... Soalnya masa kayak gitu kan ada batas waktunya ya! Enggak bakal selamanya ayah kuat nggéndong, dan enggak bakal selamanya anak mau loncat ke perut bapaknya.",
+          "display_text": "Aduh, jadi mikir keras aku, Bah... Soalnya masa kayak gitu kan ada batas waktunya ya! Enggak bakal selamanya ayah kuat nggendong, dan enggak bakal selamanya anak mau loncat ke perut bapaknya.",
+          "emotion": "surprised",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s09.wav",
+          "play_audio": true,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 11.48,
+          "pause_after_ms": 300,
+          "start_sec": 0.0,
+          "end_sec": 11.48,
+          "audio_offset_sec": 0.0,
+          "words": [
+            {
+              "word": "Aduh,",
+              "startSec": 0.0,
+              "endSec": 1.0
+            },
+            {
+              "word": "jadi",
+              "startSec": 1.0,
+              "endSec": 1.46
+            },
+            {
+              "word": "mikir",
+              "startSec": 1.46,
+              "endSec": 1.78
+            },
+            {
+              "word": "keras,",
+              "startSec": 1.78,
+              "endSec": 2.18
+            },
+            {
+              "word": "Agubah.",
+              "startSec": 2.18,
+              "endSec": 2.52
+            },
+            {
+              "word": "Soalnya",
+              "startSec": 2.62,
+              "endSec": 3.3
+            },
+            {
+              "word": "masa",
+              "startSec": 3.3,
+              "endSec": 4.02
+            },
+            {
+              "word": "kayak",
+              "startSec": 4.02,
+              "endSec": 4.26
+            },
+            {
+              "word": "gitu",
+              "startSec": 4.26,
+              "endSec": 4.48
+            },
+            {
+              "word": "kan",
+              "startSec": 4.48,
+              "endSec": 4.62
+            },
+            {
+              "word": "ada",
+              "startSec": 4.62,
+              "endSec": 4.96
+            },
+            {
+              "word": "batas",
+              "startSec": 4.96,
+              "endSec": 5.3
+            },
+            {
+              "word": "waktunya,",
+              "startSec": 5.3,
+              "endSec": 5.7
+            },
+            {
+              "word": "ya?",
+              "startSec": 5.8,
+              "endSec": 5.88
+            },
+            {
+              "word": "Nggak",
+              "startSec": 5.94,
+              "endSec": 6.58
+            },
+            {
+              "word": "bakal",
+              "startSec": 6.58,
+              "endSec": 6.82
+            },
+            {
+              "word": "selamanya",
+              "startSec": 6.82,
+              "endSec": 7.38
+            },
+            {
+              "word": "ayah",
+              "startSec": 7.38,
+              "endSec": 7.74
+            },
+            {
+              "word": "kuat",
+              "startSec": 7.74,
+              "endSec": 7.98
+            },
+            {
+              "word": "ngendong",
+              "startSec": 7.98,
+              "endSec": 8.4
+            },
+            {
+              "word": "dan",
+              "startSec": 8.4,
+              "endSec": 8.62
+            },
+            {
+              "word": "nggak",
+              "startSec": 8.62,
+              "endSec": 8.88
+            },
+            {
+              "word": "bakal",
+              "startSec": 8.88,
+              "endSec": 9.12
+            },
+            {
+              "word": "selamanya",
+              "startSec": 9.12,
+              "endSec": 9.56
+            },
+            {
+              "word": "anak",
+              "startSec": 9.56,
+              "endSec": 9.88
+            },
+            {
+              "word": "mau",
+              "startSec": 9.88,
+              "endSec": 10.0
+            },
+            {
+              "word": "loncat",
+              "startSec": 10.0,
+              "endSec": 10.32
+            },
+            {
+              "word": "ke",
+              "startSec": 10.32,
+              "endSec": 10.46
+            },
+            {
+              "word": "perut",
+              "startSec": 10.46,
+              "endSec": 10.62
+            },
+            {
+              "word": "bapaknya.",
+              "startSec": 10.62,
+              "endSec": 11.06
+            }
+          ]
+        },
+        {
+          "line_id": "d025",
+          "speaker": "abah",
+          "text": "Tah eta, Jang. Tanpa kita sadari, ada hari terakhir di mana seorang ayah mengangkat anaknya ke pundak... lalu enggak pernah lagi karena anaknya sudah lebih tinggi, dan lutut ayahnya sudah mulai bunyi kretek-kretek!",
+          "tts_text": "[nostalgic, warm] Tah éta, Jang. Tanpa kita sadari, ada hari terakhir di mana seorang ayah mengangkat anaknya ke pundak... lalu enggak pernah lagi karena anaknya sudah lebih tinggi, dan lutut ayahnya sudah mulai bunyi kretek-kretek!",
+          "display_text": "Tah eta, Jang. Tanpa kita sadari, ada hari terakhir di mana seorang ayah mengangkat anaknya ke pundak... lalu enggak pernah lagi karena anaknya sudah lebih tinggi, dan lutut ayahnya sudah mulai bunyi kretek-kretek!",
+          "emotion": "nostalgic",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s09.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 22.32,
+          "pause_after_ms": 300,
+          "start_sec": 11.48,
+          "end_sec": 33.8,
+          "audio_offset_sec": 11.48,
+          "words": [
+            {
+              "word": "Ah,",
+              "startSec": 0.08,
+              "endSec": 0.7
+            },
+            {
+              "word": "eh,",
+              "startSec": 0.86,
+              "endSec": 1.22
+            },
+            {
+              "word": "tak,",
+              "startSec": 1.26,
+              "endSec": 1.48
+            },
+            {
+              "word": "Jang.",
+              "startSec": 1.5,
+              "endSec": 1.76
+            },
+            {
+              "word": "Tanpa",
+              "startSec": 2.48,
+              "endSec": 3.16
+            },
+            {
+              "word": "kita",
+              "startSec": 3.16,
+              "endSec": 3.44
+            },
+            {
+              "word": "sadari,",
+              "startSec": 3.44,
+              "endSec": 4.18
+            },
+            {
+              "word": "ada",
+              "startSec": 4.18,
+              "endSec": 4.96
+            },
+            {
+              "word": "hari",
+              "startSec": 4.96,
+              "endSec": 5.32
+            },
+            {
+              "word": "terakhir",
+              "startSec": 5.32,
+              "endSec": 6.14
+            },
+            {
+              "word": "di",
+              "startSec": 6.14,
+              "endSec": 6.56
+            },
+            {
+              "word": "mana",
+              "startSec": 6.56,
+              "endSec": 6.86
+            },
+            {
+              "word": "seorang",
+              "startSec": 6.86,
+              "endSec": 7.46
+            },
+            {
+              "word": "ayah",
+              "startSec": 7.46,
+              "endSec": 8.16
+            },
+            {
+              "word": "mengangkat",
+              "startSec": 8.16,
+              "endSec": 8.84
+            },
+            {
+              "word": "anaknya",
+              "startSec": 8.84,
+              "endSec": 9.44
+            },
+            {
+              "word": "ke",
+              "startSec": 9.44,
+              "endSec": 9.58
+            },
+            {
+              "word": "pundak",
+              "startSec": 9.58,
+              "endSec": 10.22
+            },
+            {
+              "word": "lalu",
+              "startSec": 10.22,
+              "endSec": 11.36
+            },
+            {
+              "word": "nggak",
+              "startSec": 11.36,
+              "endSec": 11.46
+            },
+            {
+              "word": "pernah",
+              "startSec": 11.46,
+              "endSec": 11.74
+            },
+            {
+              "word": "lagi",
+              "startSec": 11.74,
+              "endSec": 12.18
+            },
+            {
+              "word": "Karena",
+              "startSec": 12.18,
+              "endSec": 13.0
+            },
+            {
+              "word": "anaknya",
+              "startSec": 13.0,
+              "endSec": 13.6
+            },
+            {
+              "word": "sudah",
+              "startSec": 13.6,
+              "endSec": 13.76
+            },
+            {
+              "word": "lebih",
+              "startSec": 13.76,
+              "endSec": 14.02
+            },
+            {
+              "word": "tinggi,",
+              "startSec": 14.02,
+              "endSec": 14.66
+            },
+            {
+              "word": "dan",
+              "startSec": 14.68,
+              "endSec": 15.4
+            },
+            {
+              "word": "lutut",
+              "startSec": 15.4,
+              "endSec": 15.86
+            },
+            {
+              "word": "ayahnya",
+              "startSec": 15.86,
+              "endSec": 16.44
+            },
+            {
+              "word": "sudah",
+              "startSec": 16.44,
+              "endSec": 16.94
+            },
+            {
+              "word": "mulai",
+              "startSec": 16.94,
+              "endSec": 17.52
+            },
+            {
+              "word": "bunyi",
+              "startSec": 17.52,
+              "endSec": 17.82
+            },
+            {
+              "word": "kretek-kretek!",
+              "startSec": 17.82,
+              "endSec": 18.82
+            }
+          ]
+        },
+        {
+          "line_id": "d026",
+          "speaker": "cucu",
+          "text": "Dulu aku juga enggak sadar kapan terakhir kali main kuda-kudaan di punggung Bapak... tahu-tahu sekarang aku cuma bisa nanya kabar lewat pesan singkat.",
+          "tts_text": "[thoughtful, soft] [sighs] Dulu aku juga enggak sadar kapan terakhir kali main kuda-kudaan di punggung Bapak... tahu-tahu sekarang aku cuma bisa nanya kabar lewat pesan singkat.",
+          "display_text": "Dulu aku juga enggak sadar kapan terakhir kali main kuda-kudaan di punggung Bapak... tahu-tahu sekarang aku cuma bisa nanya kabar lewat pesan singkat.",
+          "emotion": "reflective",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s09.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 8.34,
+          "pause_after_ms": 350,
+          "start_sec": 33.8,
+          "end_sec": 42.14,
+          "audio_offset_sec": 33.8,
+          "words": [
+            {
+              "word": "Dulu",
+              "startSec": 0.2,
+              "endSec": 0.8
+            },
+            {
+              "word": "aku",
+              "startSec": 0.8,
+              "endSec": 0.92
+            },
+            {
+              "word": "juga",
+              "startSec": 0.92,
+              "endSec": 1.16
+            },
+            {
+              "word": "gak",
+              "startSec": 1.16,
+              "endSec": 1.64
+            },
+            {
+              "word": "sadar",
+              "startSec": 1.64,
+              "endSec": 2.16
+            },
+            {
+              "word": "kapan",
+              "startSec": 2.16,
+              "endSec": 2.7
+            },
+            {
+              "word": "terakhir",
+              "startSec": 2.7,
+              "endSec": 3.02
+            },
+            {
+              "word": "kali",
+              "startSec": 3.02,
+              "endSec": 3.16
+            },
+            {
+              "word": "main",
+              "startSec": 3.16,
+              "endSec": 3.36
+            },
+            {
+              "word": "kuda",
+              "startSec": 3.36,
+              "endSec": 3.62
+            },
+            {
+              "word": "-kudaan",
+              "startSec": 3.62,
+              "endSec": 3.98
+            },
+            {
+              "word": "di",
+              "startSec": 3.98,
+              "endSec": 4.06
+            },
+            {
+              "word": "punggung",
+              "startSec": 4.06,
+              "endSec": 4.36
+            },
+            {
+              "word": "bapak.",
+              "startSec": 4.36,
+              "endSec": 4.66
+            },
+            {
+              "word": "Tau",
+              "startSec": 5.12,
+              "endSec": 5.72
+            },
+            {
+              "word": "-tau",
+              "startSec": 5.72,
+              "endSec": 5.9
+            },
+            {
+              "word": "sekarang",
+              "startSec": 5.9,
+              "endSec": 6.36
+            },
+            {
+              "word": "aku",
+              "startSec": 6.36,
+              "endSec": 6.62
+            },
+            {
+              "word": "cuma",
+              "startSec": 6.62,
+              "endSec": 6.78
+            },
+            {
+              "word": "bisa",
+              "startSec": 6.78,
+              "endSec": 6.94
+            },
+            {
+              "word": "nanya",
+              "startSec": 6.94,
+              "endSec": 7.18
+            },
+            {
+              "word": "kabar",
+              "startSec": 7.18,
+              "endSec": 7.5
+            },
+            {
+              "word": "lewat",
+              "startSec": 7.5,
+              "endSec": 7.7
+            },
+            {
+              "word": "pesan",
+              "startSec": 7.7,
+              "endSec": 7.96
+            },
+            {
+              "word": "singkat.",
+              "startSec": 7.96,
+              "endSec": 8.26
+            }
+          ]
+        }
+      ]
+    },
+    "s10": {
+      "duration_sec": 36.14,
+      "lines": [
+        {
+          "line_id": "d027",
+          "speaker": "cucu",
+          "text": "Malam ini aku mau pulang lebih cepet ah, sekalian peluk Bapak sama bawain martabak hangat. Buat penonton POVcast Motion, kenangan main paling seru apa bareng ayah kalian dulu? Tulis di komentar ya!",
+          "tts_text": "[warm] Malam ini aku mau pulang lebih cepet ah, sekalian peluk Bapak sama bawain martabak hangat. Buat penonton pofkes mousyen, kenangan main paling seru apa bareng ayah kalian dulu? Tulis di komentar ya!",
+          "display_text": "Malam ini aku mau pulang lebih cepet ah, sekalian peluk Bapak sama bawain martabak hangat. Buat penonton POVcast Motion, kenangan main paling seru apa bareng ayah kalian dulu? Tulis di komentar ya!",
+          "emotion": "warm",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s10.wav",
+          "play_audio": true,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 11.98,
+          "pause_after_ms": 300,
+          "start_sec": 0.0,
+          "end_sec": 11.98,
+          "audio_offset_sec": 0.0,
+          "words": [
+            {
+              "word": "Malam",
+              "startSec": 0.0,
+              "endSec": 0.52
+            },
+            {
+              "word": "ini",
+              "startSec": 0.52,
+              "endSec": 0.72
+            },
+            {
+              "word": "aku",
+              "startSec": 0.72,
+              "endSec": 1.36
+            },
+            {
+              "word": "mau",
+              "startSec": 1.36,
+              "endSec": 1.56
+            },
+            {
+              "word": "pulang",
+              "startSec": 1.56,
+              "endSec": 1.78
+            },
+            {
+              "word": "lebih",
+              "startSec": 1.78,
+              "endSec": 1.88
+            },
+            {
+              "word": "cepet",
+              "startSec": 1.88,
+              "endSec": 2.26
+            },
+            {
+              "word": "ah,",
+              "startSec": 2.26,
+              "endSec": 2.38
+            },
+            {
+              "word": "sekalian",
+              "startSec": 2.46,
+              "endSec": 3.14
+            },
+            {
+              "word": "peluk",
+              "startSec": 3.14,
+              "endSec": 3.34
+            },
+            {
+              "word": "Bapak",
+              "startSec": 3.34,
+              "endSec": 3.78
+            },
+            {
+              "word": "sama",
+              "startSec": 3.78,
+              "endSec": 4.02
+            },
+            {
+              "word": "bawain",
+              "startSec": 4.02,
+              "endSec": 4.34
+            },
+            {
+              "word": "martabak",
+              "startSec": 4.34,
+              "endSec": 4.68
+            },
+            {
+              "word": "hangat.",
+              "startSec": 4.68,
+              "endSec": 5.0
+            },
+            {
+              "word": "Buat",
+              "startSec": 5.72,
+              "endSec": 6.36
+            },
+            {
+              "word": "penonton",
+              "startSec": 6.36,
+              "endSec": 6.68
+            },
+            {
+              "word": "POVcast",
+              "startSec": 6.68,
+              "endSec": 7.0
+            },
+            {
+              "word": "Motion,",
+              "startSec": 7.0,
+              "endSec": 7.26
+            },
+            {
+              "word": "kenangan",
+              "startSec": 7.48,
+              "endSec": 8.14
+            },
+            {
+              "word": "main",
+              "startSec": 8.14,
+              "endSec": 8.38
+            },
+            {
+              "word": "paling",
+              "startSec": 8.38,
+              "endSec": 8.7
+            },
+            {
+              "word": "seru",
+              "startSec": 8.7,
+              "endSec": 9.06
+            },
+            {
+              "word": "apa",
+              "startSec": 9.06,
+              "endSec": 9.2
+            },
+            {
+              "word": "bareng",
+              "startSec": 9.2,
+              "endSec": 9.72
+            },
+            {
+              "word": "ayah",
+              "startSec": 9.72,
+              "endSec": 9.9
+            },
+            {
+              "word": "kalian",
+              "startSec": 9.9,
+              "endSec": 10.04
+            },
+            {
+              "word": "dulu?",
+              "startSec": 10.04,
+              "endSec": 10.26
+            },
+            {
+              "word": "Tulis",
+              "startSec": 10.52,
+              "endSec": 11.1
+            },
+            {
+              "word": "di",
+              "startSec": 11.1,
+              "endSec": 11.16
+            },
+            {
+              "word": "komentar",
+              "startSec": 11.16,
+              "endSec": 11.44
+            },
+            {
+              "word": "ya.",
+              "startSec": 11.44,
+              "endSec": 11.56
+            }
+          ]
+        },
+        {
+          "line_id": "d028",
+          "speaker": "abah",
+          "text": "Sok ditunggu ceritanya di komentar! Eh Jang, sebelum pulang... mumpung tadi ngomongin koyo hangat, tempelin sekalian di bahu kanan Abah, pegel geuning dari tadi ngangkat kenangan!",
+          "tts_text": "[warm, closing] Sok ditunggu ceritanya di komentar! Eh Jang, sebelum pulang... mumpung tadi ngomongin koyo hangat, tempelin sekalian di bahu kanan Abah, pegel geuning dari tadi ngangkat kenangan!",
+          "display_text": "Sok ditunggu ceritanya di komentar! Eh Jang, sebelum pulang... mumpung tadi ngomongin koyo hangat, tempelin sekalian di bahu kanan Abah, pegel geuning dari tadi ngangkat kenangan!",
+          "emotion": "closing",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s10.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 15.16,
+          "pause_after_ms": 250,
+          "start_sec": 11.98,
+          "end_sec": 27.14,
+          "audio_offset_sec": 11.98,
+          "words": [
+            {
+              "word": "Sok,",
+              "startSec": 0.88,
+              "endSec": 1.52
+            },
+            {
+              "word": "ditunggu",
+              "startSec": 1.52,
+              "endSec": 2.16
+            },
+            {
+              "word": "ceritanya",
+              "startSec": 2.16,
+              "endSec": 2.84
+            },
+            {
+              "word": "di",
+              "startSec": 2.84,
+              "endSec": 3.12
+            },
+            {
+              "word": "komentar.",
+              "startSec": 3.12,
+              "endSec": 3.72
+            },
+            {
+              "word": "Eh,",
+              "startSec": 4.4,
+              "endSec": 5.04
+            },
+            {
+              "word": "Jang,",
+              "startSec": 5.18,
+              "endSec": 5.58
+            },
+            {
+              "word": "sebelum",
+              "startSec": 5.7,
+              "endSec": 6.4
+            },
+            {
+              "word": "pulang,",
+              "startSec": 6.4,
+              "endSec": 6.8
+            },
+            {
+              "word": "mumpung",
+              "startSec": 6.82,
+              "endSec": 7.78
+            },
+            {
+              "word": "tadi",
+              "startSec": 7.78,
+              "endSec": 8.0
+            },
+            {
+              "word": "ngomongin",
+              "startSec": 8.0,
+              "endSec": 8.66
+            },
+            {
+              "word": "koyo",
+              "startSec": 8.66,
+              "endSec": 9.0
+            },
+            {
+              "word": "hangat,",
+              "startSec": 9.0,
+              "endSec": 9.44
+            },
+            {
+              "word": "tempelin",
+              "startSec": 9.54,
+              "endSec": 10.34
+            },
+            {
+              "word": "sekalian",
+              "startSec": 10.34,
+              "endSec": 10.82
+            },
+            {
+              "word": "di",
+              "startSec": 10.82,
+              "endSec": 10.94
+            },
+            {
+              "word": "bahu",
+              "startSec": 10.94,
+              "endSec": 11.18
+            },
+            {
+              "word": "kanan",
+              "startSec": 11.18,
+              "endSec": 11.54
+            },
+            {
+              "word": "Abah.",
+              "startSec": 11.54,
+              "endSec": 11.84
+            },
+            {
+              "word": "Pegel",
+              "startSec": 12.18,
+              "endSec": 12.82
+            },
+            {
+              "word": "gening",
+              "startSec": 12.82,
+              "endSec": 13.1
+            },
+            {
+              "word": "dari",
+              "startSec": 13.1,
+              "endSec": 13.36
+            },
+            {
+              "word": "tadi",
+              "startSec": 13.36,
+              "endSec": 13.76
+            },
+            {
+              "word": "ngangkat",
+              "startSec": 13.76,
+              "endSec": 14.24
+            },
+            {
+              "word": "kenangan.",
+              "startSec": 14.24,
+              "endSec": 14.74
+            }
+          ]
+        },
+        {
+          "line_id": "d029",
+          "speaker": "cucu",
+          "text": "Siap, Bah! Nih aku pijitin dikit juga... sekarang gantian bahu Abah jadi tempat istirahat, bukan arena panjat tebing lagi ya!",
+          "tts_text": "[playful, chuckling] Siap, Bah! [laughs] Nih aku pijitin dikit juga... sekarang gantian bahu Abah jadi tempat istirahat, bukan arena panjat tebing lagi ya!",
+          "display_text": "Siap, Bah! Nih aku pijitin dikit juga... sekarang gantian bahu Abah jadi tempat istirahat, bukan arena panjat tebing lagi ya!",
+          "emotion": "mischievous",
+          "emotion_style": null,
+          "camera_focus": null,
+          "wav_file": "audio/s10.wav",
+          "play_audio": false,
+          "tts_engine": "gemini_tts_ai_studio",
+          "duration_sec": 9.0,
+          "pause_after_ms": 350,
+          "start_sec": 27.14,
+          "end_sec": 36.14,
+          "audio_offset_sec": 27.14,
+          "words": [
+            {
+              "word": "Siap",
+              "startSec": 0.68,
+              "endSec": 1.28
+            },
+            {
+              "word": "bah",
+              "startSec": 1.28,
+              "endSec": 1.4
+            },
+            {
+              "word": "Nih",
+              "startSec": 2.02,
+              "endSec": 2.62
+            },
+            {
+              "word": "aku",
+              "startSec": 2.62,
+              "endSec": 2.72
+            },
+            {
+              "word": "pejitin",
+              "startSec": 2.72,
+              "endSec": 3.04
+            },
+            {
+              "word": "dikit",
+              "startSec": 3.04,
+              "endSec": 3.3
+            },
+            {
+              "word": "juga",
+              "startSec": 3.3,
+              "endSec": 3.46
+            },
+            {
+              "word": "Sekarang",
+              "startSec": 3.46,
+              "endSec": 4.64
+            },
+            {
+              "word": "gantian",
+              "startSec": 4.64,
+              "endSec": 5.22
+            },
+            {
+              "word": "Bahu",
+              "startSec": 5.22,
+              "endSec": 5.62
+            },
+            {
+              "word": "Aba",
+              "startSec": 5.62,
+              "endSec": 5.9
+            },
+            {
+              "word": "jadi",
+              "startSec": 5.9,
+              "endSec": 6.02
+            },
+            {
+              "word": "tempat",
+              "startSec": 6.02,
+              "endSec": 6.34
+            },
+            {
+              "word": "istirahat",
+              "startSec": 6.34,
+              "endSec": 6.78
+            },
+            {
+              "word": "Bukan",
+              "startSec": 6.78,
+              "endSec": 7.46
+            },
+            {
+              "word": "arena",
+              "startSec": 7.46,
+              "endSec": 7.64
+            },
+            {
+              "word": "panjat",
+              "startSec": 7.64,
+              "endSec": 8.06
+            },
+            {
+              "word": "tebing",
+              "startSec": 8.06,
+              "endSec": 8.24
+            },
+            {
+              "word": "lagi",
+              "startSec": 8.24,
+              "endSec": 8.48
+            },
+            {
+              "word": "ya",
+              "startSec": 8.48,
+              "endSec": 8.7
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

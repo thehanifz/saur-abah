@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <ellipse cx="200" cy="350" rx="126" ry="18" fill="#261B14" opacity="0.18"/>
+  <!-- Brake octagon / timer shield -->
+  <polygon points="154,66 246,66 312,132 312,224 246,290 154,290 88,224 88,132" fill="#993D22" stroke="#261B14" stroke-width="9" stroke-linejoin="round"/>
+  <polygon points="164,86 236,86 292,142 292,214 236,270 164,270 108,214 108,142" fill="#FFF6E8" stroke="#E0914D" stroke-width="6" stroke-linejoin="round"/>
+  <text x="200" y="182" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="64" font-weight="800" fill="#261B14">10s</text>
+  <rect x="130" y="200" width="140" height="36" rx="18" fill="#2C594D" stroke="#261B14" stroke-width="4"/>
+  <text x="200" y="224" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="20" font-weight="800" fill="#FFF6E8">TAHAN REM</text>
+  <!-- 3 step dots below -->
+  <circle cx="144" cy="322" r="14" fill="#E0914D" stroke="#261B14" stroke-width="5"/>
+  <circle cx="200" cy="322" r="14" fill="#E0914D" stroke="#261B14" stroke-width="5"/>
+  <circle cx="256" cy="322" r="14" fill="#5A9367" stroke="#261B14" stroke-width="5"/>
+</svg>

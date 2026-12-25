@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <ellipse cx="200" cy="348" rx="154" ry="18" fill="#261B14" opacity="0.16"/>
+  <!-- Fading paid ticket (left) -->
+  <g transform="rotate(-10 128 214)">
+    <rect x="46" y="138" width="164" height="106" rx="10" fill="#E8DCC4" stroke="#261B14" stroke-width="7"/>
+    <circle cx="46" cy="191" r="14" fill="#F1E4CD" stroke="#261B14" stroke-width="6"/>
+    <circle cx="210" cy="191" r="14" fill="#F1E4CD" stroke="#261B14" stroke-width="6"/>
+    <line x1="92" y1="152" x2="92" y2="230" stroke="#993D22" stroke-width="4" stroke-dasharray="6 6"/>
+    <text x="150" y="200" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="30" font-weight="800" fill="#261B14">Rp</text>
+  </g>
+  <!-- Golden priceless heart badge (right) -->
+  <circle cx="272" cy="196" r="88" fill="#FFE8A8" stroke="#261B14" stroke-width="8"/>
+  <path d="M272 248 C272 248 218 216 218 176 C218 152 238 140 256 150 C264 154 272 164 272 164 C272 164 280 154 288 150 C306 140 326 152 326 176 C326 216 272 248 272 248 Z" fill="#993D22" stroke="#261B14" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Sparkles around heart -->
+  <path d="M332 104 L338 88 L344 104 L360 110 L344 116 L338 132 L332 116 L316 110 Z" fill="#E0914D" stroke="#261B14" stroke-width="4" stroke-linejoin="round"/>
+</svg>

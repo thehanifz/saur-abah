@@ -1,0 +1,1570 @@
+{
+  "episode_id": "ep008_jebakan_niat_baik_short",
+  "episode_title": "Terlalu Rajin Menolong Bisa Melumpuhkan — POVcast Motion Short",
+  "fps": 24,
+  "resolution": [
+    1080,
+    1920
+  ],
+  "scene_id": "s05",
+  "type": "motion_graphic",
+  "scene_role": "climax",
+  "camera": "wide",
+  "camera_mode": "speaker_locked",
+  "bg_theme": "dark_editorial",
+  "template": null,
+  "durationSec": 24.55,
+  "sfxInPublicPath": "scene_media/card_snap.wav",
+  "visual_props": {},
+  "beats": [
+    {
+      "beat_id": "b01",
+      "line_id": "d011",
+      "start_sec": 0.0,
+      "end_sec": 5.52,
+      "transition": "paper_wipe",
+      "sfx": "notif_ping",
+      "kicker": "POLA BERULANG",
+      "headline": "Jebakan Anak Hingga Tim",
+      "sub_label": null,
+      "keyword": null,
+      "highlight_word": "Jebakan",
+      "highlight_at_sec": 0.25,
+      "frame_style": "cutout",
+      "note": null,
+      "card_points": [],
+      "layout": "vox_collage",
+      "theme": "dark_editorial",
+      "pip_speaker": true,
+      "asset_id": null,
+      "motion": "zoom_in",
+      "sync_keyword": "jebakan",
+      "elements": [
+        {
+          "asset_id": "lingkup_anak_tim",
+          "x": 960.0,
+          "y": 540.0,
+          "scale": 1.0,
+          "enter_anim": "drop_spring",
+          "callout": "Anak • Pasangan • Tim",
+          "label": null,
+          "widget": null,
+          "sync_keyword": null,
+          "appear_at_sec": null,
+          "pivot": null,
+          "secondary_motion": "bob",
+          "frame_style": null,
+          "assetAbsPath": "/mnt/nvme/saur-abah/episodes/ep008_jebakan_niat_baik_short/assets/lingkup_anak_tim.svg",
+          "assetPublicPath": "scene_media/lingkup_anak_tim.svg"
+        }
+      ],
+      "callouts": [],
+      "flow_nodes": [],
+      "route_stops": [],
+      "milestones": [],
+      "bars": [],
+      "points": [],
+      "contrast_left": null,
+      "contrast_right": null,
+      "active_index": 0,
+      "action_fx": null,
+      "stamp_badge": null,
+      "sfxAbsPath": "/mnt/nvme/saur-abah/assets-shared/audio/notif_ping.wav",
+      "sfxPublicPath": "scene_media/notif_ping.wav",
+      "sfxEvents": []
+    },
+    {
+      "beat_id": "b02",
+      "line_id": "d011",
+      "start_sec": 5.52,
+      "end_sec": 8.44,
+      "transition": "curtain_split",
+      "sfx": "card_snap",
+      "kicker": "PRINSIP UTAMA",
+      "headline": "Darurat vs Ruang Tumbuh",
+      "sub_label": null,
+      "keyword": null,
+      "highlight_word": "Darurat",
+      "highlight_at_sec": 6.8,
+      "frame_style": null,
+      "note": null,
+      "card_points": [],
+      "layout": "split_contrast",
+      "theme": "paper_warm",
+      "pip_speaker": false,
+      "asset_id": null,
+      "motion": "zoom_in",
+      "sync_keyword": "bedain",
+      "elements": [],
+      "callouts": [],
+      "flow_nodes": [],
+      "route_stops": [],
+      "milestones": [],
+      "bars": [],
+      "points": [],
+      "contrast_left": {
+        "title": "Ruang Tumbuh",
+        "items": [
+          "Beri kesempatan mencoba",
+          "Salah kecil itu latihan"
+        ],
+        "asset_id": "jalan_datar_mandiri",
+        "assetAbsPath": "/mnt/nvme/saur-abah/episodes/ep008_jebakan_niat_baik_short/assets/jalan_datar_mandiri.svg",
+        "assetPublicPath": "scene_media/jalan_datar_mandiri.svg"
+      },
+      "contrast_right": {
+        "title": "Kondisi Darurat",
+        "items": [
+          "Risiko bahaya nyata",
+          "Wajib turun tangan cepat"
+        ],
+        "asset_id": "tepi_jurang_darurat",
+        "assetAbsPath": "/mnt/nvme/saur-abah/episodes/ep008_jebakan_niat_baik_short/assets/tepi_jurang_darurat.svg",
+        "assetPublicPath": "scene_media/tepi_jurang_darurat.svg"
+      },
+      "active_index": 0,
+      "action_fx": null,
+      "stamp_badge": null,
+      "sfxAbsPath": "/mnt/nvme/saur-abah/assets-shared/audio/card_snap.wav",
+      "sfxPublicPath": "scene_media/card_snap.wav",
+      "sfxEvents": [
+        {
+          "sfx_id": "card_snap",
+          "sfxPublicPath": "scene_media/card_snap.wav",
+          "at_sec": 5.52,
+          "volume": 0.18,
+          "kind": "custom"
+        },
+        {
+          "sfx_id": "marker_swipe",
+          "sfxPublicPath": "scene_media/marker_swipe.wav",
+          "at_sec": 6.8,
+          "volume": 0.18,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "beat_id": "b03",
+      "line_id": "d011",
+      "start_sec": 8.44,
+      "end_sec": 12.5,
+      "transition": "zoom_through",
+      "sfx": "whoosh_soft",
+      "kicker": "ATURAN EMAS ABAH",
+      "headline": "Tolong Saat Ada Jurang",
+      "sub_label": "Jangan Gendong Terus",
+      "keyword": null,
+      "highlight_word": "Jurang",
+      "highlight_at_sec": 10.0,
+      "frame_style": null,
+      "note": null,
+      "card_points": [
+        "Pegang tangan saat ada jurang",
+        "Jangan gendong di jalan datar"
+      ],
+      "layout": "editorial_card",
+      "theme": "sunset_sepia",
+      "pip_speaker": false,
+      "asset_id": null,
+      "motion": "zoom_in",
+      "sync_keyword": "pegang",
+      "elements": [
+        {
+          "asset_id": "tepi_jurang_darurat",
+          "x": 960.0,
+          "y": 540.0,
+          "scale": 1.0,
+          "enter_anim": "slide_in_right",
+          "callout": "Bantu di Jurang Saja",
+          "label": null,
+          "widget": null,
+          "sync_keyword": null,
+          "appear_at_sec": null,
+          "pivot": null,
+          "secondary_motion": null,
+          "frame_style": null,
+          "assetAbsPath": "/mnt/nvme/saur-abah/episodes/ep008_jebakan_niat_baik_short/assets/tepi_jurang_darurat.svg",
+          "assetPublicPath": "scene_media/tepi_jurang_darurat.svg"
+        }
+      ],
+      "callouts": [],
+      "flow_nodes": [],
+      "route_stops": [],
+      "milestones": [],
+      "bars": [],
+      "points": [],
+      "contrast_left": null,
+      "contrast_right": null,
+      "active_index": 0,
+      "action_fx": null,
+      "stamp_badge": null,
+      "sfxAbsPath": "/mnt/nvme/saur-abah/assets-shared/audio/whoosh_soft.wav",
+      "sfxPublicPath": "scene_media/whoosh_soft.wav",
+      "sfxEvents": [
+        {
+          "sfx_id": "whoosh_soft",
+          "sfxPublicPath": "scene_media/whoosh_soft.wav",
+          "at_sec": 8.44,
+          "volume": 0.18,
+          "kind": "custom"
+        },
+        {
+          "sfx_id": "marker_swipe",
+          "sfxPublicPath": "scene_media/marker_swipe.wav",
+          "at_sec": 10.0,
+          "volume": 0.18,
+          "kind": "highlight"
+        }
+      ]
+    },
+    {
+      "beat_id": "b04",
+      "line_id": "d012",
+      "start_sec": 12.5,
+      "end_sec": 16.12,
+      "transition": "iris_ink",
+      "sfx": "pop_wood",
+      "kicker": "RANGKUMAN UJANG",
+      "headline": "Tiga Rem Anti Keceplosan",
+      "sub_label": null,
+      "keyword": null,
+      "highlight_word": null,
+      "highlight_at_sec": null,
+      "frame_style": null,
+      "note": null,
+      "card_points": [],
+      "layout": "studio_cutback",
+      "theme": "dark_editorial",
+      "pip_speaker": false,
+      "asset_id": null,
+      "motion": "zoom_in",
+      "sync_keyword": null,
+      "elements": [],
+      "callouts": [],
+      "flow_nodes": [],
+      "route_stops": [],
+      "milestones": [],
+      "bars": [],
+      "points": [],
+      "contrast_left": null,
+      "contrast_right": null,
+      "active_index": 0,
+      "action_fx": null,
+      "stamp_badge": null,
+      "sfxAbsPath": "/mnt/nvme/saur-abah/assets-shared/audio/pop_wood.wav",
+      "sfxPublicPath": "scene_media/pop_wood.wav",
+      "sfxEvents": [
+        {
+          "sfx_id": "pop_wood",
+          "sfxPublicPath": "scene_media/pop_wood.wav",
+          "at_sec": 12.5,
+          "volume": 0.18,
+          "kind": "custom"
+        }
+      ]
+    },
+    {
+      "beat_id": "b05",
+      "line_id": "d012",
+      "start_sec": 16.12,
+      "end_sec": 18.32,
+      "transition": "card_flip_slide",
+      "sfx": "scan_beep",
+      "kicker": "REM PERTAMA",
+      "headline": "Tahan Sepuluh Detik Dulu",
+      "sub_label": null,
+      "keyword": null,
+      "highlight_word": "Detik",
+      "highlight_at_sec": 16.98,
+      "frame_style": null,
+      "note": null,
+      "card_points": [],
+      "layout": "blueprint_callout",
+      "theme": "dark_editorial",
+      "pip_speaker": false,
+      "asset_id": null,
+      "motion": "zoom_in",
+      "sync_keyword": "tahan",
+      "elements": [
+        {
+          "asset_id": "rem_sepuluh_detik",
+          "x": 960.0,
+          "y": 540.0,
+          "scale": 1.0,
+          "enter_anim": "pop_bounce",
+          "callout": null,
+          "label": null,
+          "widget": null,
+          "sync_keyword": null,
+          "appear_at_sec": null,
+          "pivot": null,
+          "secondary_motion": "bob",
+          "frame_style": null,
+          "assetAbsPath": "/mnt/nvme/saur-abah/episodes/ep008_jebakan_niat_baik_short/assets/rem_sepuluh_detik.svg",
+          "assetPublicPath": "scene_media/rem_sepuluh_detik.svg"
+        }
+      ],
+      "callouts": [
+        {
+          "label": "Tahan 10 Detik",
+          "anchor_x": 900,
+          "anchor_y": 480,
+          "side": "left",
+          "appear_at_sec": 16.8
+        },
+        {
+          "label": "Cegah Refleks Ambil Alih",
+          "anchor_x": 1030,
+          "anchor_y": 590,
+          "side": "right",
+          "appear_at_sec": 17.35
+        }
+      ],
+      "flow_nodes": [],
+      "route_stops": [],
+      "milestones": [],
+      "bars": [],
+      "points": [],
+      "contrast_left": null,
+      "contrast_right": null,
+      "active_index": 0,
+      "action_fx": null,
+      "stamp_badge": null,
+      "sfxAbsPath": "/mnt/nvme/saur-abah/assets-shared/audio/scan_beep.wav",
+      "sfxPublicPath": "scene_media/scan_beep.wav",
+      "sfxEvents": [
+        {
+          "sfx_id": "scan_beep",
+          "sfxPublicPath": "scene_media/scan_beep.wav",
+          "at_sec": 16.12,
+          "volume": 0.18,
+          "kind": "custom"
+        }
+      ]
+    },
+    {
+      "beat_id": "b06",
+      "line_id": "d012",
+      "start_sec": 18.32,
+      "end_sec": 22.1,
+      "transition": "paper_wipe",
+      "sfx": "marker_swipe",
+      "kicker": "REM KEDUA",
+      "headline": "Tanya Macetnya Di Mana",
+      "sub_label": "Bukan Ambil Alih",
+      "keyword": null,
+      "highlight_word": "Macetnya",
+      "highlight_at_sec": 19.0,
+      "frame_style": null,
+      "note": "Tanya 'macetnya di mana?', bukan langsung ambil alih.",
+      "card_points": [],
+      "layout": "quote_highlight",
+      "theme": "sage_nostalgia",
+      "pip_speaker": true,
+      "asset_id": null,
+      "motion": "zoom_in",
+      "sync_keyword": "tanya",
+      "elements": [],
+      "callouts": [],
+      "flow_nodes": [],
+      "route_stops": [],
+      "milestones": [],
+      "bars": [],
+      "points": [],
+      "contrast_left": null,
+      "contrast_right": null,
+      "active_index": 0,
+      "action_fx": null,
+      "stamp_badge": null,
+      "sfxAbsPath": "/mnt/nvme/saur-abah/assets-shared/audio/marker_swipe.wav",
+      "sfxPublicPath": "scene_media/marker_swipe.wav",
+      "sfxEvents": [
+        {
+          "sfx_id": "marker_swipe",
+          "sfxPublicPath": "scene_media/marker_swipe.wav",
+          "at_sec": 18.32,
+          "volume": 0.18,
+          "kind": "custom"
+        }
+      ]
+    },
+    {
+      "beat_id": "b07",
+      "line_id": "d012",
+      "start_sec": 22.1,
+      "end_sec": 24.55,
+      "transition": "curtain_split",
+      "sfx": "stamp_thud",
+      "kicker": "REM KETIGA",
+      "headline": "Biarkan Dia Tuntaskan Sendiri",
+      "sub_label": null,
+      "keyword": null,
+      "highlight_word": "Tuntaskan",
+      "highlight_at_sec": 22.32,
+      "frame_style": null,
+      "note": null,
+      "card_points": [],
+      "layout": "diagram_flow",
+      "theme": "paper_warm",
+      "pip_speaker": false,
+      "asset_id": null,
+      "motion": "zoom_in",
+      "sync_keyword": "biarkan",
+      "elements": [],
+      "callouts": [],
+      "flow_nodes": [
+        {
+          "title": "Tahan 10 Detik",
+          "subtitle": "Cegah refleks ikut campur",
+          "appear_at_sec": 21.2
+        },
+        {
+          "title": "Tanya Macetnya",
+          "subtitle": "Arahkan tanpa merebut",
+          "appear_at_sec": 21.8
+        },
+        {
+          "title": "Tuntaskan Sendiri",
+          "subtitle": "Langkah akhir miliknya",
+          "appear_at_sec": 22.35
+        }
+      ],
+      "route_stops": [],
+      "milestones": [],
+      "bars": [],
+      "points": [],
+      "contrast_left": null,
+      "contrast_right": null,
+      "active_index": 0,
+      "action_fx": null,
+      "stamp_badge": {
+        "text": "MANDIRI!",
+        "appear_at_sec": 23.6
+      },
+      "sfxAbsPath": "/mnt/nvme/saur-abah/assets-shared/audio/stamp_thud.wav",
+      "sfxPublicPath": "scene_media/stamp_thud.wav",
+      "sfxEvents": [
+        {
+          "sfx_id": "stamp_thud",
+          "sfxPublicPath": "scene_media/stamp_thud.wav",
+          "at_sec": 22.1,
+          "volume": 0.18,
+          "kind": "custom"
+        },
+        {
+          "sfx_id": "stamp_thud",
+          "sfxPublicPath": "scene_media/stamp_thud.wav",
+          "at_sec": 23.6,
+          "volume": 0.2,
+          "kind": "stamp"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "line_id": "d011",
+      "speaker": "abah",
+      "text": "Jebakan ini sering kejadian ke anak, pasangan, sampai tim kerja. Jadi bedain kondisi darurat sama ruang tumbuh: pegang tangannya pas ada jurang, jangan digendong terus di jalan datar!",
+      "displayText": "Jebakan ini sering kejadian ke anak, pasangan, sampai tim kerja. Jadi bedain kondisi darurat sama ruang tumbuh: pegang tangannya pas ada jurang, jangan digendong terus di jalan datar!",
+      "rawText": "[warm] Jebakan ini sering kejadian ke anak, pasangan, sampai tim kerja. Jadi bedain kondisi darurat sama ruang tumbuh: pegang tangannya pas ada jurang, jangan digendong terus di jalan datar!",
+      "emotion": "warm",
+      "camera_focus": null,
+      "gimmick": "explain",
+      "startSec": 0.0,
+      "endSec": 12.48,
+      "audioOffsetSec": 0.0,
+      "playAudio": true,
+      "visemes": [
+        {
+          "start": 0.0,
+          "end": 0.17,
+          "value": "X"
+        },
+        {
+          "start": 0.17,
+          "end": 0.28,
+          "value": "F"
+        },
+        {
+          "start": 0.28,
+          "end": 0.36,
+          "value": "A"
+        },
+        {
+          "start": 0.36,
+          "end": 0.62,
+          "value": "C"
+        },
+        {
+          "start": 0.62,
+          "end": 0.83,
+          "value": "B"
+        },
+        {
+          "start": 0.83,
+          "end": 1.11,
+          "value": "C"
+        },
+        {
+          "start": 1.11,
+          "end": 1.53,
+          "value": "B"
+        },
+        {
+          "start": 1.53,
+          "end": 1.6,
+          "value": "C"
+        },
+        {
+          "start": 1.6,
+          "end": 1.74,
+          "value": "B"
+        },
+        {
+          "start": 1.74,
+          "end": 1.95,
+          "value": "C"
+        },
+        {
+          "start": 1.95,
+          "end": 2.03,
+          "value": "A"
+        },
+        {
+          "start": 2.03,
+          "end": 2.31,
+          "value": "B"
+        },
+        {
+          "start": 2.31,
+          "end": 2.6,
+          "value": "C"
+        },
+        {
+          "start": 2.6,
+          "end": 2.75,
+          "value": "A"
+        },
+        {
+          "start": 2.75,
+          "end": 2.8,
+          "value": "C"
+        },
+        {
+          "start": 2.8,
+          "end": 3.06,
+          "value": "B"
+        },
+        {
+          "start": 3.06,
+          "end": 3.14,
+          "value": "A"
+        },
+        {
+          "start": 3.14,
+          "end": 3.27,
+          "value": "D"
+        },
+        {
+          "start": 3.27,
+          "end": 3.41,
+          "value": "B"
+        },
+        {
+          "start": 3.41,
+          "end": 3.48,
+          "value": "D"
+        },
+        {
+          "start": 3.48,
+          "end": 3.83,
+          "value": "C"
+        },
+        {
+          "start": 3.83,
+          "end": 3.97,
+          "value": "B"
+        },
+        {
+          "start": 3.97,
+          "end": 4.04,
+          "value": "D"
+        },
+        {
+          "start": 4.04,
+          "end": 4.1,
+          "value": "A"
+        },
+        {
+          "start": 4.1,
+          "end": 4.16,
+          "value": "B"
+        },
+        {
+          "start": 4.16,
+          "end": 4.24,
+          "value": "A"
+        },
+        {
+          "start": 4.24,
+          "end": 4.34,
+          "value": "B"
+        },
+        {
+          "start": 4.34,
+          "end": 4.62,
+          "value": "F"
+        },
+        {
+          "start": 4.62,
+          "end": 4.69,
+          "value": "B"
+        },
+        {
+          "start": 4.69,
+          "end": 4.76,
+          "value": "C"
+        },
+        {
+          "start": 4.76,
+          "end": 5.13,
+          "value": "A"
+        },
+        {
+          "start": 5.13,
+          "end": 5.3,
+          "value": "B"
+        },
+        {
+          "start": 5.3,
+          "end": 5.44,
+          "value": "F"
+        },
+        {
+          "start": 5.44,
+          "end": 5.84,
+          "value": "B"
+        },
+        {
+          "start": 5.84,
+          "end": 5.92,
+          "value": "A"
+        },
+        {
+          "start": 5.92,
+          "end": 6.02,
+          "value": "B"
+        },
+        {
+          "start": 6.02,
+          "end": 6.16,
+          "value": "C"
+        },
+        {
+          "start": 6.16,
+          "end": 6.58,
+          "value": "B"
+        },
+        {
+          "start": 6.58,
+          "end": 6.66,
+          "value": "A"
+        },
+        {
+          "start": 6.66,
+          "end": 6.79,
+          "value": "B"
+        },
+        {
+          "start": 6.79,
+          "end": 6.87,
+          "value": "A"
+        },
+        {
+          "start": 6.87,
+          "end": 6.93,
+          "value": "C"
+        },
+        {
+          "start": 6.93,
+          "end": 7.06,
+          "value": "B"
+        },
+        {
+          "start": 7.06,
+          "end": 7.14,
+          "value": "A"
+        },
+        {
+          "start": 7.14,
+          "end": 7.21,
+          "value": "C"
+        },
+        {
+          "start": 7.21,
+          "end": 7.42,
+          "value": "B"
+        },
+        {
+          "start": 7.42,
+          "end": 7.49,
+          "value": "C"
+        },
+        {
+          "start": 7.49,
+          "end": 7.59,
+          "value": "A"
+        },
+        {
+          "start": 7.59,
+          "end": 7.64,
+          "value": "B"
+        },
+        {
+          "start": 7.64,
+          "end": 7.96,
+          "value": "F"
+        },
+        {
+          "start": 7.96,
+          "end": 8.45,
+          "value": "B"
+        },
+        {
+          "start": 8.45,
+          "end": 8.82,
+          "value": "X"
+        },
+        {
+          "start": 8.82,
+          "end": 8.88,
+          "value": "B"
+        },
+        {
+          "start": 8.88,
+          "end": 9.15,
+          "value": "C"
+        },
+        {
+          "start": 9.15,
+          "end": 9.23,
+          "value": "A"
+        },
+        {
+          "start": 9.23,
+          "end": 9.57,
+          "value": "C"
+        },
+        {
+          "start": 9.57,
+          "end": 9.64,
+          "value": "B"
+        },
+        {
+          "start": 9.64,
+          "end": 9.71,
+          "value": "C"
+        },
+        {
+          "start": 9.71,
+          "end": 9.84,
+          "value": "A"
+        },
+        {
+          "start": 9.84,
+          "end": 9.92,
+          "value": "B"
+        },
+        {
+          "start": 9.92,
+          "end": 10.0,
+          "value": "A"
+        },
+        {
+          "start": 10.0,
+          "end": 10.29,
+          "value": "F"
+        },
+        {
+          "start": 10.29,
+          "end": 10.43,
+          "value": "B"
+        },
+        {
+          "start": 10.43,
+          "end": 10.64,
+          "value": "E"
+        },
+        {
+          "start": 10.64,
+          "end": 10.88,
+          "value": "B"
+        },
+        {
+          "start": 10.88,
+          "end": 11.08,
+          "value": "C"
+        },
+        {
+          "start": 11.08,
+          "end": 11.16,
+          "value": "A"
+        },
+        {
+          "start": 11.16,
+          "end": 11.36,
+          "value": "B"
+        },
+        {
+          "start": 11.36,
+          "end": 11.43,
+          "value": "E"
+        },
+        {
+          "start": 11.43,
+          "end": 11.5,
+          "value": "F"
+        },
+        {
+          "start": 11.5,
+          "end": 11.58,
+          "value": "A"
+        },
+        {
+          "start": 11.58,
+          "end": 11.75,
+          "value": "F"
+        },
+        {
+          "start": 11.75,
+          "end": 11.82,
+          "value": "B"
+        },
+        {
+          "start": 11.82,
+          "end": 11.96,
+          "value": "D"
+        },
+        {
+          "start": 11.96,
+          "end": 12.03,
+          "value": "C"
+        },
+        {
+          "start": 12.03,
+          "end": 12.05,
+          "value": "A"
+        },
+        {
+          "start": 12.05,
+          "end": 12.13,
+          "value": "C"
+        },
+        {
+          "start": 12.13,
+          "end": 12.21,
+          "value": "A"
+        },
+        {
+          "start": 12.21,
+          "end": 12.35,
+          "value": "C"
+        },
+        {
+          "start": 12.35,
+          "end": 12.48,
+          "value": "B"
+        }
+      ],
+      "words": [
+        {
+          "word": "Jebakan",
+          "startSec": 0.0,
+          "endSec": 0.54
+        },
+        {
+          "word": "ini",
+          "startSec": 0.54,
+          "endSec": 0.88
+        },
+        {
+          "word": "sering",
+          "startSec": 0.88,
+          "endSec": 1.38
+        },
+        {
+          "word": "kejadian",
+          "startSec": 1.38,
+          "endSec": 1.88
+        },
+        {
+          "word": "ke",
+          "startSec": 2.02,
+          "endSec": 2.34
+        },
+        {
+          "word": "anak,",
+          "startSec": 2.34,
+          "endSec": 2.72
+        },
+        {
+          "word": "pasangan,",
+          "startSec": 2.94,
+          "endSec": 3.7
+        },
+        {
+          "word": "sampai",
+          "startSec": 3.74,
+          "endSec": 4.12
+        },
+        {
+          "word": "tim",
+          "startSec": 4.12,
+          "endSec": 4.34
+        },
+        {
+          "word": "kerja.",
+          "startSec": 4.34,
+          "endSec": 4.74
+        },
+        {
+          "word": "Jadi",
+          "startSec": 4.84,
+          "endSec": 5.52
+        },
+        {
+          "word": "bedain",
+          "startSec": 5.52,
+          "endSec": 6.26
+        },
+        {
+          "word": "kondisi",
+          "startSec": 6.26,
+          "endSec": 6.8
+        },
+        {
+          "word": "darurat",
+          "startSec": 6.8,
+          "endSec": 7.22
+        },
+        {
+          "word": "sama",
+          "startSec": 7.22,
+          "endSec": 7.44
+        },
+        {
+          "word": "ruang",
+          "startSec": 7.44,
+          "endSec": 7.88
+        },
+        {
+          "word": "tumbuh:",
+          "startSec": 7.88,
+          "endSec": 8.36
+        },
+        {
+          "word": "pegang",
+          "startSec": 8.44,
+          "endSec": 9.14
+        },
+        {
+          "word": "tangannya",
+          "startSec": 9.14,
+          "endSec": 9.6
+        },
+        {
+          "word": "pas",
+          "startSec": 9.6,
+          "endSec": 9.84
+        },
+        {
+          "word": "ada",
+          "startSec": 9.84,
+          "endSec": 10.0
+        },
+        {
+          "word": "jurang,",
+          "startSec": 10.0,
+          "endSec": 10.54
+        },
+        {
+          "word": "jangan",
+          "startSec": 10.54,
+          "endSec": 10.98
+        },
+        {
+          "word": "digendong",
+          "startSec": 10.98,
+          "endSec": 11.5
+        },
+        {
+          "word": "terus",
+          "startSec": 11.5,
+          "endSec": 11.68
+        },
+        {
+          "word": "di",
+          "startSec": 11.68,
+          "endSec": 11.86
+        },
+        {
+          "word": "jalan",
+          "startSec": 11.86,
+          "endSec": 12.02
+        },
+        {
+          "word": "datar!",
+          "startSec": 12.02,
+          "endSec": 12.42
+        }
+      ],
+      "audioPublicPath": "scene_media/d011_s05.wav"
+    },
+    {
+      "line_id": "d012",
+      "speaker": "cucu",
+      "text": "Oke, berarti ada tiga rem biar enggak keceplosan: tahan sepuluh detik sebelum ikut campur, tanya 'macetnya di mana?' bukan ambil alih, lalu biarkan dia tuntaskan langkah terakhirnya sendiri.",
+      "displayText": "Oke, berarti ada tiga rem biar enggak keceplosan: tahan sepuluh detik sebelum ikut campur, tanya 'macetnya di mana?' bukan ambil alih, lalu biarkan dia tuntaskan langkah terakhirnya sendiri.",
+      "rawText": "[warm] Oke, berarti ada tiga rem biar enggak keceplosan: tahan sepuluh detik sebelum ikut campur, tanya 'macetnya di mana?' bukan ambil alih, lalu biarkan dia tuntaskan langkah terakhirnya sendiri.",
+      "emotion": "warm",
+      "camera_focus": null,
+      "gimmick": "thumbs_up",
+      "startSec": 12.48,
+      "endSec": 24.55,
+      "audioOffsetSec": 12.48,
+      "playAudio": false,
+      "visemes": [
+        {
+          "start": 0.0,
+          "end": 0.15,
+          "value": "B"
+        },
+        {
+          "start": 0.15,
+          "end": 0.52,
+          "value": "X"
+        },
+        {
+          "start": 0.52,
+          "end": 0.59,
+          "value": "E"
+        },
+        {
+          "start": 0.59,
+          "end": 0.87,
+          "value": "C"
+        },
+        {
+          "start": 0.87,
+          "end": 0.94,
+          "value": "B"
+        },
+        {
+          "start": 0.94,
+          "end": 1.15,
+          "value": "C"
+        },
+        {
+          "start": 1.15,
+          "end": 1.45,
+          "value": "A"
+        },
+        {
+          "start": 1.45,
+          "end": 1.63,
+          "value": "C"
+        },
+        {
+          "start": 1.63,
+          "end": 1.71,
+          "value": "A"
+        },
+        {
+          "start": 1.71,
+          "end": 1.83,
+          "value": "B"
+        },
+        {
+          "start": 1.83,
+          "end": 1.97,
+          "value": "C"
+        },
+        {
+          "start": 1.97,
+          "end": 2.05,
+          "value": "A"
+        },
+        {
+          "start": 2.05,
+          "end": 2.12,
+          "value": "B"
+        },
+        {
+          "start": 2.12,
+          "end": 2.26,
+          "value": "C"
+        },
+        {
+          "start": 2.26,
+          "end": 3.03,
+          "value": "B"
+        },
+        {
+          "start": 3.03,
+          "end": 3.15,
+          "value": "A"
+        },
+        {
+          "start": 3.15,
+          "end": 3.21,
+          "value": "B"
+        },
+        {
+          "start": 3.21,
+          "end": 3.26,
+          "value": "D"
+        },
+        {
+          "start": 3.26,
+          "end": 3.33,
+          "value": "B"
+        },
+        {
+          "start": 3.33,
+          "end": 3.4,
+          "value": "C"
+        },
+        {
+          "start": 3.4,
+          "end": 3.48,
+          "value": "A"
+        },
+        {
+          "start": 3.48,
+          "end": 3.62,
+          "value": "B"
+        },
+        {
+          "start": 3.62,
+          "end": 3.9,
+          "value": "C"
+        },
+        {
+          "start": 3.9,
+          "end": 4.02,
+          "value": "A"
+        },
+        {
+          "start": 4.02,
+          "end": 4.3,
+          "value": "C"
+        },
+        {
+          "start": 4.3,
+          "end": 4.44,
+          "value": "B"
+        },
+        {
+          "start": 4.44,
+          "end": 4.55,
+          "value": "A"
+        },
+        {
+          "start": 4.55,
+          "end": 4.61,
+          "value": "H"
+        },
+        {
+          "start": 4.61,
+          "end": 4.8,
+          "value": "C"
+        },
+        {
+          "start": 4.8,
+          "end": 5.08,
+          "value": "B"
+        },
+        {
+          "start": 5.08,
+          "end": 5.29,
+          "value": "F"
+        },
+        {
+          "start": 5.29,
+          "end": 5.43,
+          "value": "B"
+        },
+        {
+          "start": 5.43,
+          "end": 5.5,
+          "value": "E"
+        },
+        {
+          "start": 5.5,
+          "end": 5.59,
+          "value": "A"
+        },
+        {
+          "start": 5.59,
+          "end": 5.83,
+          "value": "E"
+        },
+        {
+          "start": 5.83,
+          "end": 5.88,
+          "value": "A"
+        },
+        {
+          "start": 5.88,
+          "end": 5.96,
+          "value": "B"
+        },
+        {
+          "start": 5.96,
+          "end": 6.31,
+          "value": "X"
+        },
+        {
+          "start": 6.31,
+          "end": 6.42,
+          "value": "B"
+        },
+        {
+          "start": 6.42,
+          "end": 6.5,
+          "value": "A"
+        },
+        {
+          "start": 6.5,
+          "end": 6.63,
+          "value": "C"
+        },
+        {
+          "start": 6.63,
+          "end": 6.84,
+          "value": "B"
+        },
+        {
+          "start": 6.84,
+          "end": 6.92,
+          "value": "A"
+        },
+        {
+          "start": 6.92,
+          "end": 7.26,
+          "value": "B"
+        },
+        {
+          "start": 7.26,
+          "end": 7.4,
+          "value": "C"
+        },
+        {
+          "start": 7.4,
+          "end": 7.48,
+          "value": "A"
+        },
+        {
+          "start": 7.48,
+          "end": 7.84,
+          "value": "C"
+        },
+        {
+          "start": 7.84,
+          "end": 7.91,
+          "value": "F"
+        },
+        {
+          "start": 7.91,
+          "end": 8.05,
+          "value": "B"
+        },
+        {
+          "start": 8.05,
+          "end": 8.13,
+          "value": "A"
+        },
+        {
+          "start": 8.13,
+          "end": 8.2,
+          "value": "C"
+        },
+        {
+          "start": 8.2,
+          "end": 8.27,
+          "value": "B"
+        },
+        {
+          "start": 8.27,
+          "end": 8.34,
+          "value": "H"
+        },
+        {
+          "start": 8.34,
+          "end": 8.41,
+          "value": "C"
+        },
+        {
+          "start": 8.41,
+          "end": 8.48,
+          "value": "E"
+        },
+        {
+          "start": 8.48,
+          "end": 8.62,
+          "value": "B"
+        },
+        {
+          "start": 8.62,
+          "end": 8.74,
+          "value": "A"
+        },
+        {
+          "start": 8.74,
+          "end": 9.06,
+          "value": "C"
+        },
+        {
+          "start": 9.06,
+          "end": 9.13,
+          "value": "E"
+        },
+        {
+          "start": 9.13,
+          "end": 9.27,
+          "value": "F"
+        },
+        {
+          "start": 9.27,
+          "end": 9.36,
+          "value": "A"
+        },
+        {
+          "start": 9.36,
+          "end": 9.88,
+          "value": "C"
+        },
+        {
+          "start": 9.88,
+          "end": 9.96,
+          "value": "A"
+        },
+        {
+          "start": 9.96,
+          "end": 10.05,
+          "value": "F"
+        },
+        {
+          "start": 10.05,
+          "end": 10.13,
+          "value": "A"
+        },
+        {
+          "start": 10.13,
+          "end": 10.26,
+          "value": "D"
+        },
+        {
+          "start": 10.26,
+          "end": 10.33,
+          "value": "B"
+        },
+        {
+          "start": 10.33,
+          "end": 10.47,
+          "value": "C"
+        },
+        {
+          "start": 10.47,
+          "end": 10.57,
+          "value": "A"
+        },
+        {
+          "start": 10.57,
+          "end": 10.66,
+          "value": "H"
+        },
+        {
+          "start": 10.66,
+          "end": 10.87,
+          "value": "C"
+        },
+        {
+          "start": 10.87,
+          "end": 10.95,
+          "value": "A"
+        },
+        {
+          "start": 10.95,
+          "end": 11.08,
+          "value": "D"
+        },
+        {
+          "start": 11.08,
+          "end": 11.43,
+          "value": "B"
+        },
+        {
+          "start": 11.43,
+          "end": 11.57,
+          "value": "C"
+        },
+        {
+          "start": 11.57,
+          "end": 11.99,
+          "value": "B"
+        },
+        {
+          "start": 11.99,
+          "end": 12.07,
+          "value": "X"
+        }
+      ],
+      "words": [
+        {
+          "word": "Oke,",
+          "startSec": 0.06,
+          "endSec": 0.68
+        },
+        {
+          "word": "berarti",
+          "startSec": 0.82,
+          "endSec": 1.78
+        },
+        {
+          "word": "ada",
+          "startSec": 1.78,
+          "endSec": 1.94
+        },
+        {
+          "word": "tiga",
+          "startSec": 1.94,
+          "endSec": 2.2
+        },
+        {
+          "word": "rem",
+          "startSec": 2.2,
+          "endSec": 2.48
+        },
+        {
+          "word": "biar",
+          "startSec": 2.48,
+          "endSec": 2.74
+        },
+        {
+          "word": "enggak",
+          "startSec": 2.74,
+          "endSec": 2.82
+        },
+        {
+          "word": "keceplosan:",
+          "startSec": 2.82,
+          "endSec": 3.38
+        },
+        {
+          "word": "tahan",
+          "startSec": 3.64,
+          "endSec": 4.34
+        },
+        {
+          "word": "sepuluh",
+          "startSec": 4.34,
+          "endSec": 4.5
+        },
+        {
+          "word": "detik",
+          "startSec": 4.5,
+          "endSec": 4.88
+        },
+        {
+          "word": "sebelum",
+          "startSec": 4.88,
+          "endSec": 5.14
+        },
+        {
+          "word": "ikut",
+          "startSec": 5.14,
+          "endSec": 5.3
+        },
+        {
+          "word": "campur,",
+          "startSec": 5.3,
+          "endSec": 5.78
+        },
+        {
+          "word": "tanya",
+          "startSec": 5.84,
+          "endSec": 6.52
+        },
+        {
+          "word": "'macetnya",
+          "startSec": 6.52,
+          "endSec": 7.12
+        },
+        {
+          "word": "di",
+          "startSec": 7.12,
+          "endSec": 7.5
+        },
+        {
+          "word": "mana?'",
+          "startSec": 7.6,
+          "endSec": 7.98
+        },
+        {
+          "word": "bukan",
+          "startSec": 7.98,
+          "endSec": 8.28
+        },
+        {
+          "word": "ambil",
+          "startSec": 8.28,
+          "endSec": 8.6
+        },
+        {
+          "word": "alih,",
+          "startSec": 8.64,
+          "endSec": 9.24
+        },
+        {
+          "word": "lalu",
+          "startSec": 9.24,
+          "endSec": 9.62
+        },
+        {
+          "word": "biarkan",
+          "startSec": 9.62,
+          "endSec": 9.84
+        },
+        {
+          "word": "dia",
+          "startSec": 9.84,
+          "endSec": 10.48
+        },
+        {
+          "word": "tuntaskan",
+          "startSec": 10.48,
+          "endSec": 10.9
+        },
+        {
+          "word": "langkah",
+          "startSec": 10.9,
+          "endSec": 11.26
+        },
+        {
+          "word": "terakhirnya",
+          "startSec": 11.26,
+          "endSec": 11.32
+        },
+        {
+          "word": "sendiri.",
+          "startSec": 11.32,
+          "endSec": 11.54
+        }
+      ],
+      "audioPublicPath": ""
+    }
+  ]
+}

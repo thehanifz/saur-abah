@@ -1,0 +1,63 @@
+{
+  "episode_id": "ep009_tubuh_ayah_tempat_bermain",
+  "model": "gemini-3.8-flash-tts (Google AI Studio)",
+  "voices": {
+    "abah": "Algenib",
+    "cucu": "Puck"
+  },
+  "temperature": 1.0,
+  "needs_rvc": false,
+  "scenes": [
+    {
+      "scene_id": "s01",
+      "audio_file": "audio/s01.wav",
+      "duration_sec": 42.89
+    },
+    {
+      "scene_id": "s02",
+      "audio_file": "audio/s02.wav",
+      "duration_sec": 31.98
+    },
+    {
+      "scene_id": "s03",
+      "audio_file": "audio/s03.wav",
+      "duration_sec": 31.21
+    },
+    {
+      "scene_id": "s04",
+      "audio_file": "audio/s04.wav",
+      "duration_sec": 44.52
+    },
+    {
+      "scene_id": "s05",
+      "audio_file": "audio/s05.wav",
+      "duration_sec": 44.75
+    },
+    {
+      "scene_id": "s06",
+      "audio_file": "audio/s06.wav",
+      "duration_sec": 32.54
+    },
+    {
+      "scene_id": "s07",
+      "audio_file": "audio/s07.wav",
+      "duration_sec": 38.55
+    },
+    {
+      "scene_id": "s08",
+      "audio_file": "audio/s08.wav",
+      "duration_sec": 39.79
+    },
+    {
+      "scene_id": "s09",
+      "audio_file": "audio/s09.wav",
+      "duration_sec": 42.14
+    },
+    {
+      "scene_id": "s10",
+      "audio_file": "audio/s10.wav",
+      "duration_sec": 36.14
+    }
+  ],
+  "total_duration_sec": 384.51
+}

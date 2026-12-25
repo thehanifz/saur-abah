@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <ellipse cx="200" cy="348" rx="154" ry="18" fill="#261B14" opacity="0.16"/>
+  <!-- Warm radiating glow behind shield heart -->
+  <circle cx="200" cy="158" r="96" fill="#FFE8A8" opacity="0.5"/>
+  <!-- Soft pillow/mattress base -->
+  <path d="M56 268 Q200 206 344 268 Q350 326 296 334 L104 334 Q50 326 56 268 Z" fill="#F4ECDC" stroke="#261B14" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M88 282 Q200 242 312 282" fill="none" stroke="#E0914D" stroke-width="7" stroke-linecap="round"/>
+  <!-- Warm blanket corner -->
+  <path d="M214 236 Q284 226 332 276 L320 322 L210 322 Z" fill="#993D22" stroke="#261B14" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Safety shield + heart above -->
+  <path d="M200 58 L272 86 L262 172 Q254 218 200 246 Q146 218 138 172 L128 86 Z" fill="#2C594D" stroke="#261B14" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M200 198 C200 198 156 172 156 140 C156 122 170 112 184 120 C192 124 200 134 200 134 C200 134 208 124 216 120 C230 112 244 122 244 140 C244 172 200 198 200 198 Z" fill="#E0914D" stroke="#261B14" stroke-width="6" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,906 @@
+{
+  "episode_id": "ep008_jebakan_niat_baik_short",
+  "episode_title": "Terlalu Rajin Menolong Bisa Melumpuhkan — POVcast Motion Short",
+  "fps": 24,
+  "resolution": [
+    1080,
+    1920
+  ],
+  "scene_id": "s01",
+  "type": "studio_podcast",
+  "scene_role": "hook",
+  "camera": "speaker_locked",
+  "camera_mode": "speaker_locked",
+  "bg_theme": "paper_warm",
+  "template": null,
+  "durationSec": 19.35,
+  "sfxInPublicPath": "scene_media/whoosh_soft.wav",
+  "visual_props": {
+    "studio_bg": "studio-saung-flat.jpg"
+  },
+  "beats": [],
+  "segments": [
+    {
+      "line_id": "d001",
+      "speaker": "cucu",
+      "text": "Bah, aku baru bantuin temen beresin laporan kantor biar cepet kelar, kok malah dimarahin kurang ajar?!",
+      "displayText": "Bah, aku baru bantuin temen beresin laporan kantor biar cepet kelar, kok malah dimarahin kurang ajar?!",
+      "rawText": "[complaining, animated] Bah, aku baru bantuin temen beresin laporan kantor biar cepet kelar, kok malah dimarahin kurang ajar?!",
+      "emotion": "complaining",
+      "camera_focus": null,
+      "gimmick": "explain",
+      "startSec": 0.0,
+      "endSec": 5.96,
+      "audioOffsetSec": 0.0,
+      "playAudio": true,
+      "visemes": [
+        {
+          "start": 0.0,
+          "end": 0.03,
+          "value": "A"
+        },
+        {
+          "start": 0.03,
+          "end": 0.17,
+          "value": "C"
+        },
+        {
+          "start": 0.17,
+          "end": 0.24,
+          "value": "E"
+        },
+        {
+          "start": 0.24,
+          "end": 0.31,
+          "value": "G"
+        },
+        {
+          "start": 0.31,
+          "end": 0.4,
+          "value": "A"
+        },
+        {
+          "start": 0.4,
+          "end": 0.76,
+          "value": "C"
+        },
+        {
+          "start": 0.76,
+          "end": 0.97,
+          "value": "B"
+        },
+        {
+          "start": 0.97,
+          "end": 1.53,
+          "value": "F"
+        },
+        {
+          "start": 1.53,
+          "end": 1.61,
+          "value": "A"
+        },
+        {
+          "start": 1.61,
+          "end": 1.7,
+          "value": "C"
+        },
+        {
+          "start": 1.7,
+          "end": 1.78,
+          "value": "A"
+        },
+        {
+          "start": 1.78,
+          "end": 1.86,
+          "value": "B"
+        },
+        {
+          "start": 1.86,
+          "end": 1.94,
+          "value": "A"
+        },
+        {
+          "start": 1.94,
+          "end": 2.16,
+          "value": "C"
+        },
+        {
+          "start": 2.16,
+          "end": 2.3,
+          "value": "B"
+        },
+        {
+          "start": 2.3,
+          "end": 2.37,
+          "value": "H"
+        },
+        {
+          "start": 2.37,
+          "end": 2.49,
+          "value": "A"
+        },
+        {
+          "start": 2.49,
+          "end": 2.6,
+          "value": "B"
+        },
+        {
+          "start": 2.6,
+          "end": 2.88,
+          "value": "C"
+        },
+        {
+          "start": 2.88,
+          "end": 2.96,
+          "value": "A"
+        },
+        {
+          "start": 2.96,
+          "end": 3.07,
+          "value": "E"
+        },
+        {
+          "start": 3.07,
+          "end": 3.15,
+          "value": "A"
+        },
+        {
+          "start": 3.15,
+          "end": 3.68,
+          "value": "B"
+        },
+        {
+          "start": 3.68,
+          "end": 3.82,
+          "value": "H"
+        },
+        {
+          "start": 3.82,
+          "end": 3.89,
+          "value": "C"
+        },
+        {
+          "start": 3.89,
+          "end": 4.1,
+          "value": "E"
+        },
+        {
+          "start": 4.1,
+          "end": 4.24,
+          "value": "C"
+        },
+        {
+          "start": 4.24,
+          "end": 4.45,
+          "value": "E"
+        },
+        {
+          "start": 4.45,
+          "end": 4.54,
+          "value": "A"
+        },
+        {
+          "start": 4.54,
+          "end": 4.77,
+          "value": "B"
+        },
+        {
+          "start": 4.77,
+          "end": 4.85,
+          "value": "A"
+        },
+        {
+          "start": 4.85,
+          "end": 4.92,
+          "value": "C"
+        },
+        {
+          "start": 4.92,
+          "end": 4.99,
+          "value": "B"
+        },
+        {
+          "start": 4.99,
+          "end": 5.2,
+          "value": "H"
+        },
+        {
+          "start": 5.2,
+          "end": 5.48,
+          "value": "C"
+        },
+        {
+          "start": 5.48,
+          "end": 5.62,
+          "value": "B"
+        },
+        {
+          "start": 5.62,
+          "end": 5.96,
+          "value": "C"
+        }
+      ],
+      "words": [
+        {
+          "word": "Bah,",
+          "startSec": 0.0,
+          "endSec": 0.16
+        },
+        {
+          "word": "aku",
+          "startSec": 0.32,
+          "endSec": 0.92
+        },
+        {
+          "word": "baru",
+          "startSec": 0.92,
+          "endSec": 1.12
+        },
+        {
+          "word": "bantuin",
+          "startSec": 1.12,
+          "endSec": 1.54
+        },
+        {
+          "word": "temen",
+          "startSec": 1.54,
+          "endSec": 1.84
+        },
+        {
+          "word": "beresin",
+          "startSec": 1.84,
+          "endSec": 2.2
+        },
+        {
+          "word": "laporan",
+          "startSec": 2.2,
+          "endSec": 2.6
+        },
+        {
+          "word": "kantor",
+          "startSec": 2.6,
+          "endSec": 3.1
+        },
+        {
+          "word": "biar",
+          "startSec": 3.1,
+          "endSec": 3.3
+        },
+        {
+          "word": "cepet",
+          "startSec": 3.3,
+          "endSec": 3.56
+        },
+        {
+          "word": "kelar,",
+          "startSec": 3.56,
+          "endSec": 3.88
+        },
+        {
+          "word": "kok",
+          "startSec": 3.96,
+          "endSec": 4.34
+        },
+        {
+          "word": "malah",
+          "startSec": 4.34,
+          "endSec": 4.66
+        },
+        {
+          "word": "dimarahin",
+          "startSec": 4.66,
+          "endSec": 5.02
+        },
+        {
+          "word": "kurang",
+          "startSec": 5.02,
+          "endSec": 5.28
+        },
+        {
+          "word": "ajar?!",
+          "startSec": 5.28,
+          "endSec": 5.76
+        }
+      ],
+      "audioPublicPath": "scene_media/d001_s01.wav"
+    },
+    {
+      "line_id": "d002",
+      "speaker": "abah",
+      "text": "Ya iyalah! Cara paling halus melumpuhkan orang teh bukan memusuhinya, Jang... tapi terlalu rajin menolongnya!",
+      "displayText": "Ya iyalah! Cara paling halus melumpuhkan orang teh bukan memusuhinya, Jang... tapi terlalu rajin menolongnya!",
+      "rawText": "[playful, chuckling] Ya iyalah! [laughs] Cara paling halus melumpuhkan orang téh bukan memusuhinya, Jang... tapi terlalu rajin menolongnya!",
+      "emotion": "mischievous",
+      "camera_focus": null,
+      "gimmick": "explain",
+      "startSec": 5.96,
+      "endSec": 15.88,
+      "audioOffsetSec": 5.96,
+      "playAudio": false,
+      "visemes": [
+        {
+          "start": 0.0,
+          "end": 0.01,
+          "value": "C"
+        },
+        {
+          "start": 0.01,
+          "end": 0.35,
+          "value": "X"
+        },
+        {
+          "start": 0.35,
+          "end": 0.57,
+          "value": "B"
+        },
+        {
+          "start": 0.57,
+          "end": 0.71,
+          "value": "C"
+        },
+        {
+          "start": 0.71,
+          "end": 0.78,
+          "value": "B"
+        },
+        {
+          "start": 0.78,
+          "end": 0.99,
+          "value": "C"
+        },
+        {
+          "start": 0.99,
+          "end": 1.27,
+          "value": "B"
+        },
+        {
+          "start": 1.27,
+          "end": 1.48,
+          "value": "C"
+        },
+        {
+          "start": 1.48,
+          "end": 1.62,
+          "value": "H"
+        },
+        {
+          "start": 1.62,
+          "end": 1.76,
+          "value": "D"
+        },
+        {
+          "start": 1.76,
+          "end": 2.25,
+          "value": "B"
+        },
+        {
+          "start": 2.25,
+          "end": 2.31,
+          "value": "A"
+        },
+        {
+          "start": 2.31,
+          "end": 2.36,
+          "value": "B"
+        },
+        {
+          "start": 2.36,
+          "end": 2.44,
+          "value": "A"
+        },
+        {
+          "start": 2.44,
+          "end": 2.63,
+          "value": "C"
+        },
+        {
+          "start": 2.63,
+          "end": 2.76,
+          "value": "A"
+        },
+        {
+          "start": 2.76,
+          "end": 2.94,
+          "value": "C"
+        },
+        {
+          "start": 2.94,
+          "end": 3.36,
+          "value": "B"
+        },
+        {
+          "start": 3.36,
+          "end": 3.43,
+          "value": "C"
+        },
+        {
+          "start": 3.43,
+          "end": 3.5,
+          "value": "B"
+        },
+        {
+          "start": 3.5,
+          "end": 3.57,
+          "value": "C"
+        },
+        {
+          "start": 3.57,
+          "end": 3.65,
+          "value": "A"
+        },
+        {
+          "start": 3.65,
+          "end": 3.76,
+          "value": "D"
+        },
+        {
+          "start": 3.76,
+          "end": 3.83,
+          "value": "H"
+        },
+        {
+          "start": 3.83,
+          "end": 4.11,
+          "value": "C"
+        },
+        {
+          "start": 4.11,
+          "end": 4.32,
+          "value": "E"
+        },
+        {
+          "start": 4.32,
+          "end": 4.53,
+          "value": "F"
+        },
+        {
+          "start": 4.53,
+          "end": 4.62,
+          "value": "A"
+        },
+        {
+          "start": 4.62,
+          "end": 4.78,
+          "value": "F"
+        },
+        {
+          "start": 4.78,
+          "end": 4.88,
+          "value": "A"
+        },
+        {
+          "start": 4.88,
+          "end": 4.93,
+          "value": "H"
+        },
+        {
+          "start": 4.93,
+          "end": 5.12,
+          "value": "C"
+        },
+        {
+          "start": 5.12,
+          "end": 5.19,
+          "value": "B"
+        },
+        {
+          "start": 5.19,
+          "end": 5.33,
+          "value": "E"
+        },
+        {
+          "start": 5.33,
+          "end": 5.4,
+          "value": "B"
+        },
+        {
+          "start": 5.4,
+          "end": 5.47,
+          "value": "D"
+        },
+        {
+          "start": 5.47,
+          "end": 5.54,
+          "value": "C"
+        },
+        {
+          "start": 5.54,
+          "end": 5.62,
+          "value": "A"
+        },
+        {
+          "start": 5.62,
+          "end": 5.78,
+          "value": "C"
+        },
+        {
+          "start": 5.78,
+          "end": 5.99,
+          "value": "B"
+        },
+        {
+          "start": 5.99,
+          "end": 6.07,
+          "value": "A"
+        },
+        {
+          "start": 6.07,
+          "end": 6.14,
+          "value": "F"
+        },
+        {
+          "start": 6.14,
+          "end": 6.28,
+          "value": "B"
+        },
+        {
+          "start": 6.28,
+          "end": 6.37,
+          "value": "A"
+        },
+        {
+          "start": 6.37,
+          "end": 6.68,
+          "value": "F"
+        },
+        {
+          "start": 6.68,
+          "end": 6.82,
+          "value": "B"
+        },
+        {
+          "start": 6.82,
+          "end": 6.96,
+          "value": "C"
+        },
+        {
+          "start": 6.96,
+          "end": 7.17,
+          "value": "B"
+        },
+        {
+          "start": 7.17,
+          "end": 7.31,
+          "value": "C"
+        },
+        {
+          "start": 7.31,
+          "end": 7.56,
+          "value": "B"
+        },
+        {
+          "start": 7.56,
+          "end": 7.63,
+          "value": "A"
+        },
+        {
+          "start": 7.63,
+          "end": 7.72,
+          "value": "C"
+        },
+        {
+          "start": 7.72,
+          "end": 7.8,
+          "value": "A"
+        },
+        {
+          "start": 7.8,
+          "end": 8.15,
+          "value": "B"
+        },
+        {
+          "start": 8.15,
+          "end": 8.25,
+          "value": "F"
+        },
+        {
+          "start": 8.25,
+          "end": 8.3,
+          "value": "E"
+        },
+        {
+          "start": 8.3,
+          "end": 8.44,
+          "value": "H"
+        },
+        {
+          "start": 8.44,
+          "end": 8.51,
+          "value": "C"
+        },
+        {
+          "start": 8.51,
+          "end": 8.72,
+          "value": "E"
+        },
+        {
+          "start": 8.72,
+          "end": 8.79,
+          "value": "B"
+        },
+        {
+          "start": 8.79,
+          "end": 8.86,
+          "value": "C"
+        },
+        {
+          "start": 8.86,
+          "end": 9.0,
+          "value": "B"
+        },
+        {
+          "start": 9.0,
+          "end": 9.21,
+          "value": "F"
+        },
+        {
+          "start": 9.21,
+          "end": 9.32,
+          "value": "A"
+        },
+        {
+          "start": 9.32,
+          "end": 9.39,
+          "value": "C"
+        },
+        {
+          "start": 9.39,
+          "end": 9.52,
+          "value": "E"
+        },
+        {
+          "start": 9.52,
+          "end": 9.92,
+          "value": "B"
+        }
+      ],
+      "words": [
+        {
+          "word": "Ya",
+          "startSec": 0.2,
+          "endSec": 0.88
+        },
+        {
+          "word": "iyalah!",
+          "startSec": 0.88,
+          "endSec": 1.82
+        },
+        {
+          "word": "Cara",
+          "startSec": 2.7,
+          "endSec": 3.38
+        },
+        {
+          "word": "paling",
+          "startSec": 3.38,
+          "endSec": 3.76
+        },
+        {
+          "word": "halus",
+          "startSec": 3.76,
+          "endSec": 4.42
+        },
+        {
+          "word": "melumpuhkan",
+          "startSec": 4.42,
+          "endSec": 5.12
+        },
+        {
+          "word": "orang",
+          "startSec": 5.12,
+          "endSec": 5.36
+        },
+        {
+          "word": "teh",
+          "startSec": 5.36,
+          "endSec": 5.72
+        },
+        {
+          "word": "bukan",
+          "startSec": 5.72,
+          "endSec": 6.06
+        },
+        {
+          "word": "memusuhinya,",
+          "startSec": 6.06,
+          "endSec": 6.9
+        },
+        {
+          "word": "Jang...",
+          "startSec": 6.98,
+          "endSec": 7.16
+        },
+        {
+          "word": "tapi",
+          "startSec": 7.28,
+          "endSec": 7.88
+        },
+        {
+          "word": "terlalu",
+          "startSec": 7.88,
+          "endSec": 8.58
+        },
+        {
+          "word": "rajin",
+          "startSec": 8.58,
+          "endSec": 9.2
+        },
+        {
+          "word": "menolongnya!",
+          "startSec": 9.2,
+          "endSec": 9.76
+        }
+      ],
+      "audioPublicPath": ""
+    },
+    {
+      "line_id": "d003",
+      "speaker": "cucu",
+      "text": "Masa niat baik menolong bisa melumpuhkan sih, Bah?",
+      "displayText": "Masa niat baik menolong bisa melumpuhkan sih, Bah?",
+      "rawText": "[complaining, animated] Masa niat baik menolong bisa melumpuhkan sih, Bah?",
+      "emotion": "complaining",
+      "camera_focus": null,
+      "gimmick": "explain",
+      "startSec": 15.88,
+      "endSec": 19.35,
+      "audioOffsetSec": 15.88,
+      "playAudio": false,
+      "visemes": [
+        {
+          "start": 0.0,
+          "end": 0.09,
+          "value": "B"
+        },
+        {
+          "start": 0.09,
+          "end": 0.24,
+          "value": "X"
+        },
+        {
+          "start": 0.24,
+          "end": 0.32,
+          "value": "B"
+        },
+        {
+          "start": 0.32,
+          "end": 0.4,
+          "value": "A"
+        },
+        {
+          "start": 0.4,
+          "end": 0.6,
+          "value": "C"
+        },
+        {
+          "start": 0.6,
+          "end": 1.02,
+          "value": "B"
+        },
+        {
+          "start": 1.02,
+          "end": 1.1,
+          "value": "A"
+        },
+        {
+          "start": 1.1,
+          "end": 1.25,
+          "value": "C"
+        },
+        {
+          "start": 1.25,
+          "end": 1.4,
+          "value": "A"
+        },
+        {
+          "start": 1.4,
+          "end": 1.47,
+          "value": "C"
+        },
+        {
+          "start": 1.47,
+          "end": 1.53,
+          "value": "E"
+        },
+        {
+          "start": 1.53,
+          "end": 1.67,
+          "value": "F"
+        },
+        {
+          "start": 1.67,
+          "end": 1.88,
+          "value": "B"
+        },
+        {
+          "start": 1.88,
+          "end": 1.99,
+          "value": "A"
+        },
+        {
+          "start": 1.99,
+          "end": 2.08,
+          "value": "F"
+        },
+        {
+          "start": 2.08,
+          "end": 2.16,
+          "value": "A"
+        },
+        {
+          "start": 2.16,
+          "end": 2.42,
+          "value": "E"
+        },
+        {
+          "start": 2.42,
+          "end": 2.63,
+          "value": "C"
+        },
+        {
+          "start": 2.63,
+          "end": 2.84,
+          "value": "B"
+        },
+        {
+          "start": 2.84,
+          "end": 2.98,
+          "value": "F"
+        },
+        {
+          "start": 2.98,
+          "end": 3.4,
+          "value": "B"
+        },
+        {
+          "start": 3.4,
+          "end": 3.47,
+          "value": "X"
+        }
+      ],
+      "words": [
+        {
+          "word": "Masa",
+          "startSec": 0.16,
+          "endSec": 0.82
+        },
+        {
+          "word": "niat",
+          "startSec": 0.82,
+          "endSec": 1.04
+        },
+        {
+          "word": "baik",
+          "startSec": 1.04,
+          "endSec": 1.24
+        },
+        {
+          "word": "menolong",
+          "startSec": 1.24,
+          "endSec": 1.6
+        },
+        {
+          "word": "bisa",
+          "startSec": 1.6,
+          "endSec": 1.72
+        },
+        {
+          "word": "melumpuhkan",
+          "startSec": 1.72,
+          "endSec": 2.54
+        },
+        {
+          "word": "sih,",
+          "startSec": 2.54,
+          "endSec": 2.8
+        },
+        {
+          "word": "Bah?",
+          "startSec": 2.84,
+          "endSec": 2.94
+        }
+      ],
+      "audioPublicPath": ""
+    }
+  ]
+}

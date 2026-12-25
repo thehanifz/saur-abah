@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <ellipse cx="200" cy="330" rx="148" ry="18" fill="#261B14" opacity="0.16"/>
+  <!-- Rear & Front wheels (2 wheels) -->
+  <circle cx="104" cy="264" r="62" fill="none" stroke="#261B14" stroke-width="12"/>
+  <circle cx="104" cy="264" r="46" fill="none" stroke="#D7C3A5" stroke-width="5"/>
+  <circle cx="296" cy="264" r="62" fill="none" stroke="#261B14" stroke-width="12"/>
+  <circle cx="296" cy="264" r="46" fill="none" stroke="#D7C3A5" stroke-width="5"/>
+  <!-- Spokes -->
+  <line x1="104" y1="210" x2="104" y2="318" stroke="#A68B6A" stroke-width="4"/>
+  <line x1="50" y1="264" x2="158" y2="264" stroke="#A68B6A" stroke-width="4"/>
+  <line x1="296" y1="210" x2="296" y2="318" stroke="#A68B6A" stroke-width="4"/>
+  <line x1="242" y1="264" x2="350" y2="264" stroke="#A68B6A" stroke-width="4"/>
+  <!-- Bicycle frame -->
+  <polyline points="104,264 188,264 256,162 156,162 104,264" fill="none" stroke="#993D22" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+  <line x1="188" y1="264" x2="146" y2="128" stroke="#993D22" stroke-width="12" stroke-linecap="round"/>
+  <line x1="296" y1="264" x2="246" y2="112" stroke="#2C594D" stroke-width="11" stroke-linecap="round"/>
+  <!-- Handlebar -->
+  <path d="M222 110 L264 108 Q282 108 282 126" fill="none" stroke="#261B14" stroke-width="10" stroke-linecap="round"/>
+  <!-- Saddle -->
+  <path d="M114 124 Q146 116 174 126 Q168 140 132 140 Q116 140 114 124 Z" fill="#6E472B" stroke="#261B14" stroke-width="7"/>
+  <!-- Pedal hub -->
+  <circle cx="188" cy="264" r="16" fill="#E0914D" stroke="#261B14" stroke-width="6"/>
+  <circle cx="104" cy="264" r="10" fill="#261B14"/>
+  <circle cx="296" cy="264" r="10" fill="#261B14"/>
+</svg>

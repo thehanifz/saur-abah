@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <ellipse cx="200" cy="352" rx="124" ry="16" fill="#261B14" opacity="0.16"/>
+  <!-- Wood caps -->
+  <rect x="108" y="64" width="184" height="28" rx="10" fill="#8C5A34" stroke="#261B14" stroke-width="8"/>
+  <rect x="108" y="312" width="184" height="28" rx="10" fill="#8C5A34" stroke="#261B14" stroke-width="8"/>
+  <!-- Glass frame -->
+  <path d="M128 92 L272 92 C272 158 228 184 212 202 C228 220 272 246 272 312 L128 312 C128 246 172 220 188 202 C172 184 128 158 128 92 Z" fill="#F4ECDC" stroke="#261B14" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Upper remaining sand -->
+  <path d="M150 132 L250 132 C240 166 218 182 200 194 C182 182 160 166 150 132 Z" fill="#E0914D"/>
+  <!-- Falling sand stream -->
+  <line x1="200" y1="198" x2="200" y2="280" stroke="#E0914D" stroke-width="6" stroke-dasharray="6 6"/>
+  <!-- Lower piled sand -->
+  <path d="M140 310 Q200 246 260 310 Z" fill="#E0914D" stroke="#993D22" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Side wood pillars -->
+  <rect x="116" y="92" width="12" height="220" rx="4" fill="#B27A45" stroke="#261B14" stroke-width="4"/>
+  <rect x="272" y="92" width="12" height="220" rx="4" fill="#B27A45" stroke="#261B14" stroke-width="4"/>
+</svg>

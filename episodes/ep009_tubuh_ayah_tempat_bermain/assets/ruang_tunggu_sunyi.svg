@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <ellipse cx="200" cy="346" rx="154" ry="18" fill="#261B14" opacity="0.16"/>
+  <!-- Quiet waiting room clock -->
+  <circle cx="200" cy="112" r="56" fill="#F4ECDC" stroke="#261B14" stroke-width="8"/>
+  <line x1="200" y1="112" x2="200" y2="74" stroke="#261B14" stroke-width="7" stroke-linecap="round"/>
+  <line x1="200" y1="112" x2="232" y2="112" stroke="#993D22" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="200" cy="112" r="6" fill="#261B14"/>
+  <!-- Three empty clinic waiting chairs -->
+  <rect x="52" y="216" width="82" height="72" rx="12" fill="#D5DDD9" stroke="#261B14" stroke-width="7"/>
+  <rect x="159" y="216" width="82" height="72" rx="12" fill="#D5DDD9" stroke="#261B14" stroke-width="7"/>
+  <rect x="266" y="216" width="82" height="72" rx="12" fill="#D5DDD9" stroke="#261B14" stroke-width="7"/>
+  <!-- Chair seats & rail -->
+  <line x1="48" y1="300" x2="352" y2="300" stroke="#261B14" stroke-width="12" stroke-linecap="round"/>
+  <line x1="92" y1="300" x2="92" y2="342" stroke="#261B14" stroke-width="10" stroke-linecap="round"/>
+  <line x1="308" y1="300" x2="308" y2="342" stroke="#261B14" stroke-width="10" stroke-linecap="round"/>
+  <!-- Muted sound slash badge -->
+  <circle cx="318" cy="112" r="24" fill="#F4ECDC" stroke="#261B14" stroke-width="5"/>
+  <line x1="304" y1="98" x2="332" y2="126" stroke="#C92A2A" stroke-width="6" stroke-linecap="round"/>
+</svg>

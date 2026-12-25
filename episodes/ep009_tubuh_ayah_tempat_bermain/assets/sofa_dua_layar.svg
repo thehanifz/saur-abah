@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <ellipse cx="200" cy="348" rx="164" ry="18" fill="#261B14" opacity="0.16"/>
+  <!-- Sofa -->
+  <rect x="42" y="198" width="316" height="108" rx="22" fill="#4C7C93" stroke="#261B14" stroke-width="8"/>
+  <rect x="28" y="242" width="38" height="86" rx="16" fill="#3B6377" stroke="#261B14" stroke-width="7"/>
+  <rect x="334" y="242" width="38" height="86" rx="16" fill="#3B6377" stroke="#261B14" stroke-width="7"/>
+  <rect x="58" y="274" width="136" height="44" rx="12" fill="#E8DCC4" stroke="#261B14" stroke-width="6"/>
+  <rect x="206" y="274" width="136" height="44" rx="12" fill="#E8DCC4" stroke="#261B14" stroke-width="6"/>
+  <!-- Dashed invisible wall between them -->
+  <line x1="200" y1="88" x2="200" y2="274" stroke="#C92A2A" stroke-width="6" stroke-dasharray="10 10"/>
+  <!-- Left phone (Dad) glowing cold -->
+  <rect x="86" y="114" width="64" height="102" rx="12" fill="#19221F" stroke="#261B14" stroke-width="7"/>
+  <rect x="96" y="128" width="44" height="72" rx="6" fill="#82C4D4"/>
+  <circle cx="118" cy="148" r="14" fill="#F4ECDC" opacity="0.5"/>
+  <!-- Right tablet (Child) glowing cold -->
+  <rect x="234" y="124" width="88" height="82" rx="12" fill="#19221F" stroke="#261B14" stroke-width="7"/>
+  <rect x="246" y="136" width="64" height="58" rx="6" fill="#82C4D4"/>
+  <polygon points="270,152 292,165 270,178" fill="#F4ECDC" opacity="0.8"/>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <ellipse cx="200" cy="350" rx="132" ry="18" fill="#261B14" opacity="0.16"/>
+  <!-- Folded map base -->
+  <polygon points="54,284 146,246 254,284 346,246 346,320 254,354 146,320 54,354" fill="#F4ECDC" stroke="#261B14" stroke-width="7" stroke-linejoin="round"/>
+  <line x1="146" y1="246" x2="146" y2="320" stroke="#A68B6A" stroke-width="4" stroke-dasharray="6 6"/>
+  <line x1="254" y1="284" x2="254" y2="354" stroke="#A68B6A" stroke-width="4" stroke-dasharray="6 6"/>
+  <!-- Map route -->
+  <path d="M88 318 Q154 276 200 302 Q256 322 308 278" fill="none" stroke="#2C594D" stroke-width="6" stroke-dasharray="8 8" stroke-linecap="round"/>
+  <!-- Warm pin housing heart -->
+  <path d="M200 66 C134 66 98 118 98 164 C98 228 200 308 200 308 C200 308 302 228 302 164 C302 118 266 66 200 66 Z" fill="#993D22" stroke="#261B14" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Warm heart inside -->
+  <path d="M200 226 C200 226 142 192 142 152 C142 128 162 114 182 124 C192 128 200 140 200 140 C200 140 208 128 218 124 C238 114 258 128 258 152 C258 192 200 226 200 226 Z" fill="#F4ECDC" stroke="#261B14" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="176" cy="146" r="6" fill="#E0914D"/>
+  <circle cx="224" cy="146" r="6" fill="#E0914D"/>
+</svg>

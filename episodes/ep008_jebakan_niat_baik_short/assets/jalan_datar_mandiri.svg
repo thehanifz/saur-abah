@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <ellipse cx="200" cy="342" rx="142" ry="18" fill="#261B14" opacity="0.16"/>
+  <!-- Flat road -->
+  <rect x="44" y="274" width="312" height="44" rx="16" fill="#5A9367" stroke="#261B14" stroke-width="8"/>
+  <line x1="76" y1="296" x2="324" y2="296" stroke="#F4ECDC" stroke-width="6" stroke-dasharray="18 14" stroke-linecap="round"/>
+  <!-- Mentor figure walking beside (not carrying) -->
+  <circle cx="144" cy="120" r="28" fill="#E6B89C" stroke="#261B14" stroke-width="7"/>
+  <rect x="114" y="156" width="60" height="82" rx="22" fill="#2C594D" stroke="#261B14" stroke-width="7"/>
+  <line x1="130" y1="238" x2="122" y2="274" stroke="#261B14" stroke-width="11" stroke-linecap="round"/>
+  <line x1="158" y1="238" x2="168" y2="274" stroke="#261B14" stroke-width="11" stroke-linecap="round"/>
+  <!-- Learner walking independently on own feet -->
+  <circle cx="256" cy="144" r="25" fill="#E6B89C" stroke="#261B14" stroke-width="7"/>
+  <rect x="230" y="176" width="52" height="66" rx="18" fill="#E0914D" stroke="#261B14" stroke-width="7"/>
+  <line x1="244" y1="242" x2="236" y2="274" stroke="#261B14" stroke-width="10" stroke-linecap="round"/>
+  <line x1="268" y1="242" x2="278" y2="274" stroke="#261B14" stroke-width="10" stroke-linecap="round"/>
+  <!-- Forward arrow -->
+  <line x1="286" y1="106" x2="344" y2="106" stroke="#F4ECDC" stroke-width="8" stroke-linecap="round"/>
+  <polygon points="354,106 334,92 334,120" fill="#E0914D" stroke="#261B14" stroke-width="4" stroke-linejoin="round"/>
+</svg>

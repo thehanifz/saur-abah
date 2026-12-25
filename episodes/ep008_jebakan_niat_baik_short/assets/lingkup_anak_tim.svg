@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <ellipse cx="200" cy="348" rx="136" ry="18" fill="#261B14" opacity="0.16"/>
+  <!-- Connecting arc -->
+  <path d="M98 206 Q200 112 302 206" fill="none" stroke="#E0914D" stroke-width="8" stroke-dasharray="10 10" stroke-linecap="round"/>
+  <!-- Left: Anak -->
+  <circle cx="96" cy="186" r="28" fill="#E6B89C" stroke="#261B14" stroke-width="7"/>
+  <path d="M62 276 Q62 224 96 224 Q130 224 130 276 Z" fill="#5A9367" stroke="#261B14" stroke-width="7"/>
+  <!-- Center: Pasangan -->
+  <circle cx="182" cy="134" r="30" fill="#E6B89C" stroke="#261B14" stroke-width="7"/>
+  <circle cx="222" cy="138" r="28" fill="#E6B89C" stroke="#261B14" stroke-width="7"/>
+  <path d="M146 238 Q146 178 182 178 Q216 178 216 238 Z" fill="#993D22" stroke="#261B14" stroke-width="7"/>
+  <path d="M192 238 Q192 180 224 180 Q256 180 256 238 Z" fill="#E0914D" stroke="#261B14" stroke-width="7"/>
+  <!-- Right: Tim Kerja -->
+  <rect x="266" y="168" width="76" height="106" rx="14" fill="#2C594D" stroke="#261B14" stroke-width="7"/>
+  <circle cx="304" cy="202" r="18" fill="#F4ECDC" stroke="#261B14" stroke-width="5"/>
+  <path d="M280 256 Q280 228 304 228 Q328 228 328 256 Z" fill="#E0914D" stroke="#261B14" stroke-width="5"/>
+  <!-- Bottom label ribbon -->
+  <rect x="86" y="294" width="228" height="40" rx="20" fill="#FFF6E8" stroke="#261B14" stroke-width="6"/>
+  <text x="200" y="321" text-anchor="middle" font-family="Liberation Sans, sans-serif" font-size="20" font-weight="800" fill="#261B14">ANAK • PASANGAN • TIM</text>
+</svg>

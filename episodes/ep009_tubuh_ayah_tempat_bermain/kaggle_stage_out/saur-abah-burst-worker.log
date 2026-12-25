@@ -1,0 +1,22 @@
+[{"stream_name":"stdout","time":15.021773966,"data":"Detected GPUs: 2\n"}
+,{"stream_name":"stdout","time":26.60589212,"data":"gpu0: 0 assets, skip\n"}
+,{"stream_name":"stdout","time":30.164156433,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":63.274488679,"data":"gpu1-whisper (cuda): 1/10 (7.2s)\n"}
+,{"stream_name":"stdout","time":66.67051102,"data":"gpu1-whisper (cuda): 2/10 (10.6s)\n"}
+,{"stream_name":"stdout","time":70.127102012,"data":"gpu1-whisper (cuda): 3/10 (14.0s)\n"}
+,{"stream_name":"stdout","time":73.756190994,"data":"gpu1-whisper (cuda): 4/10 (17.6s)\n"}
+,{"stream_name":"stdout","time":77.692928982,"data":"gpu1-whisper (cuda): 5/10 (21.6s)\n"}
+,{"stream_name":"stdout","time":81.487010082,"data":"gpu1-whisper (cuda): 6/10 (25.4s)\n"}
+,{"stream_name":"stdout","time":85.291672741,"data":"gpu1-whisper (cuda): 7/10 (29.2s)\n"}
+,{"stream_name":"stdout","time":88.21441824,"data":"gpu1-whisper (cuda): 8/10 (32.1s)\n"}
+,{"stream_name":"stdout","time":92.112086701,"data":"gpu1-whisper (cuda): 9/10 (36.0s)\n"}
+,{"stream_name":"stdout","time":95.968991135,"data":"gpu1-whisper (cuda): 10/10 (39.9s)\n"}
+,{"stream_name":"stdout","time":96.077956278,"data":"gpu1: DONE\n"}
+,{"stream_name":"stdout","time":97.881602918,"data":"BURST SUMMARY: {\"ok\": true, \"episode_id\": \"ep009_tubuh_ayah_tempat_bermain\", \"sha256\": \"fa59a696392385d135b743df75cc6b679ec9a1712d41e62a71a0fd495b2e6887\", \"files\": [\"word_timings.json\"], \"elapsed_sec\": 97.0}\n"}
+,{"stream_name":"stderr","time":100.266501515,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":100.266536761,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":100.461806707,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":100.461833776,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":101.200005399,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":102.095484446,"data":"[NbConvertApp] Writing 312648 bytes to __results__.html\n"}
+]

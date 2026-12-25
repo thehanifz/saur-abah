@@ -1,0 +1,85 @@
+{
+  "episode_id": "ep008_jebakan_niat_baik_short",
+  "stages": {
+    "01_manifest": {
+      "status": "done",
+      "preset": "slice60",
+      "scene_count": 6,
+      "visual_issues": [],
+      "sync_error_count": 0
+    },
+    "02_audio_base": {
+      "status": "done",
+      "tts_engine": "gemini_tts_ai_studio",
+      "needs_rvc": false,
+      "total_duration_sec": 147.24,
+      "source": "muse_google_ai_studio_scene_wav"
+    },
+    "03_kaggle_burst": {
+      "status": "done",
+      "kernel": "thehanifz/saur-abah-burst-worker",
+      "sha256": "d43c583a06ba2eeca0b1f0694a9502d76305f756daa7c39e6794eee53e14d1d6",
+      "extracted_count": 1,
+      "elapsed_sec": 69.1
+    },
+    "04_render_scenes": {
+      "status": "done",
+      "engine": "remotion",
+      "scenes": [
+        {
+          "scene_id": "s01",
+          "file": "scene_001_s01.mp4",
+          "skipped": true
+        },
+        {
+          "scene_id": "s02",
+          "file": "scene_002_s02.mp4",
+          "skipped": true
+        },
+        {
+          "scene_id": "s03",
+          "file": "scene_003_s03.mp4",
+          "engine": "remotion",
+          "duration_sec": 21.05,
+          "render_elapsed_sec": 730.09,
+          "mem_avail_before_mb": 14584,
+          "mem_avail_after_mb": 14626
+        },
+        {
+          "scene_id": "s04",
+          "file": "scene_004_s04.mp4",
+          "engine": "remotion",
+          "duration_sec": 35.99,
+          "render_elapsed_sec": 2274.19,
+          "mem_avail_before_mb": 14630,
+          "mem_avail_after_mb": 14630
+        },
+        {
+          "scene_id": "s05",
+          "file": "scene_005_s05.mp4",
+          "engine": "remotion",
+          "duration_sec": 24.55,
+          "render_elapsed_sec": 861.91,
+          "mem_avail_before_mb": 14630,
+          "mem_avail_after_mb": 14628
+        },
+        {
+          "scene_id": "s06",
+          "file": "scene_006_s06.mp4",
+          "engine": "remotion",
+          "duration_sec": 28.1,
+          "render_elapsed_sec": 1756.51,
+          "mem_avail_before_mb": 14629,
+          "mem_avail_after_mb": 14631
+        }
+      ]
+    },
+    "05_final_mix": {
+      "status": "done",
+      "encoder": "h264_vaapi",
+      "output": "final_episode.mp4",
+      "duration_sec": 162.45,
+      "encode_elapsed_sec": 43.68
+    }
+  }
+}

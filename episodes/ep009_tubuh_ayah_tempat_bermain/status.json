@@ -1,0 +1,19 @@
+{
+  "episode_id": "ep009_tubuh_ayah_tempat_bermain",
+  "stages": {
+    "01_manifest": {
+      "status": "done",
+      "preset": "custom",
+      "scene_count": 10,
+      "visual_issues": [],
+      "sync_error_count": 0
+    },
+    "03_kaggle_burst": {
+      "status": "done",
+      "kernel": "thehanifz/saur-abah-burst-worker",
+      "sha256": "fa59a696392385d135b743df75cc6b679ec9a1712d41e62a71a0fd495b2e6887",
+      "extracted_count": 1,
+      "elapsed_sec": 97.0
+    }
+  }
+}

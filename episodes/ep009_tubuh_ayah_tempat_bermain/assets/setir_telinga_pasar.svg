@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <ellipse cx="200" cy="350" rx="136" ry="18" fill="#261B14" opacity="0.16"/>
+  <!-- Festive night market bunting string -->
+  <path d="M42 96 Q200 144 358 96" fill="none" stroke="#261B14" stroke-width="5"/>
+  <polygon points="78,108 102,114 86,144" fill="#993D22" stroke="#261B14" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="146,120 172,122 158,154" fill="#E0914D" stroke="#261B14" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="228,122 254,120 242,154" fill="#2C594D" stroke="#261B14" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="298,114 322,108 314,144" fill="#E0914D" stroke="#261B14" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Toy steering wheel -->
+  <circle cx="200" cy="240" r="96" fill="none" stroke="#261B14" stroke-width="26"/>
+  <circle cx="200" cy="240" r="96" fill="none" stroke="#993D22" stroke-width="14"/>
+  <!-- Spokes -->
+  <line x1="112" y1="240" x2="288" y2="240" stroke="#261B14" stroke-width="18"/>
+  <line x1="200" y1="240" x2="200" y2="332" stroke="#261B14" stroke-width="18"/>
+  <line x1="118" y1="240" x2="282" y2="240" stroke="#E0914D" stroke-width="9"/>
+  <line x1="200" y1="240" x2="200" y2="328" stroke="#E0914D" stroke-width="9"/>
+  <!-- Center horn button -->
+  <circle cx="200" cy="240" r="32" fill="#F4ECDC" stroke="#261B14" stroke-width="8"/>
+  <circle cx="200" cy="240" r="14" fill="#2C594D" stroke="#261B14" stroke-width="5"/>
+  <!-- Turn arrows -->
+  <path d="M74 202 Q62 240 74 278" fill="none" stroke="#E0914D" stroke-width="6" stroke-linecap="round"/>
+  <path d="M326 202 Q338 240 326 278" fill="none" stroke="#E0914D" stroke-width="6" stroke-linecap="round"/>
+</svg>

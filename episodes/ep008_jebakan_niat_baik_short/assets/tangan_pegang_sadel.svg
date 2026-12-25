@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <ellipse cx="200" cy="346" rx="124" ry="18" fill="#261B14" opacity="0.16"/>
+  <!-- Rear bicycle section -->
+  <circle cx="138" cy="274" r="58" fill="none" stroke="#261B14" stroke-width="11"/>
+  <line x1="138" y1="274" x2="212" y2="178" stroke="#993D22" stroke-width="12" stroke-linecap="round"/>
+  <line x1="138" y1="274" x2="252" y2="274" stroke="#993D22" stroke-width="12" stroke-linecap="round"/>
+  <line x1="252" y1="274" x2="212" y2="140" stroke="#993D22" stroke-width="12" stroke-linecap="round"/>
+  <!-- Saddle -->
+  <path d="M168 134 Q212 122 252 136 Q244 156 188 156 Q168 154 168 134 Z" fill="#6E472B" stroke="#261B14" stroke-width="8"/>
+  <!-- Parent arm & hand gripping the back of the saddle -->
+  <path d="M350 74 Q306 106 254 128" fill="none" stroke="#2C594D" stroke-width="34" stroke-linecap="round"/>
+  <path d="M350 74 Q306 106 254 128" fill="none" stroke="#261B14" stroke-width="8" stroke-linecap="round" opacity="0.25"/>
+  <path d="M214 114 Q236 100 264 114 Q276 136 252 152 Q226 154 214 136 Z" fill="#E6B89C" stroke="#261B14" stroke-width="7"/>
+  <!-- Lock / tight grip rings -->
+  <path d="M196 92 A46 46 0 0 1 258 92" fill="none" stroke="#C92A2A" stroke-width="6" stroke-dasharray="10 8" stroke-linecap="round"/>
+</svg>
