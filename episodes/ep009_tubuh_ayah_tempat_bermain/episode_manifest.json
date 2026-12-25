@@ -19,9 +19,7 @@
       "template": null,
       "bg_theme": "paper_warm",
       "sfx_in": "whoosh_soft",
-      "visual_props": {
-        "studio_bg": "studio-saung-flat.jpg"
-      },
+      "visual_props": {},
       "beats": [],
       "dialogues": [
         {
@@ -908,9 +906,7 @@
       "template": null,
       "bg_theme": "paper_warm",
       "sfx_in": "whoosh_soft",
-      "visual_props": {
-        "studio_bg": "studio-saung-flat.jpg"
-      },
+      "visual_props": {},
       "beats": [],
       "dialogues": [
         {
@@ -1820,9 +1816,7 @@
       "template": null,
       "bg_theme": "paper_warm",
       "sfx_in": "whoosh_soft",
-      "visual_props": {
-        "studio_bg": "studio-saung-flat.jpg"
-      },
+      "visual_props": {},
       "beats": [],
       "dialogues": [
         {
@@ -2780,9 +2774,7 @@
       "template": null,
       "bg_theme": "paper_warm",
       "sfx_in": "whoosh_soft",
-      "visual_props": {
-        "studio_bg": "studio-saung-flat.jpg"
-      },
+      "visual_props": {},
       "beats": [],
       "dialogues": [
         {

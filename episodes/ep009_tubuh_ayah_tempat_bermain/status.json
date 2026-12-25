@@ -3,7 +3,7 @@
   "stages": {
     "01_manifest": {
       "status": "done",
-      "preset": "custom",
+      "preset": "slice60",
       "scene_count": 10,
       "visual_issues": [],
       "sync_error_count": 0

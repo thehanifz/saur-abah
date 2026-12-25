@@ -4,7 +4,6 @@ import { buildSaungInputAt, SaungStudioSvg } from '../studio/SaungStudioSvg';
 import { getVisemeAt } from './motionPrimitives';
 
 interface StudioCutbackLayerProps {
-  studioBg?: string;
   activeSegment?: SceneDialogueSegment;
   segments?: SceneDialogueSegment[];
   frame: number;

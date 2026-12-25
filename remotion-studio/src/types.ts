@@ -187,7 +187,6 @@ export interface MotionVisualProps {
   points?: DiagramPoint[];
   highlight_note?: string;
   beats?: VisualBeat[];
-  studio_bg?: string;
 }
 
 export interface HookTeaserClip {

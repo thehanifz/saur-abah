@@ -74,9 +74,7 @@ Pipeline harus idempoten (bisa dilanjutkan dari tahap terakhir jika terputus via
       "scene_id": "s01",
       "type": "studio_podcast",
       "camera": "speaker_locked",
-      "visual_props": {
-        "studio_bg": "studio-saung-flat.jpg"
-      },
+      "visual_props": {},
       "dialogues": [
         {
           "line_id": "d001",

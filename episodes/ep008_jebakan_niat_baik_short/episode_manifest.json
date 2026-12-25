@@ -2,7 +2,10 @@
   "episode_id": "ep008_jebakan_niat_baik_short",
   "title": "Terlalu Rajin Menolong Bisa Melumpuhkan — POVcast Motion Short",
   "fps": 24,
-  "resolution": [1080, 1920],
+  "resolution": [
+    1080,
+    1920
+  ],
   "voice_profiles": {},
   "assets_to_generate": [],
   "scenes": [
@@ -15,9 +18,7 @@
       "camera_mode": "speaker_locked",
       "bg_theme": "paper_warm",
       "sfx_in": "whoosh_soft",
-      "visual_props": {
-        "studio_bg": "studio-saung-flat.jpg"
-      },
+      "visual_props": {},
       "beats": [],
       "dialogues": [
         {
@@ -484,9 +485,7 @@
       "camera_mode": "speaker_locked",
       "bg_theme": "paper_warm",
       "sfx_in": "whoosh_soft",
-      "visual_props": {
-        "studio_bg": "studio-saung-flat.jpg"
-      },
+      "visual_props": {},
       "beats": [],
       "dialogues": [
         {
@@ -757,9 +756,7 @@
       "camera_mode": "speaker_locked",
       "bg_theme": "paper_warm",
       "sfx_in": "whoosh_soft",
-      "visual_props": {
-        "studio_bg": "studio-saung-flat.jpg"
-      },
+      "visual_props": {},
       "beats": [],
       "dialogues": [
         {

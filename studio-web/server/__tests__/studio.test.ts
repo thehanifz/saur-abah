@@ -174,7 +174,7 @@ test('3-mode ACP prompts lock context accurately, support 9:16/Hook, & draft app
     form: { durationMode: 'long_13m_20scenes', tone: 'Hangat' },
   });
   assert.ok(pScript.includes('14-16 scene'));
-  assert.ok(pScript.includes('studio-saung-flat.jpg'));
+  assert.ok(pScript.includes('SaungStudioSvg'));
   assert.ok(pScript.includes('JANGAN membuat detail `beats[]`'));
 
   const pShort = buildModeTaskSection({

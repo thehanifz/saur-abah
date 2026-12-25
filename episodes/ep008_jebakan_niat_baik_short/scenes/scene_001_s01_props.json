@@ -15,9 +15,7 @@
   "template": null,
   "durationSec": 19.35,
   "sfxInPublicPath": "scene_media/whoosh_soft.wav",
-  "visual_props": {
-    "studio_bg": "studio-saung-flat.jpg"
-  },
+  "visual_props": {},
   "beats": [],
   "segments": [
     {

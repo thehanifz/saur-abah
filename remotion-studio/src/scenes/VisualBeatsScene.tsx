@@ -488,7 +488,6 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
     if (isCutback) {
       return (
         <StudioCutbackLayer
-          studioBg="studio-saung-flat.jpg"
           activeSegment={activeSegment}
           segments={segments}
           frame={frame}

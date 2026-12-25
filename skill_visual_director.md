@@ -51,7 +51,7 @@ Sebelum memodifikasi kode atau menyusun manifest visual, kamu **WAJIB** membaca 
 
 ### Hukum 5: Anti-Pengulangan Aset, Variasi Latar Kaya & Cutaway Studio Berkala
 
-- **Cutaway Studio Berkala (Wajib):** DILARANG menumpuk >3 scene `motion_graphic` berturut-turut tanpa kembali ke `studio_podcast` (Saung `studio-saung-flat.jpg`). Idealnya tiap 2–3 scene visual kembali ke obrolan Saung penuh, dan sisipkan `layout: "studio_cutback"` atau `pip_speaker: true` pada momen tanya-jawab/punchline di tengah scene `motion_graphic`.
+- **Cutaway Studio Berkala (Wajib):** DILARANG menumpuk >3 scene `motion_graphic` berturut-turut tanpa kembali ke `studio_podcast` (`SaungStudioSvg` 4-layer parallax murni SVG). Idealnya tiap 2–3 scene visual kembali ke obrolan Saung penuh, dan sisipkan `layout: "studio_cutback"` atau `pip_speaker: true` pada momen tanya-jawab/punchline di tengah scene `motion_graphic`.
 - **Variasi Latar & Layout Kaya (Anti-Slideshow Polos):**
   - Variasikan `bg_theme` / `beats[].theme` antara `paper_warm`, `sage_nostalgia`, `sunset_sepia`, dan `dark_editorial` (dilengkapi grid editorial, *paper-grain pattern* ringan, siluet horison, bokeh lembut, dan rail progres di `VisualBeatsScene.tsx`).
   - Dilarang memakai `layout: "center_callout"` berulang berturut-turut. Kombinasikan layout berikut:
