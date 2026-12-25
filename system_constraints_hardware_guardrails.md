@@ -30,7 +30,7 @@ Server ini adalah LXC Debian (CasaOS) di atas Intel Core i3-8000T dengan layanan
 ## 4. Aturan Khusus Kaggle GPU T4 (Arsitektur Turing SM 7.5)
 - Kode di `kaggle-worker/` **DILARANG** memakai `torch.bfloat16` atau `flash-attn` (tidak didukung T4).
 - Wajib gunakan `torch.float16` atau kuantisasi 4-bit (`bitsandbytes` NF4).
-- Wajib isolasi GPU secara eksplisit: `cuda:0` khusus generasi visual + `rembg`, `cuda:1` khusus inferensi RVC.
+- Wajib isolasi GPU secara eksplisit: `cuda:0` khusus generasi visual + `rembg`, `cuda:1` khusus inferensi RVC (opsional/warisan; alur standar memakai Gemini TTS tanpa RVC, `needs_rvc: false`).
 - Wajib jalankan `torch.cuda.empty_cache()` setelah setiap batch 10 aset agar VRAM 16 GB tidak fragmentasi.
 
 ## 5. Standar Operasional `agy`

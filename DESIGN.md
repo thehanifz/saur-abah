@@ -114,7 +114,6 @@ motion:
 Exact schema enum values (`scripts/pipeline_common.py`, `remotion-studio/src/types.ts`):
 - **`studio_podcast` (`StudioPodcastScene.tsx` / `SaungStudioSvg.tsx`):** 4-layer parallax pure-SVG bamboo saung (`0.28x` sunset rice fields, `0.94x` 1-point perspective bamboo saung, `1.00x` rattan chairs + articulated `AbahSvgRig`/`CucuSvgRig`, `1.07x` wood table + boom mics + gorengan + steaming tea). In `speaker_locked` mode, the active speaker receives a close-up by default and the nearest upcoming/previous speaker is held during dialogue gaps; explicit `camera_focus: "wide"` or a named close-up overrides this. Landscape uses `1.0x` wide / `1.85x` close-up; vertical uses `1.38x` close-up to keep the host inside the `9:16` slice. Camera changes ease over `9f`. Includes Rhubarb lip-sync, eye blink, deterministic 12-frame FK arm-pose blending, and mug opacity blending. Required at opening, closing, and every 2–3 motion scenes.
 - **`editorial_card` (`VisualBeatsScene.tsx`):** Two-column balanced card (`rounded: 28px`) alternating asset pedestal left/right per beat with `1–3` numbered `card_points[]`.
-- **`multi_element` (`VisualBeatsScene.tsx`):** Two or three paired/sequenced asset pedestals (`rounded: 32px`, `350px` box on 1080p) with staggered `4f` reveal.
 - **`split_contrast` (`VisualBeatsScene.tsx`):** Side-by-side comparison (`contrast_left` green border `#356659` vs `contrast_right` terracotta `#993D22`), zero invented percentage bars.
 - **`center_callout` (`VisualBeatsScene.tsx`):** Enriched single circular pedestal (`420px`) with soft halo, `callout` pill, and optional `note` ribbon.
 - **`studio_cutback` (`VisualBeatsScene.tsx`):** Mid-scene full-screen cutback to the Saung hosts for reactions/punchlines; **`pip_speaker: true`** shows `MiniHostPip` (`176×176`, rounded `24px`) top-right with live Rhubarb lip-sync.
@@ -158,7 +157,7 @@ Exact schema enum values (`scripts/pipeline_common.py`, `remotion-studio/src/typ
 
 - **Do** import all palette, theme, safe-margin, radius, and typography tokens from `remotion-studio/src/theme.ts` so Preview and Render stay unified.
 - **Do** keep every title, top progress rail, badge, and subtitle strictly inside the `5%` safe margin (`96px` horizontal, `54px` vertical on 1080p).
-- **Do** alternate themes (`paper_warm` / `sage_nostalgia` / `sunset_sepia` / `dark_editorial`) and layouts (`editorial_card` / `multi_element` / `split_contrast` / `studio_cutback`) so no scene becomes a monotonous single-PNG slideshow.
+- **Do** alternate themes (`paper_warm` / `sage_nostalgia` / `sunset_sepia` / `dark_editorial`) and layouts (`editorial_card` / `split_contrast` / `studio_cutback`) so no scene becomes a monotonous single-PNG slideshow.
 - **Don't** leave any frame fully static for longer than `132f` (`5.5s` at `24fps`), and don't exceed `3` consecutive `motion_graphic` scenes without a Saung return.
 - **Don't** duplicate `note` and `el.callout` with identical text on the same beat, and don't invent percentage bars outside `data_comparison`.
 - **Don't** render calendar grids or dense numeric labels via SDXL — always use local Remotion SVG components when exact text matters.

@@ -1,7 +1,7 @@
 # SKILL: Voice Director & Expressive TTS (`POVcast Motion`)
 
 Dokumen ini adalah panduan kerja wajib bagi `agy` CLI untuk dua tugas utama pada proyek **POVcast Motion** (`saur-abah`):
-1. **Voice Director (Stage 1):** Menyusun `episode_manifest.json` dengan dialog Bahasa Indonesia lisan yang natural, lengkap dengan arahan `emotion_style` per baris.
+1. **Voice Director (Stage 1):** Menyusun `episode_manifest.json` dengan dialog Bahasa Indonesia lisan yang natural, lengkap dengan `emotion` dan tag `[...]` per baris (style suara tetap).
 2. **TTS Executor (Stage 2):** Menjalankan `scripts/02_audio_base.py` untuk menghasilkan audio WAV 24 kHz mono per scene menggunakan **Gemini 3.8 Flash TTS** (`gemini-3.8-flash-tts`) secara hemat resource di LXC Debian.
 
 ---
@@ -37,7 +37,7 @@ Jangan ubah pasangan suara dasar ini agar identitas karakter konsisten di seluru
    * **Gimmick Pose (`gimmick` opsional):** Tiap baris dialog dapat menyertakan `gimmick` (`"rest"`, `"explain"`, `"sip_tea"`, `"wave"`, `"thumbs_up"`) untuk artikulasi tangan karakter di `SaungStudioSvg`.
 2. **Gaya Bahasa Sunda-Indonesia (Ramah Penonton Nasional):**
    * Komposisi wajib: **75–85% Bahasa Indonesia lisan santai**. Abah memakai sekitar **15–25%** kosakata/partikel Sunda akrab; Ujang sekitar **10%** agar tetap terdengar sebagai anak muda Bandung. Gunakan kosakata seperti *mah*, *téh*, *atuh*, *da*, *pisan*, *waé*, *ari*, *geuning*, *sok*, *nya*, dan *euy* secara alami.
-   * **Abah** memakai sentuhan Sunda yang lebih hangat (**~20–25%**), sedangkan **Cucu** lebih ringan bergaya anak muda Bandung (**~10%**).
+   * **Abah** memakai sentuhan Sunda yang lebih hangat (**~15–25%**), sedangkan **Cucu** lebih ringan bergaya anak muda Bandung (**~10%**).
    * Inti penjelasan fakta/sains/cerita tetap menggunakan **Bahasa Indonesia yang mudah dipahami penonton se-Indonesia**.
 3. **Emosi Lewat Teks Dialog (`[...]`), Bukan Kolom Style:**
    * Field `tts_text` berisi **tag ekspresi kurung siku** + **transkrip ucapan mentah**.
@@ -65,7 +65,7 @@ Jangan ubah pasangan suara dasar ini agar identitas karakter konsisten di seluru
 ```json
 {
   "episode_id": "ep009_tubuh_ayah_tempat_bermain",
-  "title": "Tubuh Ayah, Taman Bermain Paling Singkat — POVcast Motion",
+  "title": "Tubuh Ayah, Tempat Main Paling Seru — POVcast Motion",
   "fps": 24,
   "resolution": [1920, 1080],
   "scenes": [
@@ -127,13 +127,13 @@ Fitur utama di `scripts/02_audio_base.py`:
 ```bash
 # Jalankan lewat wrapper guardrail 2 core (safe_run.sh)
 ./scripts/safe_run.sh .venv/bin/python scripts/02_audio_base.py \
-  --episode-id ep007_jebakan_niat_baik --dry-run
+  --episode-id ep008_jebakan_niat_baik_short --dry-run
 
 # Render seluruh scene lewat API Gemini TTS (atau --engine auto)
 ./scripts/safe_run.sh .venv/bin/python scripts/02_audio_base.py \
-  --episode-id ep007_jebakan_niat_baik --engine auto
+  --episode-id ep008_jebakan_niat_baik_short --engine auto
 
 # Render ulang 1 scene spesifik jika intonasi kurang pas
 ./scripts/safe_run.sh .venv/bin/python scripts/02_audio_base.py \
-  --episode-id ep007_jebakan_niat_baik --scene s02 --force
+  --episode-id ep008_jebakan_niat_baik_short --scene s02 --force
 ```

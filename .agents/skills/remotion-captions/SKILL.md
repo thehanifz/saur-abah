@@ -4,6 +4,9 @@ description: Transcribing, displaying and animating captions
 version: 4.0.550
 ---
 
+> **Catatan proyek `saur-abah`:** `remotion-studio` memakai Remotion **4.0.242**, sedangkan skill ini ditulis untuk 4.0.550. Cek dulu apakah API yang disebut ada di 4.0.242; jangan menaikkan versi tanpa persetujuan. Skill lain yang disebut di sini tetapi tidak ada di `.agents/skills/` diabaikan. Jika bertentangan, `AGENTS.md`, `DESIGN.md`, dan `.agents/skills/editorial-svg-motion/SKILL.md` yang berlaku.
+
+
 All captions must be processed in JSON. The captions must use the [`Caption`](https://www.remotion.dev/docs/captions/caption.md) type which is the following:
 
 ```ts

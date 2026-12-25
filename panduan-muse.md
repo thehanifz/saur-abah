@@ -4,17 +4,18 @@ Dokumen ringkas ini WAJIB dibaca dan dipatuhi oleh setiap AI partner sebelum men
 
 ---
 
-## 1. 9 Dokumen & Skill Wajib Dibaca Lebih Dulu
+## 1. 10 Dokumen & Skill Wajib Dibaca Lebih Dulu
 
 1. [DESIGN.md](DESIGN.md) — Sistem desain visual & gerak resmi (*POVcast Motion*: kanvas 24fps, safe area 5%, palet 4 tema, tipografi 1080p, karakter, layout, dan motion tokens).
 2. [.agents/skills/editorial-svg-motion/SKILL.md](.agents/skills/editorial-svg-motion/SKILL.md) — Aturan gerak `24fps`, transisi overlap `9f`, 6 layout 2D SVG editorial, dan larangan WebGL/`<feTurbulence>`.
 3. [system_constraints_hardware_guardrails.md](system_constraints_hardware_guardrails.md) — Batas keras CPU (2 core), RAM (<= 6 GB), dan arsitektur GPU Kaggle Dual-T4 (situasional).
-4. [prd_cerita_dari_abah.md](prd_cerita_dari_abah.md) — Arsitektur 5 Stage, rasio 30% Studio Saung : 70% Motion Graphic, dan kontrak episode.
+4. [prd_cerita_dari_abah.md](prd_cerita_dari_abah.md) — Arsitektur 5 Stage, rasio sekitar 30–40% Studio Saung : 60–70% Motion Graphic, dan kontrak episode.
 5. [pengaturan_generate_naskah_dan_voice.md](pengaturan_generate_naskah_dan_voice.md) — Standar Muse (14–16 scene @ 50–60s, `1 WAV/scene`, `Temperature 1.0`, *Satu suara satu style*, tag `[emosi]`).
 6. [character_lock.md](character_lock.md) — Kunci karakter Abah & Ujang/Cucu (tebak-tebakan/plesetan, ahli sejarah & peribahasa, pola bantah-ngeluh-nurut, dan 5 lapisan pelengkap Ujang).
 7. [skill_voice_director_tts.md](skill_voice_director_tts.md) — Kontrak dialog (`Abah` memanggil `Jang`, `Cucu` memanggil `Bah`/`Abah`, 75–85% Indonesia + 15–25% Sunda, `tts_text` aksen `é` vs `display_text` bersih).
 8. [skill_visual_director.md](skill_visual_director.md) — 5 Hukum Visual (`beats[]` 2.0–5.5s, *Noun & Action Coverage* via SVG lokal + motion, `action_fx`, anti-spoiler, variasi layout & cutaway Saung berkala).
 9. [.agents/skills/kaggle-burst-operations/SKILL.md](.agents/skills/kaggle-burst-operations/SKILL.md) — Runbook Kaggle Dual-T4 situasional (`QUEUED > 30 menit`, path `.venv/bin/kaggle` tanpa `.resolve()`, invarian `float16`).
+10. [.agents/rules/kaggle-queue-reset.md](.agents/rules/kaggle-queue-reset.md) — Aturan reset antrean Kaggle.
 
 ---
 
@@ -68,7 +69,7 @@ Dokumen ringkas ini WAJIB dibaca dan dipatuhi oleh setiap AI partner sebelum men
 ## 4. Template Prompt Siap Pakai untuk AI Lain
 
 ```text
-Baca 9 file panduan wajib di repo /mnt/nvme/saur-abah terlebih dahulu:
+Baca 10 file panduan wajib di repo /mnt/nvme/saur-abah terlebih dahulu:
 1. DESIGN.md
 2. .agents/skills/editorial-svg-motion/SKILL.md
 3. panduan-muse.md
@@ -78,6 +79,7 @@ Baca 9 file panduan wajib di repo /mnt/nvme/saur-abah terlebih dahulu:
 7. skill_voice_director_tts.md
 8. skill_visual_director.md
 9. .agents/skills/kaggle-burst-operations/SKILL.md
+10. .agents/rules/kaggle-queue-reset.md
 
 Patuhi seluruh batasan hardware (safe_run.sh, 2 core, no local ML libs, no WebGL/feTurbulence), kunci karakter (character_lock.md), standar suara Muse (Temperature 1.0, Satu suara satu style, tag [emosi], fonetik kyuris/pofkes mousyen), desain & full motion 2D SVG lokal (transisi 9f, 6 layout 2D baru, highlight_word, assets/*.svg tanpa wajib generate gambar Kaggle), 5 Hukum Visual (noun/action coverage, action_fx, Kaggle situasional & max 30m QUEUED reset), serta gerbang audit 4-pass (`scripts/audit_av_sync.py --strict`, visual lead-time <= 1.5s). Jangan sentuh layanan di luar saur-abah atau bocorkan .env.
 
