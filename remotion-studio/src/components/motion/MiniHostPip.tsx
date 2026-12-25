@@ -30,7 +30,7 @@ export const MiniHostPip: React.FC<MiniHostPipProps> = ({
   const size = isVertical ? 148 : 176;
   const tSec = frame / Math.max(1, fps);
   // Center crop around Abah's iket + face or Cucu's face (ruang saung 1920x1080)
-  const focusX = speaker === 'abah' ? 498 : 1420;
+  const focusX = speaker === 'abah' ? 468 : 1450;
   const focusY = 482;
   const zoom = 1.32;
   const pose = getHostPose(speaker, activeSegment, [], currentSec, isVertical);

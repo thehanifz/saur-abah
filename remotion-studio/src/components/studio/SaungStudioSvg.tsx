@@ -13,7 +13,6 @@ import {
   SaungAir,
   SaungBackdrop,
   SaungDefs,
-  SaungMics,
   SaungTableCups,
   SaungVignette,
 } from './SaungIllustration';
@@ -41,14 +40,14 @@ function getCoordsForPreset(
   isVertical: boolean
 ): { x: number; y: number; zoom: number } {
   if (isVertical) {
-    // 1080x1920 slice framing: center Abah (~480) or Cucu (~1445) cleanly above bottom subtitle
-    if (preset === 'closeup_abah') return { x: 660, y: 12, zoom: 1.38 };
+    // 1080x1920 slice framing: center Abah (~450) or Cucu (~1475) cleanly above bottom subtitle
+    if (preset === 'closeup_abah') return { x: 701, y: 12, zoom: 1.38 };
     // Ujang sedikit lebih lebar & digeser agar tangan yang bergestur ke kiri tetap masuk bingkai
-    if (preset === 'closeup_cucu') return { x: -494, y: 12, zoom: 1.25 };
+    if (preset === 'closeup_cucu') return { x: -531, y: 12, zoom: 1.25 };
     return { x: 0, y: 0, zoom: 1.0 };
   }
-  if (preset === 'closeup_abah') return { x: 430, y: 35, zoom: 1.85 };
-  if (preset === 'closeup_cucu') return { x: -430, y: 35, zoom: 1.85 };
+  if (preset === 'closeup_abah') return { x: 485, y: 35, zoom: 1.85 };
+  if (preset === 'closeup_cucu') return { x: -485, y: 35, zoom: 1.85 };
   // Bingkai lebar 16:9: dekat sedikit agar ujung bawah ilustrasi karakter berada di luar layar
   return { x: 0, y: 52, zoom: 1.12 };
 }
@@ -103,7 +102,6 @@ export const SaungStudioSvg: React.FC<SaungStudioSvgProps> = ({
         <SaungTableCups tSec={tSec} abah={!isHoldingCup(abahPose)} cucu={!isHoldingCup(cucuPose)} />
         <HostIllustration who="abah" frame={frame} fps={fps} viseme={abahViseme} pose={abahPose} />
         <HostIllustration who="cucu" frame={frame} fps={fps} viseme={cucuViseme} pose={cucuPose} />
-        <SaungMics idPrefix={idPrefix} />
         <SaungAir tSec={tSec} />
       </g>
       <SaungVignette idPrefix={idPrefix} />

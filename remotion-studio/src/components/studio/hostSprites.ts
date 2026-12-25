@@ -42,6 +42,6 @@ export const HOST_SPRITES: Record<SpeakerId, Record<string, readonly [number, nu
 
 /** Penempatan kanvas gambar di ruang saung 1920x1080. */
 export const HOST_PLACEMENT: Record<SpeakerId, { x: number; y: number; scale: number }> = {
-  abah: { x: -100, y: 306, scale: 0.9 },
-  cucu: { x: 802, y: 297, scale: 0.9 },
+  abah: { x: -130, y: 306, scale: 0.9 },
+  cucu: { x: 832, y: 297, scale: 0.9 },
 };
