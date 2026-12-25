@@ -457,6 +457,39 @@ def compute_hook_total_duration_sec(clips: list[dict[str, Any]]) -> float:
     return round(speech + gaps + HOOK_OUTRO_PAD_SEC, 3)
 
 
+def _select_manual_hook_clips(
+    scenes: list[Any],
+    timings: dict[str, Any],
+    hook_line_ids: list[str],
+    max_total_sec: float,
+) -> list[dict[str, Any]]:
+    """Ambil baris `hook_line_ids` utuh sesuai urutan manifest; baris yang tak muat dilewati."""
+    scenes_timings = timings.get("scenes") or {}
+    clips: list[dict[str, Any]] = []
+    for line_id in hook_line_ids[:MAX_HOOK_CLIPS]:
+        for scene in scenes:
+            lines = (scenes_timings.get(scene.scene_id) or {}).get("lines") or []
+            line = next((li for li in lines if str(li.get("line_id")) == line_id), None)
+            if line is None:
+                continue
+            start_sec = max(0.0, float(line.get("start_sec") or 0.0))
+            clip = {
+                "source_scene_id": scene.scene_id,
+                "start_sec": round(start_sec, 3),
+                "duration_sec": round(float(line.get("end_sec") or 0.0) - start_sec, 3),
+                "scene": scene,
+            }
+            fits = compute_hook_total_duration_sec([*clips, clip]) <= max_total_sec
+            if clip["duration_sec"] > 0 and fits:
+                clips.append(clip)
+            else:
+                print(f"[WARN] hook_line_ids: baris {line_id} dilewati (durasi tidak muat).")
+            break
+        else:
+            print(f"[WARN] hook_line_ids: baris {line_id} belum punya timing, dilewati.")
+    return clips
+
+
 def select_auto_hook_clips(
     manifest: Any,
     timings: dict[str, Any],
@@ -468,6 +501,7 @@ def select_auto_hook_clips(
 
     Tidak pernah memotong kalimat di tengah; menyediakan ruang jeda 1.0s antar-klip
     dan 1.0s sebelum s01. Total durasi (termasuk jeda) dijamin <= 20.0s.
+    `hook_line_ids` di manifest menggantikan pemilihan otomatis.
     Aturan identik dengan `selectAutoHookClips` di `HookTeaserScene.tsx`.
     """
     scenes = list(getattr(manifest, "scenes", []) or [])
@@ -478,6 +512,10 @@ def select_auto_hook_clips(
         for s in scenes
     ):
         return []
+
+    hook_line_ids = list(getattr(manifest, "hook_line_ids", None) or [])
+    if hook_line_ids:
+        return _select_manual_hook_clips(scenes, timings, hook_line_ids, max_total_sec)
 
     scenes_timings = timings.get("scenes") or {}
     candidates: list[dict[str, Any]] = []

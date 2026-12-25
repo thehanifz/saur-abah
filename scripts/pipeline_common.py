@@ -278,7 +278,16 @@ class EpisodeManifest(BaseModel):
     resolution: tuple[int, int] = (1920, 1080)
     voice_profiles: dict[str, dict[str, str]] = Field(default_factory=dict)
     assets_to_generate: list[AssetSpec] = Field(default_factory=list)
+    hook_line_ids: list[str] = Field(default_factory=list, max_length=2)
     scenes: list[SceneSpec] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _check_hook_line_ids(self) -> "EpisodeManifest":
+        known = {dl.line_id for scene in self.scenes for dl in scene.dialogues}
+        missing = [lid for lid in self.hook_line_ids if lid not in known]
+        if missing:
+            raise ValueError(f"hook_line_ids tidak ditemukan di dialog: {', '.join(missing)}")
+        return self
 
     @field_validator("episode_id")
     @classmethod

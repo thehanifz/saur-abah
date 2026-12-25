@@ -32,6 +32,8 @@ const FullEpisodeComposition: React.FC<FullEpisodeCompositionProps> = ({ scenes,
 };
 
 interface EpisodePreviewPlayerProps {
+  /** `hook_line_ids` dari manifest; kosong = cold-open dipilih otomatis. */
+  hookLineIds?: readonly string[];
   episodeId: string;
   scenes: Array<SceneRenderProps & { fps?: number }>;
   resolution?: [number, number];
@@ -55,6 +57,7 @@ export const EpisodePreviewPlayer: React.FC<EpisodePreviewPlayerProps> = ({
   hasVideo,
   refreshNonce,
   expanded = false,
+  hookLineIds,
 }) => {
   const fps = scenes[0]?.fps || 24;
   const compW =
@@ -64,7 +67,7 @@ export const EpisodePreviewPlayer: React.FC<EpisodePreviewPlayerProps> = ({
   const isVertical = compW < compH;
 
   const displayScenes = useMemo(() => {
-    const autoClips = selectAutoHookClips(scenes);
+    const autoClips = selectAutoHookClips(scenes, hookLineIds);
     if (autoClips.length === 0) return scenes;
     const hookScene = buildHookTeaserSceneProps(autoClips, {
       episode_id: episodeId,
@@ -72,7 +75,7 @@ export const EpisodePreviewPlayer: React.FC<EpisodePreviewPlayerProps> = ({
       resolution: [compW, compH],
     });
     return [hookScene, ...scenes];
-  }, [scenes, episodeId, compW, compH]);
+  }, [scenes, episodeId, compW, compH, hookLineIds]);
 
   const activeScene = useMemo(() => {
     if (selectedSceneId === 'all') return null;

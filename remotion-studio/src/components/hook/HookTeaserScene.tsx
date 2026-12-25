@@ -26,13 +26,40 @@ interface HookCandidate {
   score: number;
 }
 
+/** Ambil baris `hookLineIds` utuh sesuai urutan manifest; baris yang tak muat dilewati. */
+function selectManualHookClips(
+  scenes: readonly SceneRenderProps[],
+  hookLineIds: readonly string[],
+  maxTotalSec: number
+): HookTeaserClip[] {
+  const clips: HookTeaserClip[] = [];
+  for (const lineId of hookLineIds.slice(0, MAX_HOOK_CLIPS)) {
+    const scene = scenes.find((s) => s.segments.some((seg) => seg.line_id === lineId));
+    const seg = scene?.segments.find((s) => s.line_id === lineId);
+    if (!scene || !seg) continue;
+    const startSec = Math.max(0, Number(seg.startSec) || 0);
+    const clip: HookTeaserClip = {
+      sourceSceneId: scene.scene_id,
+      startSec: Number(startSec.toFixed(3)),
+      durationSec: Number((Number(seg.endSec) - startSec).toFixed(3)),
+      scene,
+    };
+    if (clip.durationSec > 0 && computeHookTotalDurationSec([...clips, clip]) <= maxTotalSec) {
+      clips.push(clip);
+    }
+  }
+  return clips;
+}
+
 /**
  * Pilih otomatis 1–2 baris dialog UTUH inti cerita (climax/story) untuk cold-open B&W.
  * Tidak pernah memotong kalimat di tengah; menambahkan jeda 1.0s antar-klip dan 1.0s
  * sebelum masuk ke s01. Total durasi (termasuk jeda) dijamin <= 20.0 detik.
+ * `hookLineIds` dari manifest menggantikan pemilihan otomatis.
  */
 export function selectAutoHookClips(
   scenes: readonly SceneRenderProps[],
+  hookLineIds: readonly string[] = [],
   maxTotalSec = MAX_HOOK_TOTAL_SEC
 ): HookTeaserClip[] {
   if (scenes.length < 2) return [];
@@ -40,6 +67,7 @@ export function selectAutoHookClips(
     (s) => s.scene_role === 'hook' && Boolean(s.hook_source_scene_id)
   );
   if (hasExplicitHook) return [];
+  if (hookLineIds.length > 0) return selectManualHookClips(scenes, hookLineIds, maxTotalSec);
 
   const candidates: HookCandidate[] = [];
   scenes.forEach((scene, sceneIndex) => {

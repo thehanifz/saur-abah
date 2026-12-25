@@ -55,6 +55,7 @@ export const StageFinalMixPanel: React.FC<StageFinalMixPanelProps> = ({
       <EpisodePreviewPlayer
         episodeId={episodeId}
         scenes={previewData?.scenes || []}
+        hookLineIds={previewData?.manifest?.hook_line_ids}
         resolution={resolution}
         selectedSceneId={selectedSceneId}
         onSelectScene={onSelectScene}

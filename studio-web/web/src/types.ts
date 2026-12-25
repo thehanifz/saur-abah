@@ -56,7 +56,7 @@ export interface PipelineJobState {
 }
 
 export interface EpisodePreviewResponse {
-  manifest: Record<string, unknown>;
+  manifest: Record<string, unknown> & { hook_line_ids?: string[] };
   scenes: Array<SceneRenderProps & { fps?: number }>;
   totalDurationSec: number;
   hasTimings: boolean;

@@ -7,28 +7,29 @@
 - Base Style Puck (Ujang): `Energetic casual Indonesian young man in his early 20s, light conversational Bandung-Indonesian cadence, bright and lively podcast co-host rhythm. Natural spoken Indonesian, expressive but not theatrical.`
 - Base Style Algenib (Abah): `Very old 75-year-old Indonesian grandfather, warm subtle Sundanese-Indonesian Bandung intonation, weathered raspy voice, slightly breathy, slow unhurried storytelling pace. Natural spoken Indonesian, expressive but not theatrical.`
 - Output simpan ke: `episodes/ep008_jebakan_niat_baik_short/audio/s01.wav` .. `s06.wav` + `timings.json` + `audio_manifest.json`
+- Cold-open: `hook_line_ids` = `d005`, `d009` (diambil dari WAV scene, tanpa generate tambahan)
 
 ## s01 (studio_podcast · hook)
-- **d001 [Ujang (Puck)]**: `[complaining, animated] Bah, aku baru bantuin temen beresin laporan kantor biar cepet kelar, kok malah dimarahin kurang ajar?!`
+- **d001 [Ujang (Puck)]**: `[complaining, animated] Bah, aku bantuin temen biar kerjaannya cepet kelar, kok ujungnya malah aku yang disalahin?!`
 - **d002 [Abah (Algenib)]**: `[playful, chuckling] Ya iyalah! [laughs] Cara paling halus melumpuhkan orang téh bukan memusuhinya, Jang... tapi terlalu rajin menolongnya!`
 - **d003 [Ujang (Puck)]**: `[complaining, animated] Masa niat baik menolong bisa melumpuhkan sih, Bah?`
 
 ## s02 (motion_graphic · story)
-- **d004 [Ujang (Puck)]**: `[warm] Kemarin dia panik banget ngerjain laporan pertama. Kelamaan nunggu dia nyari rumus, ya langsung aku ambil alih! Lima belas menit beres rapi, bos muji, aku ditraktir kopi!`
-- **d005 [Ujang (Puck)]**: `[complaining, animated] Eh pas minggu depan aku sakit, dia salah total bikin laporan serupa... terus malah nyalahin aku!`
+- **d004 [Ujang (Puck)]**: `[warm] Minggu lalu dia panik banget ngerjain laporan pertama. Daripada nunggu lama, langsung aku ambil alih! Lima belas menit beres, bos muji, aku ditraktir kopi!`
+- **d005 [Ujang (Puck)]**: `[complaining, animated] Eh, kemarin aku sakit, dia ngerjain sendiri, salah total... terus malah nyalahin aku!`
 
 ## s03 (motion_graphic · story)
 - **d006 [Abah (Algenib)]**: `[nostalgic, warm] Tah éta kemenangan palsu, Jang! Persis kayak anak kecil belajar naik sepeda roda dua... kalau sadelnya terus dipegangin orang tuanya enggak pernah dilepas, sampai gede ya enggak bakal bisa!`
-- **d007 [Ujang (Puck)]**: `[thoughtful] Iya juga sih, Bah... soalnya rasa oleng sama jatuh dikit pas belajar itulah yang ngelatih refleks badannya biar seimbang!`
+- **d007 [Ujang (Puck)]**: `[complaining, animated] Tapi kalau deadline-nya mepet, masa aku diem aja lihat dia tenggelam, Bah?`
 
 ## s04 (studio_podcast · story)
-- **d008 [Abah (Algenib)]**: `[warm] Makanya paribasa Sunda bilang: ulah méré lauk, tapi béré pancingna! [laughs] Lauk téh artinya ikan, bukan lauk nasi rames, Jang!`
-- **d009 [Abah (Algenib)]**: `[thoughtful, soft] Jujur aja: kemarin kamu ngambil alih kerjaan dia téh murni demi dia, atau karena kamu sendiri enggak sabar nunggu terus pengen cepet dipuji jadi penyelamat?`
+- **d008 [Abah (Algenib)]**: `[warm] Bantu boleh, Jang, tapi jangan diambil alih. Kata orang mah: ulah méré lauk, béré pancingna! [laughs] Lauk téh ikan, Jang, bukan lauk nasi!`
+- **d009 [Abah (Algenib)]**: `[thoughtful, soft] Jujur, Jang: waktu kamu ambil alih itu, demi dia... atau pengen dipuji?`
 - **d010 [Ujang (Puck)]**: `[surprised] [gasps] Jleb banget, Bah! Aku sendiri yang enggak tahan ngelihat orang lain prosesnya lambat!`
 
 ## s05 (motion_graphic · climax)
-- **d011 [Abah (Algenib)]**: `[warm] Jebakan ini sering kejadian ke anak, pasangan, sampai tim kerja. Jadi bedain kondisi darurat sama ruang tumbuh: pegang tangannya pas ada jurang, jangan digendong terus di jalan datar!`
-- **d012 [Ujang (Puck)]**: `[warm] Oke, berarti ada tiga rem biar enggak keceplosan: tahan sepuluh detik sebelum ikut campur, tanya 'macetnya di mana?' bukan ambil alih, lalu biarkan dia tuntaskan langkah terakhirnya sendiri.`
+- **d011 [Abah (Algenib)]**: `[warm] Kalau di tepi jurang, tarik tangannya, Jang. Tapi kalau jalannya datar, ulah digéndong terus!`
+- **d012 [Ujang (Puck)]**: `[thoughtful] Berarti aku tahan dulu... tanya 'macetnya di mana?'... terus biarin dia yang beresin. [sighs] Aduh, tahan dulunya itu yang susah!`
 
 ## s06 (studio_podcast · closing)
 - **d013 [Ujang (Puck)]**: `[thoughtful, soft] [sighs] Besok aku minta maaf deh ke temenku, terus temenin dia belajar pelan-pelan. Kalian pernah keceplosan terlalu cepat nolong atau terlalu dimudahkan? Tulis di komentar ya!`

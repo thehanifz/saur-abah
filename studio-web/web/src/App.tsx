@@ -608,6 +608,7 @@ export const App: React.FC = () => {
                 <EpisodePreviewPlayer
                   episodeId={selectedEpisodeId}
                   scenes={previewData.scenes}
+                  hookLineIds={previewData.manifest?.hook_line_ids}
                   resolution={manifestRes}
                   selectedSceneId={selectedSceneId}
                   onSelectScene={setSelectedSceneId}
@@ -681,6 +682,7 @@ export const App: React.FC = () => {
                     <EpisodePreviewPlayer
                       episodeId={selectedEpisodeId}
                       scenes={previewData.scenes}
+                      hookLineIds={previewData.manifest?.hook_line_ids}
                       resolution={manifestRes}
                       selectedSceneId={selectedSceneId}
                       onSelectScene={setSelectedSceneId}

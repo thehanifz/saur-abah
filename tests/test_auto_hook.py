@@ -123,3 +123,51 @@ def test_prefix_scene_media_paths_is_idempotent() -> None:
     assert out["audioPublicPath"] == "scene_media/hook_s03/s03_d1.wav"
     assert out["already"] == "scene_media/hook_s03/x.png"
     assert out["beats"][0]["assetPublicPath"] == "scene_media/hook_s03/coin.svg"
+
+
+def _manual_hook_manifest(hook_line_ids: list[str]) -> SimpleNamespace:
+    return SimpleNamespace(
+        hook_line_ids=hook_line_ids,
+        scenes=[
+            _scene("s01", "studio_podcast", "hook", ["warm"]),
+            _scene("s02", "motion_graphic", "story", ["complaining"]),
+            _scene("s03", "studio_podcast", "story", ["reflective", "surprised"]),
+        ],
+    )
+
+
+_MANUAL_HOOK_TIMINGS = {
+    "scenes": {
+        "s01": {"lines": [{"line_id": "s01_d1", "start_sec": 0.0, "end_sec": 5.0}]},
+        "s02": {"lines": [{"line_id": "s02_d1", "start_sec": 2.0, "end_sec": 8.0}]},
+        "s03": {
+            "lines": [
+                {"line_id": "s03_d1", "start_sec": 0.0, "end_sec": 5.0},
+                {"line_id": "s03_d2", "start_sec": 5.0, "end_sec": 20.0},
+            ]
+        },
+    }
+}
+
+
+def test_manual_hook_line_ids_override_auto_and_keep_manifest_order() -> None:
+    clips = render_scenes.select_auto_hook_clips(
+        _manual_hook_manifest(["s03_d1", "s02_d1"]), _MANUAL_HOOK_TIMINGS
+    )
+    assert [(c["source_scene_id"], c["start_sec"], c["duration_sec"]) for c in clips] == [
+        ("s03", 0.0, 5.0),
+        ("s02", 2.0, 6.0),
+    ]
+
+
+def test_manual_hook_skips_lines_that_do_not_fit_or_lack_timing() -> None:
+    clips = render_scenes.select_auto_hook_clips(
+        _manual_hook_manifest(["s02_d1", "s03_d2"]), _MANUAL_HOOK_TIMINGS
+    )
+    assert [c["source_scene_id"] for c in clips] == ["s02"]
+    assert (
+        render_scenes.select_auto_hook_clips(
+            _manual_hook_manifest(["tidak_ada"]), _MANUAL_HOOK_TIMINGS
+        )
+        == []
+    )

@@ -8,6 +8,10 @@
   ],
   "voice_profiles": {},
   "assets_to_generate": [],
+  "hook_line_ids": [
+    "d005",
+    "d009"
+  ],
   "scenes": [
     {
       "scene_id": "s01",
@@ -24,8 +28,8 @@
         {
           "line_id": "d001",
           "speaker": "cucu",
-          "tts_text": "[complaining, animated] Bah, aku baru bantuin temen beresin laporan kantor biar cepet kelar, kok malah dimarahin kurang ajar?!",
-          "display_text": "Bah, aku baru bantuin temen beresin laporan kantor biar cepet kelar, kok malah dimarahin kurang ajar?!",
+          "tts_text": "[complaining, animated] Bah, aku bantuin temen biar kerjaannya cepet kelar, kok ujungnya malah aku yang disalahin?!",
+          "display_text": "Bah, aku bantuin temen biar kerjaannya cepet kelar, kok ujungnya malah aku yang disalahin?!",
           "emotion": "complaining",
           "gimmick": "explain",
           "pause_after_ms": 250
@@ -231,8 +235,8 @@
         {
           "line_id": "d004",
           "speaker": "cucu",
-          "tts_text": "[warm] Kemarin dia panik banget ngerjain laporan pertama. Kelamaan nunggu dia nyari rumus, ya langsung aku ambil alih! Lima belas menit beres rapi, bos muji, aku ditraktir kopi!",
-          "display_text": "Kemarin dia panik banget ngerjain laporan pertama. Kelamaan nunggu dia nyari rumus, ya langsung aku ambil alih! Lima belas menit beres rapi, bos muji, aku ditraktir kopi!",
+          "tts_text": "[warm] Minggu lalu dia panik banget ngerjain laporan pertama. Daripada nunggu lama, langsung aku ambil alih! Lima belas menit beres, bos muji, aku ditraktir kopi!",
+          "display_text": "Minggu lalu dia panik banget ngerjain laporan pertama. Daripada nunggu lama, langsung aku ambil alih! Lima belas menit beres, bos muji, aku ditraktir kopi!",
           "emotion": "warm",
           "gimmick": "thumbs_up",
           "pause_after_ms": 250
@@ -240,8 +244,8 @@
         {
           "line_id": "d005",
           "speaker": "cucu",
-          "tts_text": "[complaining, animated] Eh pas minggu depan aku sakit, dia salah total bikin laporan serupa... terus malah nyalahin aku!",
-          "display_text": "Eh pas minggu depan aku sakit, dia salah total bikin laporan serupa... terus malah nyalahin aku!",
+          "tts_text": "[complaining, animated] Eh, kemarin aku sakit, dia ngerjain sendiri, salah total... terus malah nyalahin aku!",
+          "display_text": "Eh, kemarin aku sakit, dia ngerjain sendiri, salah total... terus malah nyalahin aku!",
           "emotion": "complaining",
           "gimmick": "explain",
           "pause_after_ms": 300
@@ -468,10 +472,10 @@
         {
           "line_id": "d007",
           "speaker": "cucu",
-          "tts_text": "[thoughtful] Iya juga sih, Bah... soalnya rasa oleng sama jatuh dikit pas belajar itulah yang ngelatih refleks badannya biar seimbang!",
-          "display_text": "Iya juga sih, Bah... soalnya rasa oleng sama jatuh dikit pas belajar itulah yang ngelatih refleks badannya biar seimbang!",
-          "emotion": "thoughtful",
-          "gimmick": "rest",
+          "tts_text": "[complaining, animated] Tapi kalau deadline-nya mepet, masa aku diem aja lihat dia tenggelam, Bah?",
+          "display_text": "Tapi kalau deadline-nya mepet, masa aku diem aja lihat dia tenggelam, Bah?",
+          "emotion": "complaining",
+          "gimmick": "explain",
           "pause_after_ms": 300
         }
       ]
@@ -491,8 +495,8 @@
         {
           "line_id": "d008",
           "speaker": "abah",
-          "tts_text": "[warm] Makanya paribasa Sunda bilang: ulah méré lauk, tapi béré pancingna! [laughs] Lauk téh artinya ikan, bukan lauk nasi rames, Jang!",
-          "display_text": "Makanya paribasa Sunda bilang: ulah mere lauk, tapi bere pancingna! Lauk teh artinya ikan, bukan lauk nasi rames, Jang!",
+          "tts_text": "[warm] Bantu boleh, Jang, tapi jangan diambil alih. Kata orang mah: ulah méré lauk, béré pancingna! [laughs] Lauk téh ikan, Jang, bukan lauk nasi!",
+          "display_text": "Bantu boleh, Jang, tapi jangan diambil alih. Kata orang mah: ulah mere lauk, bere pancingna! Lauk teh ikan, Jang, bukan lauk nasi!",
           "emotion": "warm",
           "gimmick": "sip_tea",
           "pause_after_ms": 250
@@ -500,8 +504,8 @@
         {
           "line_id": "d009",
           "speaker": "abah",
-          "tts_text": "[thoughtful, soft] Jujur aja: kemarin kamu ngambil alih kerjaan dia téh murni demi dia, atau karena kamu sendiri enggak sabar nunggu terus pengen cepet dipuji jadi penyelamat?",
-          "display_text": "Jujur aja: kemarin kamu ngambil alih kerjaan dia teh murni demi dia, atau karena kamu sendiri enggak sabar nunggu terus pengen cepet dipuji jadi penyelamat?",
+          "tts_text": "[thoughtful, soft] Jujur, Jang: waktu kamu ambil alih itu, demi dia... atau pengen dipuji?",
+          "display_text": "Jujur, Jang: waktu kamu ambil alih itu, demi dia... atau pengen dipuji?",
           "emotion": "reflective",
           "gimmick": "explain",
           "pause_after_ms": 250
@@ -730,8 +734,8 @@
         {
           "line_id": "d011",
           "speaker": "abah",
-          "tts_text": "[warm] Jebakan ini sering kejadian ke anak, pasangan, sampai tim kerja. Jadi bedain kondisi darurat sama ruang tumbuh: pegang tangannya pas ada jurang, jangan digendong terus di jalan datar!",
-          "display_text": "Jebakan ini sering kejadian ke anak, pasangan, sampai tim kerja. Jadi bedain kondisi darurat sama ruang tumbuh: pegang tangannya pas ada jurang, jangan digendong terus di jalan datar!",
+          "tts_text": "[warm] Kalau di tepi jurang, tarik tangannya, Jang. Tapi kalau jalannya datar, ulah digéndong terus!",
+          "display_text": "Kalau di tepi jurang, tarik tangannya, Jang. Tapi kalau jalannya datar, ulah digendong terus!",
           "emotion": "warm",
           "gimmick": "explain",
           "pause_after_ms": 250
@@ -739,10 +743,10 @@
         {
           "line_id": "d012",
           "speaker": "cucu",
-          "tts_text": "[warm] Oke, berarti ada tiga rem biar enggak keceplosan: tahan sepuluh detik sebelum ikut campur, tanya 'macetnya di mana?' bukan ambil alih, lalu biarkan dia tuntaskan langkah terakhirnya sendiri.",
-          "display_text": "Oke, berarti ada tiga rem biar enggak keceplosan: tahan sepuluh detik sebelum ikut campur, tanya 'macetnya di mana?' bukan ambil alih, lalu biarkan dia tuntaskan langkah terakhirnya sendiri.",
-          "emotion": "warm",
-          "gimmick": "thumbs_up",
+          "tts_text": "[thoughtful] Berarti aku tahan dulu... tanya 'macetnya di mana?'... terus biarin dia yang beresin. [sighs] Aduh, tahan dulunya itu yang susah!",
+          "display_text": "Berarti aku tahan dulu... tanya 'macetnya di mana?'... terus biarin dia yang beresin. Aduh, tahan dulunya itu yang susah!",
+          "emotion": "thoughtful",
+          "gimmick": "explain",
           "pause_after_ms": 300
         }
       ]

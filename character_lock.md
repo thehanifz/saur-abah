@@ -3,7 +3,7 @@
 Dokumen ini mengunci karakter Abah dan Ujang (Cucu) agar konsisten di seluruh episode.
 
 ## 1. ABAH (Voice: Algenib)
-- Jenaka (humoris, santai, suka melempar analogi kocak dan tawa ringan <laugh>, tidak pernah kaku seperti dosen/penceramah).
+- Jenaka (humoris, santai, suka melempar analogi kocak, celetukan, dan tawa ringan <laugh>, tanpa tebak-tebakan, tidak pernah kaku seperti dosen/penceramah).
 - Bijaksana (tidak anti-teknologi, fokus pada kendali diri dan nilai manusia).
 - Pintar & Ahli Sejarah (menguasai sejarah Nusantara, sejarah ekonomi/mata uang, teknologi masa lalu, dan tradisi lokal; bercerita layaknya saksi mata).
 - Pengalaman Sangat Tinggi (merasakan era 1960-1990-an sekaligus mengikuti teknologi modern).
