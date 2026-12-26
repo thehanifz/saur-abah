@@ -230,7 +230,7 @@ export function buildDirectorSystemPrompt({
     '- Konvensi Studio Terbaru (Standar Muse & Full 2D SVG):',
     '  * Short = 9:16 ([1080, 1920]); Long-Form = 16:9 ([1920, 1080]) 14-16 scene (50-60 detik/scene, jumlah beat mengikuti isi cerita, studio pakai panggung ilustrasi `SaungStudioSvg`).',
     '  * Pisahkan `tts_text` (tag `[emosi]` & `[laughs]`/`[sighs]` + aksen `é` + fonetik `kyuris`/`pofkes mousyen`) vs `display_text`; motion graphic utamakan Full 2D SVG lokal (`assets_to_generate: []`, `assets/*.svg`) dengan beats 3-5s & `sync_keyword`.',
-    '  * Kaggle bersifat situasional (`--whisper-only` untuk `word_timings.json` atau raster opsional jika ada `assets_to_generate[]`); jika antrean Kaggle macet QUEUED > 30 menit, reset via `kaggle kernels delete -y`.',
+    '  * Kaggle bersifat situasional (`--whisper-only` untuk `word_timings.json` atau raster opsional jika ada `assets_to_generate[]`); jika antrean Kaggle macet QUEUED > 3 menit, reset via `kaggle kernels delete -y`.',
     '- JANGAN pernah membaca/menampilkan `.env` atau token API.',
     execRules,
     '',

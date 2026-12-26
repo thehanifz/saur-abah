@@ -39,7 +39,7 @@ export const SaungDefs: React.FC<{ idPrefix: string }> = ({ idPrefix }) => (
 
 /** Ilustrasi saung + cahaya lampu, papan nama, dan bayangan duduk kedua karakter. */
 export const SaungBackdrop: React.FC<{ tSec: number; idPrefix: string }> = ({ tSec, idPrefix }) => {
-  const onLoad = useImageGate(1, 'latar saung');
+  useImageGate([resolveMediaSrc(BACKDROP)], 'latar saung');
   const sway = Math.sin(tSec * 0.9) * 0.5;
   return (
     <g>
@@ -48,7 +48,6 @@ export const SaungBackdrop: React.FC<{ tSec: number; idPrefix: string }> = ({ tS
         width={1920}
         height={1080}
         preserveAspectRatio="none"
-        onLoad={() => onLoad(BACKDROP)}
         onError={() => {
           throw new Error(`Latar saung tidak ditemukan: ${BACKDROP}`);
         }}
@@ -96,8 +95,7 @@ const TableCup: React.FC<{
   who: keyof typeof TABLE_CUPS;
   visible: boolean;
   tSec: number;
-  onLoad: (name: string) => void;
-}> = ({ who, visible, tSec, onLoad }) => {
+}> = ({ who, visible, tSec }) => {
   const c = TABLE_CUPS[who];
   return (
     <g
@@ -111,7 +109,6 @@ const TableCup: React.FC<{
         y={-c.height}
         width={c.width}
         height={c.height}
-        onLoad={() => onLoad(c.src)}
         onError={() => {
           throw new Error(`Gambar cangkir tidak ditemukan: ${c.src}`);
         }}
@@ -128,11 +125,14 @@ export const SaungTableCups: React.FC<{ tSec: number; abah: boolean; cucu: boole
   abah,
   cucu,
 }) => {
-  const onLoad = useImageGate(2, 'cangkir meja');
+  useImageGate(
+    Object.values(TABLE_CUPS).map((cup) => resolveMediaSrc(cup.src)),
+    'cangkir meja'
+  );
   return (
     <g>
-      <TableCup who="abah" visible={abah} tSec={tSec} onLoad={onLoad} />
-      <TableCup who="cucu" visible={cucu} tSec={tSec} onLoad={onLoad} />
+      <TableCup who="abah" visible={abah} tSec={tSec} />
+      <TableCup who="cucu" visible={cucu} tSec={tSec} />
     </g>
   );
 };

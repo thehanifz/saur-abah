@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { Player } from '@remotion/player';
+import React, { useMemo, useState } from 'react';
+import { Player, type PlayerRef } from '@remotion/player';
 import { AbsoluteFill, Sequence } from 'remotion';
 import {
   buildHookTeaserSceneProps,
@@ -7,6 +7,7 @@ import {
 } from '../../../../remotion-studio/src/components/hook/HookTeaserScene';
 import { SceneRouter } from '../../../../remotion-studio/src/SceneRouter';
 import type { SceneRenderProps } from '../../../../remotion-studio/src/types';
+import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
 
 interface FullEpisodeCompositionProps extends Record<string, unknown> {
   scenes: SceneRenderProps[];
@@ -59,6 +60,9 @@ export const EpisodePreviewPlayer: React.FC<EpisodePreviewPlayerProps> = ({
   expanded = false,
   hookLineIds,
 }) => {
+  const [player, setPlayer] = useState<PlayerRef | null>(null);
+  useScreenWakeLock(player);
+
   const fps = scenes[0]?.fps || 24;
   const compW =
     Array.isArray(resolution) && Number(resolution[0]) > 0 ? Number(resolution[0]) : 1920;
@@ -154,6 +158,7 @@ export const EpisodePreviewPlayer: React.FC<EpisodePreviewPlayerProps> = ({
             <div className="empty-player">Belum ada scene di naskah episode ini.</div>
           ) : selectedSceneId === 'all' ? (
             <Player
+              ref={setPlayer}
               key={`all-${episodeId}-${compW}x${compH}-${totalFrames}-${refreshNonce}`}
               component={FullEpisodeComposition}
               inputProps={{ scenes: displayScenes, fps }}
@@ -166,6 +171,7 @@ export const EpisodePreviewPlayer: React.FC<EpisodePreviewPlayerProps> = ({
             />
           ) : activeScene ? (
             <Player
+              ref={setPlayer}
               key={`sc-${episodeId}-${compW}x${compH}-${activeScene.scene_id}-${totalFrames}-${refreshNonce}`}
               component={SceneRouter}
               inputProps={{ ...activeScene, resolution: [compW, compH] }}

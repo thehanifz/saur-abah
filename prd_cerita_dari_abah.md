@@ -1,7 +1,7 @@
 # PRD: POVcast Motion (`saur-abah`) — Hybrid AI Podcast Motion Graphic Pipeline
 
 ## 1. Ringkasan Produk
-Sistem produksi semi-otomatis untuk membuat video YouTube long-form (**10–16 scene @ 35–60 detik**, 1080p **24fps**, rasio 16:9) maupun Short vertikal (**4–6 scene @ 25–40 detik, total 2–3 menit**, `1080×1920` **24fps**, rasio 9:16), mengikuti standar Muse di `pengaturan_generate_naskah_dan_voice.md` dan kunci karakter di `character_lock.md` dengan konsep podcast animasi 2D bergaya obrolan hangat di **Saung** antara dua karakter tetap:
+Sistem produksi semi-otomatis untuk membuat video YouTube long-form (**10–16 scene @ 35–60 detik**, standar penuh 14–16 scene @ 50–60 detik, 1080p **24fps**, rasio 16:9) maupun Short vertikal (**4–6 scene @ 25–40 detik, total 2–3 menit**, `1080×1920` **24fps**, rasio 9:16), mengikuti standar Muse di `pengaturan_generate_naskah_dan_voice.md` dan kunci karakter di `character_lock.md` dengan konsep podcast animasi 2D bergaya obrolan hangat di **Saung** antara dua karakter tetap:
 - **Abah (70-an):** Tetua Sunda yang tenang, hangat, jenaka, ahli sejarah (era 1960–1990-an), dan ahli peribahasa Indonesia maupun paribasa Sunda (memakai iket Sunda Makutawangsa & baju koko/pangsi krem `#E8DCC4`), memanggil cucunya **"Jang"**, memakai ~15–25% kosakata/partikel Sunda akrab (*mah, teh, atuh, da, pisan, wae, geuning*), sambil menjaga penjelasan inti tetap dalam Bahasa Indonesia nasional. Sesekali melempar celetukan atau plesetan kata yang muncul alami, tanpa kuota per scene dan tanpa tebak-tebakan (bukan kaku seperti dosen/penceramah). Voice: **Algenib** (Temperature `1.0`, aturan *Satu suara satu style*).
 - **Ujang / Cucu (20-an):** Co-host akrab, ekspresif, banyak ngomong & banyak membantah dengan logika anak zaman sekarang sebelum diyakinkan (banyak ngeluh tapi tetap nurut di akhir segmen), memanggil kakeknya **"Bah" / "Abah"**, bergaya anak muda Bandung ringan (~10% partikel Sunda dalam 75–85% Bahasa Indonesia santai). Mematuhi 5 lapisan pelengkap `character_lock.md` (kepo akut, FOMO/*chronically online*, *mindset* jalan pintas, respons emosional natural/salah paham peribahasa tanpa label *"jokes bapak-bapak"*, dan perhatian diam-diam ke Abah), serta aktif menjelaskan teknologi/sistem modern. Voice: **Puck** (Temperature `1.0`, aturan *Satu suara satu style*).
 
@@ -10,7 +10,7 @@ Sistem produksi semi-otomatis untuk membuat video YouTube long-form (**10–16 s
 - **Opening Scene 1 (`s01`) per Format:**
   - **Long-Form `16:9`:** `s01` (`scene_role: "intro"`) wajib dibuka tenang & hangat di Saung (sapaan suasana sore, properti perhatian kecil Ujang, dan candaan lembut tanpa langsung keluhan di `d001`), lalu jembatan halus ke `s02` serta callback properti kecil di `s10` (penasaran awal sudah dibawa cold-open B&W). Acuan pola padat 10 scene: `ep009_tubuh_ayah_tempat_bermain`.
   - **Short `9:16` (`2–3 menit`, `±220–300 kata`):** Dilarang basa-basi di `s01` (`scene_role: "hook"` atau langsung konflik), didahului cold-open B&W otomatis jika tidak ada `hook_source_scene_id` eksplisit.
-- **30–40% Adegan Studio Podcast (`SaungStudioSvg` Saung & Karakter Ilustrasi):** Kamera `speaker_locked` (`16:9`: `1.12x` wide / `1.85x` closeup Abah/Cucu; `9:16`: `1.38x` closeup tanpa kembali ke `wide` kosong saat jeda), animasi mulut 2D via Rhubarb Lip Sync, kedipan mata prosedural, anggukan kepala, dan pose karakter ilustrasi utuh (`rest`, `explain`, `sip_tea`, `wave`, `thumbs_up`).
+- **30–40% Adegan Studio Podcast (`SaungStudioSvg` Saung & Karakter Ilustrasi):** Kamera `speaker_locked` (`16:9`: `1.12x` wide / `1.85x` closeup Abah/Cucu; `9:16`: closeup `1.38x` Abah / `1.25x` Ujang tanpa kembali ke `wide` kosong saat jeda), animasi mulut 2D via Rhubarb Lip Sync, kedipan mata prosedural, anggukan kepala, dan pose karakter ilustrasi utuh (`rest`, `explain`, `sip_tea`, `wave`, `thumbs_up`).
 - **60–70% Cutaway Motion Grafik (Full 2D SVG Lokal + Remotion):** Visualisasi penjelasan berbasis *Visual Beats* (jumlah beat mengikuti durasi scene, ideal `3–5 detik` per beat, batas keras `2.0–5.5 detik`) berisi aset SVG lokal (`episodes/<ep_id>/assets/*.svg` & `assets-shared/objects/*.svg`), 8 widget editorial SVG Remotion (`HighlighterHeadline`, `PaperCutoutFrame`, `LeaderCalloutDiagram`, `CauseEffectFlow`, `MapRouteWidget`, `TimelineTrackWidget`, `QuoteHighlightCard`, `CalendarDec2026SVG`), `action_fx`, transisi `9f`, dan subtitle DP/LCS anti-spoiler yang tersinkron kata via `faster-whisper` / estimasi audio.
 
 ---
@@ -49,7 +49,7 @@ Pipeline harus idempoten (bisa dilanjutkan dari tahap terakhir jika terputus via
    Menghasilkan atau mengimpor 1 file WAV 24kHz mono per scene (`audio/s01.wav..sXX.wav`) + `audio_manifest.json` + `timings.json` (`needs_rvc: false`).
 3. **Stage 3 — Kaggle Burst Sync (`03_kaggle_burst.py`, Situasional)**
    - Bila `assets_to_generate` kosong (`[]`) dan `needs_rvc: false`: otomatis `SKIP` kecuali dijalankan dengan `--whisper-only` / `--force-whisper` untuk menghasilkan `word_timings.json` presisi via `faster-whisper`.
-   - Bila `assets_to_generate[]` diisi (situasional): push dataset & jalankan kernel `kaggle-worker/burst_kernel.py` (dengan auto-reset bila `QUEUED > 30 menit` via `kaggle kernels delete -y`), lalu unduh `bundle.zip`.
+   - Bila `assets_to_generate[]` diisi (situasional): push dataset & jalankan kernel `kaggle-worker/burst_kernel.py` (dengan auto-reset bila `QUEUED > 3 menit` via `kaggle kernels delete -y`), lalu unduh `bundle.zip`.
 4. **Stage 4 — Audit Sync, Lip-Sync & Scene Rendering (`audit_av_sync.py` & `04_render_scenes.py`)**
    - Wajib lolos gerbang 4-pass `audit_av_sync.py --strict` (`0 error`, visual lead-time `<= 1.5s`).
    - Jalankan Rhubarb Lip Sync pada WAV tiap segmen studio → output `visemes.json`.
@@ -99,8 +99,8 @@ Pipeline harus idempoten (bisa dilanjutkan dari tahap terakhir jika terputus via
           "end_sec": 4.2,
           "layout": "vox_collage",
           "transition": "paper_wipe",
-          "headline": "CONTOH HEADLINE UTUH",
-          "highlight_word": "HEADLINE",
+          "headline": "Contoh Headline Utuh",
+          "highlight_word": "Headline",
           "highlight_at_sec": 1.4,
           "elements": [
             {
@@ -145,7 +145,7 @@ saur-abah/
 │   ├── 04_render_scenes.py
 │   └── 05_final_mix.py
 ├── remotion-studio/          # Proyek Remotion (template studio + 4 template motion)
-├── kaggle-worker/            # Script FastAPI Dual-T4 untuk disalin ke Kaggle Notebook
+├── kaggle-worker/            # Batch script kernel Dual-T4 (di-push otomatis oleh 03_kaggle_burst.py)
 ├── assets-shared/            # Character sheet Abah & Cucu, SFX library, BGM, Room Tone
 └── episodes/                 # Output per episode (isolated workspace)
 ```

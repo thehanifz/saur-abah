@@ -60,7 +60,7 @@ export const QuoteHighlightCard: React.FC<QuoteHighlightCardProps> = ({
         top: isVertical ? 320 : 250,
         left: isVertical ? 56 : 140,
         right: isVertical ? 56 : 140,
-        bottom: isVertical ? 380 : 180,
+        bottom: isVertical ? 440 : 180,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -76,7 +76,7 @@ export const QuoteHighlightCard: React.FC<QuoteHighlightCardProps> = ({
           border: `3px solid ${palette.cardBorder}`,
           borderLeft: `14px solid ${palette.accent}`,
           borderRadius: 28,
-          padding: isVertical ? '44px 34px' : '54px 64px',
+          padding: isVertical ? '72px 48px' : '54px 64px',
           boxShadow: palette.isDark
             ? '12px 14px 0px rgba(0,0,0,0.45)'
             : '12px 14px 0px rgba(153,61,34,0.16)',
@@ -96,7 +96,7 @@ export const QuoteHighlightCard: React.FC<QuoteHighlightCardProps> = ({
 
         <div
           style={{
-            fontSize: isVertical ? 36 : 44,
+            fontSize: isVertical ? 68 : 44,
             fontWeight: 800,
             lineHeight: 1.28,
             color: palette.text,
@@ -109,7 +109,7 @@ export const QuoteHighlightCard: React.FC<QuoteHighlightCardProps> = ({
           <div
             style={{
               marginTop: 22,
-              fontSize: isVertical ? 22 : 26,
+              fontSize: isVertical ? 38 : 26,
               fontWeight: 700,
               color: palette.muted,
             }}

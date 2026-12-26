@@ -188,7 +188,7 @@ export const MixedVideo = () => (
 ## Motion blur
 
 `<TransitionSeries.Transition>` CAN blur presentation movement with `motionBlur={{shutterAngle: 180, samples: 16}}`.
-All built-in presentations support it. For a complete example, custom presentation requirements, scene sampling, and CSS style restrictions, read [motion-blur.md](motion-blur.md#motion-blur-on-transitions).
+All built-in presentations support it. For a complete example, custom presentation requirements, scene sampling, and CSS style restrictions, see the Remotion docs (`motion-blur.md` is not included in this repo).
 
 ## Overlay props
 

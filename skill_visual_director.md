@@ -65,7 +65,7 @@ Sebelum memodifikasi kode atau menyusun manifest visual, kamu **WAJIB** membaca 
       6. `quote_highlight`: Kartu kutipan editorial besar dengan ikon tanda kutip tinta & stabilo kata kunci.
   - Gunakan `highlight_word` + `highlight_at_sec` untuk menyapu stabilo pada kata kunci headline, serta `pivot` + `secondary_motion` (`bob`, `pendulum`, `steam`, `tilt_idle`) pada `elements[]` agar objek terasa hidup.
   - Tulis `headline` yang utuh dan informatif (`2–5` kata bermakna), **dilarang** memotong kalimat acak per-N-kata.
-  - Pastikan tidak ada 3 beat berturut-turut dengan `layout` atau `transition` yang sama (`diversify_visual_beats()` di `scripts/01_manifest.py`).
+  - Hindari 2 beat berurutan dengan `layout` atau `transition` yang sama; 3 beat berurutan ditolak validator `scripts/01_manifest.py --strict-visual`.
 
 - Jangan memakai aset gambar yang sama persis di lebih dari 1 scene dalam satu episode.
 - Sisipkan potongan adegan `studio_podcast` singkat (**3–5 detik**) setiap **45–60 detik** segmen motion grafik untuk menampilkan ekspresi reaksi Cucu atau tawa Abah.
@@ -121,7 +121,7 @@ Setiap scene motion grafik wajib mengikuti struktur `beats[]` berikut agar terba
       "end_sec": 4.2,
       "transition": "paper_wipe",
       "sfx": "paper_flip",
-      "headline": "MOBIL-MOBILAN ZAMAN DULU",
+      "headline": "Mobil-mobilan Zaman Dulu",
       "sub_label": "Bukan Beli di Toko",
       "layout": "vox_collage",
       "elements": [
@@ -141,7 +141,7 @@ Setiap scene motion grafik wajib mengikuti struktur `beats[]` berikut agar terba
       "end_sec": 8.6,
       "transition": "zoom_through",
       "sfx": "pop_wood",
-      "headline": "RAKIT SENDIRI DARI BAHAN BEKAS",
+      "headline": "Rakit Sendiri dari Bahan Bekas",
       "layout": "blueprint_callout",
       "elements": [
         {
@@ -175,7 +175,7 @@ Setiap scene motion grafik wajib mengikuti struktur `beats[]` berikut agar terba
       "end_sec": 13.0,
       "transition": "card_flip_slide",
       "sfx": "sparkle_warm",
-      "headline": "HASIL KARYA TANGAN SENDIRI",
+      "headline": "Hasil Karya Tangan Sendiri",
       "layout": "quote_highlight",
       "elements": [
         {

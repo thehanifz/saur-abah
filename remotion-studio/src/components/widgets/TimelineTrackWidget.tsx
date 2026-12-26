@@ -47,7 +47,7 @@ export const TimelineTrackWidget: React.FC<TimelineTrackWidgetProps> = ({
         top: isVertical ? 310 : 250,
         left: isVertical ? 56 : 96,
         right: isVertical ? 56 : 96,
-        bottom: isVertical ? 380 : 165,
+        bottom: isVertical ? 440 : 165,
         display: 'flex',
         flexDirection: isVertical ? 'column' : 'row',
         alignItems: 'center',
@@ -132,7 +132,7 @@ export const TimelineTrackWidget: React.FC<TimelineTrackWidgetProps> = ({
                 backgroundColor: palette.cardBg,
                 border: `2.5px solid ${isHot ? palette.accent : palette.cardBorder}`,
                 borderRadius: 20,
-                padding: isVertical ? '16px 20px' : '22px 22px',
+                padding: isVertical ? '32px 36px' : '22px 22px',
                 boxShadow: '0 12px 26px rgba(24,14,8,0.12)',
               }}
             >
@@ -143,7 +143,7 @@ export const TimelineTrackWidget: React.FC<TimelineTrackWidgetProps> = ({
                   borderRadius: 999,
                   backgroundColor: palette.accentSoft,
                   color: palette.accent,
-                  fontSize: 16,
+                  fontSize: isVertical ? 28 : 16,
                   fontWeight: 800,
                   marginBottom: 8,
                 }}
@@ -152,7 +152,7 @@ export const TimelineTrackWidget: React.FC<TimelineTrackWidgetProps> = ({
               </div>
               <div
                 style={{
-                  fontSize: isVertical ? 24 : 26,
+                  fontSize: isVertical ? 50 : 26,
                   fontWeight: 800,
                   lineHeight: 1.2,
                   color: palette.text,
@@ -164,7 +164,7 @@ export const TimelineTrackWidget: React.FC<TimelineTrackWidgetProps> = ({
               {m.detail && (
                 <div
                   style={{
-                    fontSize: isVertical ? 19 : 20,
+                    fontSize: isVertical ? 36 : 20,
                     fontWeight: 600,
                     lineHeight: 1.3,
                     color: palette.muted,

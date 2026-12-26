@@ -68,13 +68,30 @@ resolve_two_cores() {
 PIN_CORES="${PIN_CORES:-$(resolve_two_cores)}"
 
 export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=3072}"
-export PATH="/root/.nvm/versions/node/v24.12.0/bin:/root/.npm-global/bin:$PATH"
+# /usr/local/bin (rhubarb) tidak ada di PATH proses PM2, jadi ditambahkan eksplisit.
+export PATH="/root/.nvm/versions/node/v24.12.0/bin:/root/.npm-global/bin:$PATH:/usr/local/bin"
 
 cleanup_tmp() {
   if [ "${CLEAN_REMOTION_TMP:-0}" = "1" ]; then
     rm -rf /tmp/remotion-* /tmp/chromium-* 2>/dev/null || true
   fi
 }
-trap cleanup_tmp EXIT
 
-exec taskset -c "$PIN_CORES" nice -n 10 ionice -c 3 "$@"
+if [ "${CLEAN_REMOTION_TMP:-0}" != "1" ]; then
+  exec taskset -c "$PIN_CORES" nice -n 10 ionice -c 3 "$@"
+fi
+
+# exec akan membuang trap EXIT, jadi mode bersih-bersih menjalankan command sebagai child:
+# teruskan sinyal stop ke child, tunggu sampai selesai, lalu pertahankan exit code-nya.
+trap cleanup_tmp EXIT
+taskset -c "$PIN_CORES" nice -n 10 ionice -c 3 "$@" <&0 &
+child_pid=$!
+trap 'kill -TERM "$child_pid" 2>/dev/null || true' INT TERM HUP
+
+status=0
+wait "$child_pid" || status=$?
+while kill -0 "$child_pid" 2>/dev/null; do
+  status=0
+  wait "$child_pid" || status=$?
+done
+exit "$status"

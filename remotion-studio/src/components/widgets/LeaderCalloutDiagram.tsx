@@ -50,13 +50,21 @@ export const LeaderCalloutDiagram: React.FC<LeaderCalloutDiagramProps> = ({
     let ay: number;
     if (isVertical) {
       // Normalize landscape-authored coordinates (1920x1080) cleanly around vertical center
-      const rawX = c.anchor_x > 1 ? cx + (c.anchor_x - 960) * 0.42 : cx + (side === 'left' ? -75 : 75);
-      const rawY = c.anchor_y > 1 ? cy + (c.anchor_y - 540) * 0.72 : cy + (idx - 1) * 55;
+      const rawX = c.anchor_x > 1 ? cx + (c.anchor_x - 960) * 0.9 : cx + (side === 'left' ? -75 : 75);
+      const rawY = c.anchor_y > 1 ? cy + (c.anchor_y - 540) * 1.54 : cy + (idx - 1) * 55;
       ax = Math.max(250, Math.min(width - 250, rawX));
       ay = Math.max(330, Math.min(height - 420, rawY));
     } else {
       ax = c.anchor_x > 1 && c.anchor_x < width ? c.anchor_x : cx + (side === 'left' ? -75 : 75);
       ay = c.anchor_y > 1 && c.anchor_y < height ? c.anchor_y : cy + (idx - 1) * 55;
+    }
+    if (isVertical) {
+      // Label di atas/bawah objek agar gambar bisa memenuhi lebar layar 9:16
+      const above = idx % 2 === 0;
+      const row = Math.floor(idx / 2) * 110;
+      const pillX = side === 'left' ? 300 : width - 300;
+      const pillY = above ? cy - 430 - row : cy + 430 + row;
+      return { side, ax, ay, elbowX: pillX, endX: pillX, endY: pillY };
     }
     const elbowX = side === 'left' ? ax - (isVertical ? 48 : 110) : ax + (isVertical ? 48 : 110);
     const endX = Math.max(
@@ -79,8 +87,8 @@ export const LeaderCalloutDiagram: React.FC<LeaderCalloutDiagramProps> = ({
           left: cx,
           top: cy,
           transform: 'translate(-50%, -50%)',
-          width: isVertical ? 320 : 400,
-          height: isVertical ? 320 : 400,
+          width: isVertical ? 680 : 400,
+          height: isVertical ? 680 : 400,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -101,17 +109,17 @@ export const LeaderCalloutDiagram: React.FC<LeaderCalloutDiagramProps> = ({
               : idx * STAGGER_STEP_FRAMES + 4;
           const prog = snappySpring(beatFrame, fps, delayFrames);
           const { ax, ay, elbowX, endX, endY } = resolvePoints(c, idx);
-          const pathLen = 420;
+          const pathLen = isVertical ? 1100 : 420;
           const dashOffset = pathLen * (1 - prog);
 
           return (
             <g key={idx} opacity={prog}>
-              <circle cx={ax} cy={ay} r={6} fill={palette.accent} />
+              <circle cx={ax} cy={ay} r={isVertical ? 11 : 6} fill={palette.accent} />
               <polyline
                 points={`${ax},${ay} ${elbowX},${endY} ${endX},${endY}`}
                 fill="none"
                 stroke={palette.accent}
-                strokeWidth="3.5"
+                strokeWidth={isVertical ? 6 : 3.5}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeDasharray={pathLen}
@@ -130,7 +138,7 @@ export const LeaderCalloutDiagram: React.FC<LeaderCalloutDiagramProps> = ({
             : idx * STAGGER_STEP_FRAMES + 4;
         const prog = snappySpring(beatFrame, fps, delayFrames);
         const { side, endX, endY } = resolvePoints(c, idx);
-        const pillMaxW = isVertical ? 210 : 280;
+        const pillMaxW = isVertical ? 500 : 280;
         const visible = typeof c.appear_at_sec === 'number' ? currentSec >= c.appear_at_sec - 0.1 : true;
 
         return (
@@ -138,9 +146,12 @@ export const LeaderCalloutDiagram: React.FC<LeaderCalloutDiagramProps> = ({
             key={idx}
             style={{
               position: 'absolute',
-              left: Math.max(36, Math.min(width - pillMaxW - 36, side === 'left' ? endX - pillMaxW : endX + 10)),
+              left: isVertical
+                ? endX
+                : Math.max(36, Math.min(width - pillMaxW - 36, side === 'left' ? endX - pillMaxW : endX + 10)),
+              width: isVertical ? 'max-content' : undefined,
               top: endY,
-              transform: `translateY(-50%) scale(${interpolate(prog, [0, 1], [0.85, 1]).toFixed(3)})`,
+              transform: `translate(${isVertical ? '-50%' : '0'}, -50%) scale(${interpolate(prog, [0, 1], [0.85, 1]).toFixed(3)})`,
               opacity: visible ? prog : 0,
               maxWidth: pillMaxW,
               padding: '9px 18px',
@@ -148,7 +159,7 @@ export const LeaderCalloutDiagram: React.FC<LeaderCalloutDiagramProps> = ({
               backgroundColor: palette.cardBg,
               border: `2.5px solid ${palette.accent}`,
               color: palette.text,
-              fontSize: isVertical ? 19 : 22,
+              fontSize: isVertical ? 38 : 22,
               fontWeight: 700,
               boxShadow: '0 8px 20px rgba(24, 14, 8, 0.14)',
             }}

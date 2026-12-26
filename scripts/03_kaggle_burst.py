@@ -250,7 +250,7 @@ def _push_kernel_and_wait(
     kernel_slug: str,
     poll_interval: float,
     timeout_sec: float,
-    max_queue_sec: float = 1800.0,
+    max_queue_sec: float = 180.0,
 ) -> None:
     push_dir = ep_dir / "kaggle_kernel_push"
     shutil.rmtree(push_dir, ignore_errors=True)
@@ -352,7 +352,7 @@ def main() -> None:
     parser.add_argument("--force-assets", action="store_true", help="Paksa timpa ulang seluruh PNG aset meski sudah ada")
     parser.add_argument("--resume", action="store_true", help="Lanjut polling & unduh kernel aktif")
     parser.add_argument("--poll-interval", type=float, default=15.0)
-    parser.add_argument("--max-queue-sec", type=float, default=1800.0, help="Batas QUEUED sebelum reset semua sesi & restart (default 30 menit = 1800s)")
+    parser.add_argument("--max-queue-sec", type=float, default=180.0, help="Batas QUEUED sebelum reset semua sesi & restart (default 3 menit = 180s)")
     parser.add_argument("--timeout-sec", type=float, default=7200.0)
     args = parser.parse_args()
 

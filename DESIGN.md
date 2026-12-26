@@ -76,7 +76,7 @@ motion:
 
 - **Landscape (Long-Form, `from code`):** `1920×1080` at `24 fps` (`remotion-studio/src/Root.tsx`, `ep004` manifest).
 - **Vertical (Shorts 2–3m, `from code`):** `1080×1920` at `24 fps` (`studio-web/server/acp/acpManager.ts`), 4–6 scenes (~220–300 words total).
-- **Safe Area (`5%`, `from code` tokens):** Keep headlines, badges, progress bars, and subtitles inside `96px` horizontal and `54px` vertical margins on `1920×1080`. On `1080×1920`, subtitles sit at `SAFE_AREA.verticalBottom: 260px` (`~13.5%` clear of platform caption/controls), vertical cards/widgets sit at `top: 310..320` and `bottom: 380` (`note` at `bottom: 360`), `MiniHostPip` is `148×148` (`right` header inset `204`), and vertical `stamp_badge` sits at `top: 225/235, right: 48` (`28px`).
+- **Safe Area (`5%`, `from code` tokens):** Keep headlines, badges, progress bars, and subtitles inside `96px` horizontal and `54px` vertical margins on `1920×1080`. On `1080×1920`, subtitles sit at `SAFE_AREA.verticalBottom: 260px` (`~13.5%` clear of platform caption/controls), vertical cards/widgets sit at `top: 310..320` and `bottom: 440` (`note` at `bottom: 440`), `MiniHostPip` is `148×148` (`right` header inset `204`), and vertical `stamp_badge` sits at `top: 225/235, right: 48` (`28px`).
 
 ## Colors and Themes
 
@@ -95,7 +95,7 @@ motion:
   - `headline-xl` (`56px`, weight `800`): Scene beat titles in Sentence/Title Case, strictly **2–5 meaningful words** (never broken mid-phrase).
   - `headline-md` (`36px`, weight `800`): Split-comparison column headers & stamp badges (ALL CAPS allowed on stamps/kickers only).
   - `body-md` (`32px`, weight `600`): Editorial card numbered points (`1..3` points max per card).
-  - `subtitle` (`36px`, weight `600`, max width `1040px` landscape / `86%` vertical): Short anti-spoiler phrases (<= 5–6 words / <= 42 chars per cue, Sentence case, zero speaker prefix, synced via `faster-whisper`).
+  - `subtitle` (`36px` landscape / `50px` vertical, weight `600`, max width `1080px` landscape / `88%` vertical): Short anti-spoiler phrases (<= 5–6 words / <= 42 chars per cue, Sentence case, zero speaker prefix, synced via `faster-whisper`).
   - `label-md` (`20px`, weight `800`, letter-spacing `0.04em`): Top kicker badge (`ALL CAPS`) & episode title badge.
 
 ## Illustration Style
@@ -131,8 +131,8 @@ Exact schema enum values (`scripts/pipeline_common.py`, `remotion-studio/src/typ
 ## Motion
 
 - **Beat Duration (`from code`):** `48f`–`132f` (`2.0s–5.5s` at `24fps`).
-- **Camera & Entrance:** Camera speaker-lock ease `9f` (`0.375s`); spring preset `{ damping: 18, stiffness: 200, mass: 0.9 }` settling within `6f–10f` (pop `{ damping: 14, stiffness: 240, mass: 0.85 }`); sibling element stagger `4f`; `action_fx` draw sweep `13f` (`0.55s`).
-- **Continuous Micro-Motion:** Backdrop subtle scale drift `1.0 → 1.035` over every beat (`bgDriftScale`), floating bokeh (`Math.sin(frame * 0.028)`), idle breathing `Math.sin(frame * 0.12) * 2.5px`, speaking nod `Math.sin(frame * 0.42) * 2.0deg`.
+- **Camera & Entrance:** Camera speaker-lock ease `9f` (`0.375s`); spring preset `{ damping: 18, stiffness: 200, mass: 0.9 }` (source: `components/motion/motionPrimitives.ts`; `DESIGN_MOTION.springSnappy` in `theme.ts` is unused) settling within `6f–10f` (pop `{ damping: 14, stiffness: 240, mass: 0.85 }`); sibling element stagger `4f`; `action_fx` draw sweep `13f` (`0.55s`).
+- **Continuous Micro-Motion:** Backdrop subtle scale drift `1.0 → 1.035` over every beat (`bgDriftScale`), floating bokeh (`Math.sin(frame * 0.028)`), host breathing `±0.4%` and head nod within `±1.2deg` (`HostIllustration.tsx`).
 
 ## Audio-Visual Hooks
 
@@ -152,7 +152,7 @@ Exact schema enum values (`scripts/pipeline_common.py`, `remotion-studio/src/typ
 - [pengaturan_generate_naskah_dan_voice.md](pengaturan_generate_naskah_dan_voice.md) — Muse script pacing (`14–16` scenes, `1` WAV/scene) and TTS settings.
 - [skill_voice_director_tts.md](skill_voice_director_tts.md) — Character voice rules, Sunda-Indonesian dialect, and phonetic `tts_text` formatting.
 - [skill_visual_director.md](skill_visual_director.md) — 5 Visual Laws, asset decomposition, and noun/action coverage rules.
-- [.agents/skills/kaggle-burst-operations/SKILL.md](.agents/skills/kaggle-burst-operations/SKILL.md) — Kaggle Dual-T4 execution, `30m QUEUED` auto-reset, and troubleshooting.
+- [.agents/skills/kaggle-burst-operations/SKILL.md](.agents/skills/kaggle-burst-operations/SKILL.md) — Kaggle Dual-T4 execution, `3m QUEUED` auto-reset, and troubleshooting.
 
 ## Do's and Don'ts
 

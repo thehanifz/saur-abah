@@ -82,7 +82,7 @@ export const HighlighterHeadline: React.FC<HighlighterHeadlineProps> = ({
           color: palette.isDark ? '#1B1410' : '#FFF8EF',
           padding: '7px 18px',
           borderRadius: 9999,
-          fontSize: 20,
+          fontSize: isVertical ? 28 : 20,
           fontWeight: 800,
           letterSpacing: '0.04em',
           marginBottom: 10,
@@ -93,7 +93,7 @@ export const HighlighterHeadline: React.FC<HighlighterHeadlineProps> = ({
       <h1
         style={{
           margin: 0,
-          fontSize: isVertical ? 44 : 56,
+          fontSize: isVertical ? 68 : 56,
           fontWeight: 800,
           lineHeight: 1.12,
           color: palette.text,

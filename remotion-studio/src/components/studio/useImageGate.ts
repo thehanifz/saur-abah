@@ -1,24 +1,39 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { continueRender, delayRender } from 'remotion';
+import { useEffect, useState } from 'react';
+import { cancelRender, continueRender, delayRender, getRemotionEnvironment } from 'remotion';
 
-/** Tahan render sampai `total` gambar SVG termuat. Panggil hasilnya dari onLoad tiap <image>. */
-export function useImageGate(total: number, label: string): (name: string) => void {
-  const loaded = useRef(new Set<string>());
-  const released = useRef(false);
+/**
+ * Tahan render sampai semua `srcs` termuat dan ter-decode.
+ *
+ * Sengaja tidak memakai onLoad pada <image> SVG: gambar yang selesai dimuat sebelum React
+ * memasang komponennya membuat event itu hilang, dan render menunggu sampai timeout.
+ */
+export function useImageGate(srcs: readonly string[], label: string): void {
   const [handle] = useState(() => delayRender(`Memuat gambar ${label}`));
+  const key = srcs.join('\n');
 
-  const release = useCallback(() => {
-    if (released.current) return;
-    released.current = true;
-    continueRender(handle);
-  }, [handle]);
-  useEffect(() => release, [release]);
+  useEffect(() => {
+    let active = true;
+    const load = async (src: string) => {
+      const img = new Image();
+      img.src = src;
+      try {
+        await img.decode();
+      } catch {
+        throw new Error(`Gambar ${label} gagal dimuat: ${src}`);
+      }
+    };
 
-  return useCallback(
-    (name: string) => {
-      loaded.current.add(name);
-      if (loaded.current.size >= total) release();
-    },
-    [release, total]
-  );
+    Promise.all(key.split('\n').map(load))
+      .then(() => continueRender(handle))
+      .catch((err: Error) => {
+        if (!active) return;
+        if (getRemotionEnvironment().isRendering) cancelRender(err);
+        else console.error(err);
+      });
+
+    return () => {
+      active = false;
+      continueRender(handle);
+    };
+  }, [handle, key, label]);
 }

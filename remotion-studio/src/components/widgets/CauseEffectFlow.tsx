@@ -45,7 +45,7 @@ export const CauseEffectFlow: React.FC<CauseEffectFlowProps> = ({
         top: isVertical ? 310 : 250,
         left: isVertical ? 56 : 96,
         right: isVertical ? 56 : 96,
-        bottom: isVertical ? 380 : 165,
+        bottom: isVertical ? 440 : 165,
         display: 'flex',
         flexDirection: isVertical ? 'column' : 'row',
         alignItems: 'center',
@@ -72,7 +72,7 @@ export const CauseEffectFlow: React.FC<CauseEffectFlowProps> = ({
                 border: `2.5px solid ${palette.cardBorder}`,
                 borderTop: `8px solid ${palette.accent}`,
                 borderRadius: 22,
-                padding: isVertical ? '18px 22px' : '28px 24px',
+                padding: isVertical ? '24px 40px' : '28px 24px',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'center',
@@ -87,13 +87,13 @@ export const CauseEffectFlow: React.FC<CauseEffectFlowProps> = ({
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <span
                   style={{
-                    width: 34,
-                    height: 34,
+                    width: isVertical ? 52 : 34,
+                    height: isVertical ? 52 : 34,
                     borderRadius: '50%',
                     backgroundColor: palette.accentSoft,
                     border: `2px solid ${palette.accent}`,
                     color: palette.accent,
-                    fontSize: 16,
+                    fontSize: isVertical ? 26 : 16,
                     fontWeight: 900,
                     display: 'flex',
                     alignItems: 'center',
@@ -105,7 +105,7 @@ export const CauseEffectFlow: React.FC<CauseEffectFlowProps> = ({
                 </span>
                 <span
                   style={{
-                    fontSize: 16,
+                    fontSize: isVertical ? 28 : 16,
                     fontWeight: 800,
                     letterSpacing: '0.05em',
                     color: palette.accent,
@@ -117,7 +117,7 @@ export const CauseEffectFlow: React.FC<CauseEffectFlowProps> = ({
               </div>
               <div
                 style={{
-                  fontSize: isVertical ? 26 : 30,
+                  fontSize: isVertical ? 52 : 30,
                   fontWeight: 800,
                   lineHeight: 1.18,
                   color: palette.text,
@@ -128,7 +128,7 @@ export const CauseEffectFlow: React.FC<CauseEffectFlowProps> = ({
               {node.subtitle && (
                 <div
                   style={{
-                    fontSize: isVertical ? 20 : 22,
+                    fontSize: isVertical ? 36 : 22,
                     fontWeight: 600,
                     lineHeight: 1.32,
                     color: palette.muted,

@@ -5,8 +5,8 @@ description: Operational runbook and guardrails for running, resetting, and trou
 
 # Kaggle Burst Operations (`saur-abah`)
 
-## 1. Mandatory Rule: Anti-Stuck `QUEUED` Session Reset (> 30 Minutes)
-`scripts/03_kaggle_burst.py` now enforces `--max-queue-sec 1800` automatically (default 30 minutes): whenever `kaggle kernels status` stays in `QUEUED` for more than 30 minutes (`1800s`) without transitioning to `RUNNING`:
+## 1. Mandatory Rule: Anti-Stuck `QUEUED` Session Reset (> 3 Minutes)
+`scripts/03_kaggle_burst.py` now enforces `--max-queue-sec 180` automatically (default 3 minutes): whenever `kaggle kernels status` stays in `QUEUED` for more than 3 minutes (`180s`) without transitioning to `RUNNING`:
 1. **Stop all active processes and clear queued/running Kaggle sessions first** before starting fresh:
    - Delete the stuck kernel state on Kaggle using the virtual environment CLI:
      ```bash
@@ -14,7 +14,7 @@ description: Operational runbook and guardrails for running, resetting, and trou
      ```
      (Use the configured `KAGGLE_KERNEL` value from `.env` if customized.)
 2. **Note on Kaggle API cancellation:** Calling `ApiCancelKernelSessionRequest` with kernel `metadata.id` fails with HTTP 403 because `metadata.id` is the kernel ID rather than the session ID. Use `kaggle kernels delete -y <owner>/<slug>` (via authenticated `pipeline_common` / `.env`) to cleanly reset queue state.
-3. **Restart from scratch:** Re-push and restart `scripts/03_kaggle_burst.py --episode-id <episode_id>` only after all old sessions/kernels are cleared (`_push_kernel_and_wait` handles this automatically on `> 1800s` queue, and `--max-queue-sec` can be adjusted if needed).
+3. **Restart from scratch:** Re-push and restart `scripts/03_kaggle_burst.py --episode-id <episode_id>` only after all old sessions/kernels are cleared (`_push_kernel_and_wait` handles this automatically on `> 180s` queue, and `--max-queue-sec` can be adjusted if needed).
 
 ## 2. Environment & Authentication Loading
 - `.env` token compatibility: `scripts/pipeline_common.py` loads `/mnt/nvme/saur-abah/.env` and maps `KAGGLE_WORKER_TOKEN` starting with `KGAT_` to `KAGGLE_API_TOKEN` when `KAGGLE_API_TOKEN` is unset.

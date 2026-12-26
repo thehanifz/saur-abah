@@ -14,7 +14,7 @@ Dokumen ringkas ini WAJIB dibaca dan dipatuhi oleh setiap AI partner sebelum men
 6. [character_lock.md](character_lock.md) — Kunci karakter Abah & Ujang/Cucu (celetukan/plesetan tanpa tebak-tebakan, ahli sejarah & peribahasa, pola bantah-ngeluh-nurut, dan 5 lapisan pelengkap Ujang).
 7. [skill_voice_director_tts.md](skill_voice_director_tts.md) — Kontrak dialog (`Abah` memanggil `Jang`, `Cucu` memanggil `Bah`/`Abah`, 75–85% Indonesia + 15–25% Sunda, `tts_text` aksen `é` vs `display_text` bersih).
 8. [skill_visual_director.md](skill_visual_director.md) — 5 Hukum Visual (`beats[]` 2.0–5.5s, *Noun & Action Coverage* via SVG lokal + motion, `action_fx`, anti-spoiler, variasi layout & cutaway Saung berkala).
-9. [.agents/skills/kaggle-burst-operations/SKILL.md](.agents/skills/kaggle-burst-operations/SKILL.md) — Runbook Kaggle Dual-T4 situasional (`QUEUED > 30 menit`, path `.venv/bin/kaggle` tanpa `.resolve()`, invarian `float16`).
+9. [.agents/skills/kaggle-burst-operations/SKILL.md](.agents/skills/kaggle-burst-operations/SKILL.md) — Runbook Kaggle Dual-T4 situasional (`QUEUED > 3 menit`, path `.venv/bin/kaggle` tanpa `.resolve()`, invarian `float16`).
 10. [.agents/rules/kaggle-queue-reset.md](.agents/rules/kaggle-queue-reset.md) — Aturan reset antrean Kaggle.
 
 ---
@@ -24,7 +24,7 @@ Dokumen ringkas ini WAJIB dibaca dan dipatuhi oleh setiap AI partner sebelum men
 ### A. Pipeline & Hardware
 * Selalu jalankan skrip Python/build Web Studio melalui wrapper guardrail:
   `./scripts/safe_run.sh .venv/bin/python scripts/<script>.py ...`
-* Gunakan `--engine remotion` untuk Stage 4 agar **Pratinjau Web Studio dan MP4 final 100% identik** (otomatis memakai `REMOTION_GL=egl` bila `/dev/dri/renderD128` tersedia).
+* Gunakan `--engine remotion` untuk Stage 4 agar **Pratinjau Web Studio dan MP4 final 100% identik** (render lewat Web Studio otomatis memakai `REMOTION_GL=egl` bila `/dev/dri/renderD128` tersedia; bila `04_render_scenes.py` dijalankan langsung, default-nya `swangle`, jadi set `REMOTION_GL=egl` sendiri bila ingin memakai iGPU).
 * Sebelum Stage 3/4, validasi manifest & sinkronisasi dengan:
   `.venv/bin/python scripts/01_manifest.py --episode-id <ep_id> --strict-visual --strict-sync`
   serta gerbang wajib 4-pass ("Ricek Berulang"):
@@ -50,7 +50,7 @@ Dokumen ringkas ini WAJIB dibaca dan dipatuhi oleh setiap AI partner sebelum men
 ### D. Operasi Kaggle (Situasional)
 * **Jalur Utama Tanpa Generate Gambar:** Bila `assets_to_generate` kosong (`[]`) dan `needs_rvc: false`, jalankan `03_kaggle_burst.py --whisper-only` (atau `--force-whisper`) bila butuh `word_timings.json` presisi dari `faster-whisper`. Tanpa `--force-whisper` dan tanpa aset/RVC, Stage 3 otomatis `SKIP` (`gemini_tts_active_no_assets`).
 * Untuk generate aset raster saja tanpa memutar ulang Whisper, gunakan flag `--assets-only`.
-* Aturan reset anti-macet: `03_kaggle_burst.py` otomatis menghentikan/menghapus seluruh sesi (`kaggle kernels delete -y <kernel>`) dan memulai ulang bila `QUEUED > 30 menit` (`--max-queue-sec 1800`).
+* Aturan reset anti-macet: `03_kaggle_burst.py` otomatis menghentikan/menghapus seluruh sesi (`kaggle kernels delete -y <kernel>`) dan memulai ulang bila `QUEUED > 3 menit` (`--max-queue-sec 180`).
 
 ---
 
@@ -81,7 +81,7 @@ Baca 10 file panduan wajib di repo /mnt/nvme/saur-abah terlebih dahulu:
 9. .agents/skills/kaggle-burst-operations/SKILL.md
 10. .agents/rules/kaggle-queue-reset.md
 
-Patuhi seluruh batasan hardware (safe_run.sh, 2 core, no local ML libs, no WebGL/feTurbulence), kunci karakter (character_lock.md), standar suara Muse (Temperature 1.0, Satu suara satu style, tag [emosi], fonetik kyuris/pofkes mousyen), desain & full motion 2D SVG lokal (transisi 9f, 6 layout 2D baru, highlight_word, assets/*.svg tanpa wajib generate gambar Kaggle), 5 Hukum Visual (noun/action coverage, action_fx, Kaggle situasional & max 30m QUEUED reset), serta gerbang audit 4-pass (`scripts/audit_av_sync.py --strict`, visual lead-time <= 1.5s). Jangan sentuh layanan di luar saur-abah atau bocorkan .env.
+Patuhi seluruh batasan hardware (safe_run.sh, 2 core, no local ML libs, no WebGL/feTurbulence), kunci karakter (character_lock.md), standar suara Muse (Temperature 1.0, Satu suara satu style, tag [emosi], fonetik kyuris/pofkes mousyen), desain & full motion 2D SVG lokal (transisi 9f, 6 layout 2D baru, highlight_word, assets/*.svg tanpa wajib generate gambar Kaggle), 5 Hukum Visual (noun/action coverage, action_fx, Kaggle situasional & max 3m QUEUED reset), serta gerbang audit 4-pass (`scripts/audit_av_sync.py --strict`, visual lead-time <= 1.5s). Jangan sentuh layanan di luar saur-abah atau bocorkan .env.
 
 Tugas Anda sekarang: <tulis tugas di sini>
 ```

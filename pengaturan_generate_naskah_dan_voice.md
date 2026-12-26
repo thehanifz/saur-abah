@@ -15,7 +15,8 @@ Dikunci bersama Kevin, 15 Desember 2026 (uji A/B ep004). Berlaku untuk episode b
 - **Pola Cerita 10 Scene (Humor Realita + Refleksi, acuan `ep009`):** `s01` (studio `intro`: hangat + properti + jembatan) → `s02–s03` (motion `story`: realita lucu + logika praktis/bantahan Ujang) → `s04` (studio `story`: paribasa Sunda/peribahasa + salah paham ringan Ujang + makna) → `s05–s06` (motion `story`: saksi mata/nostalgia Abah era 1960–1990-an vs era digital) → `s07` (studio `story`: pembelaan batas realistis Ujang + jalan tengah Abah) → `s08–s09` (motion `climax`: refleksi inti & kesadaran Ujang) → `s10` (studio `closing`: aksi nyata + CTA `POVcast Motion`/`pofkes mousyen` + callback properti `s01`).
 - Short (`9:16`, `1080×1920`): **4–6 scene**, total durasi **2–3 menit** (`±220–300` kata, `1` file WAV per scene `s01.wav..s06.wav`), dengan `s01` langsung hook tanpa basa-basi.
 - **Cold-Open Hook B&W Otomatis (`16:9` & `9:16`):** `04_render_scenes.py` & live preview otomatis mengambil **1–2 potongan dialog asli** dari scene `climax`/`story` (`<= 20 detik`, B&W polos + flash) sebelum `s01` — **tidak perlu generate WAV tambahan** di Google AI Studio. Isi `hook_line_ids` (1–2 `line_id`, urut tayang) di manifest untuk memilih barisnya sendiri; hindari baris yang membocorkan jawaban.
-- Generate voice 14–16 kali (1 scene = 1 file WAV), upload 1:1 per scene, **tanpa potong WAV**; revisi per scene mudah.
+- **Durasi scene:** standar penuh `50–60` detik, versi padat 10 scene `35–60` detik, Short `25–40` detik. Batas keras semua format `85` detik (Stage 4 menolak lebih dari itu).
+- Generate voice sekali per scene (1 scene = 1 file WAV), upload 1:1 per scene, **tanpa potong WAV**; revisi per scene mudah.
 - Cadangan bila naskah terpaksa 25–30 scene pendek: generate per batch 4–5 scene (5–6 batch), lalu split otomatis via Whisper/jeda (`scripts/prepare_uploaded_audio.py`).
 - Tempo bicara aktual lebih pelan dari estimasi 130 wpm: scene ±115 kata menghasilkan 59–76 detik. Timing beats di manifest wajib disinkronkan ulang ke durasi WAV asli sebelum render (beat terakhir jangan sampai diam belasan detik).
 
@@ -44,4 +45,4 @@ Dikunci bersama Kevin, 15 Desember 2026 (uji A/B ep004). Berlaku untuk episode b
 
 ## Perubahan kode oleh L (15 Des 2026)
 
-- `scripts/03_kaggle_burst.py`: tambah definisi argumen `--assets-only` (satu baris). Sebelumnya `args.assets_only` dipakai di baris 355 tapi argumennya tidak pernah didefinisikan, sehingga Stage 3 crash sebelum jalan. Backup file asli: `scripts/03_kaggle_burst.py.bak-pre-assets-only-20261215` (boleh dihapus sebelum push).
+- `scripts/03_kaggle_burst.py`: tambah definisi argumen `--assets-only` (satu baris). Sebelumnya `args.assets_only` dipakai di baris 355 tapi argumennya tidak pernah didefinisikan, sehingga Stage 3 crash sebelum jalan.

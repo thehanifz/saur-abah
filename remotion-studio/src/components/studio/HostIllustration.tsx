@@ -53,7 +53,10 @@ export const HostIllustration: React.FC<HostIllustrationProps> = ({
   pose,
 }) => {
   const sprites = HOST_SPRITES[who];
-  const onLoad = useImageGate(Object.keys(sprites).length, `karakter ${who}`);
+  useImageGate(
+    Object.keys(sprites).map((name) => resolveMediaSrc(`characters/${who}/${name}.png`)),
+    `karakter ${who}`
+  );
 
   const cfg = CONFIG[who];
   const place = HOST_PLACEMENT[who];
@@ -89,7 +92,6 @@ export const HostIllustration: React.FC<HostIllustrationProps> = ({
             width={width}
             height={height}
             opacity={name === active ? 1 : 0}
-            onLoad={() => onLoad(name)}
             onError={() => {
               throw new Error(`Gambar karakter tidak ditemukan: characters/${who}/${name}.png`);
             }}

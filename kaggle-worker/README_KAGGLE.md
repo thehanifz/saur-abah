@@ -6,7 +6,7 @@ Diadaptasi dari pola `/mnt/nvme/asmr-tools`: **tidak memakai browser manual dan 
 1. Isi `KAGGLE_API_TOKEN=KGAT_...` dan `KAGGLE_USERNAME=thehanifz` di `.env`.
 2. Jalankan di LXC:
    ```bash
-   .venv/bin/python scripts/03_kaggle_burst.py --episode-id ep001_waktu_cepat
+   .venv/bin/python scripts/03_kaggle_burst.py --episode-id ep009_tubuh_ayah_tempat_bermain
    ```
 3. Skrip otomatis:
    - Upload `batch_meta.json` + WAV audio ke Private Dataset Kaggle (`thehanifz/saur-abah-burst-input`).
@@ -17,7 +17,7 @@ Diadaptasi dari pola `/mnt/nvme/asmr-tools`: **tidak memakai browser manual dan 
    - LXC memantau status kernel, mengunduh hasil via `kaggle kernels output`, memverifikasi SHA-256, lalu mengekstrak `assets/*.png`, `word_timings.json`, (dan `audio_rvc/*.wav`) ke `episodes/<ep_id>/`.
 
 ## Aturan Operasional Permanen (Anti-Stuck `QUEUED`)
-* Jika kernel Kaggle tertahan lama di status **`QUEUED`** (misalnya `> 3 menit`), **hentikan & bersihkan semua sesi aktif/queued terlebih dahulu** sebelum memulai ulang dari awal:
+* Jika kernel Kaggle tertahan di status **`QUEUED` lebih dari 3 menit** (`--max-queue-sec 180`), **hentikan & bersihkan semua sesi aktif/queued terlebih dahulu** sebelum memulai ulang dari awal:
   ```bash
   .venv/bin/python -c "import sys; sys.path.insert(0,'scripts'); import pipeline_common; from kaggle.api.kaggle_api_extended import KaggleApi; ..."
   # atau hapus kernel yang tersangkut lalu push ulang:

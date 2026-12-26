@@ -143,10 +143,10 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
     const top = isVertical
       ? totalCount === 1
         ? height * 0.52 + dy
-        : height * 0.5 + (idx - (totalCount - 1) / 2) * 240 + dy
+        : height * 0.5 + (idx - (totalCount - 1) / 2) * 460 + dy
       : el.y + dy;
 
-    const pedestalSize = totalCount === 1 ? (isVertical ? 380 : 420) : isVertical ? 260 : 350;
+    const pedestalSize = totalCount === 1 ? (isVertical ? 620 : 420) : isVertical ? 380 : 350;
     const frameStyle = el.frame_style ?? beat.frame_style ?? (beat.layout === 'vox_collage' ? 'cutout' : 'pedestal');
     const secMotion = el.secondary_motion ?? (anim === 'drive_bounce' ? 'drive_bounce' : 'tilt_idle');
     const tiltAngles = [-2.2, 2.0, -1.2, 1.6];
@@ -250,7 +250,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
               backgroundColor: palette.cardBg,
               border: `2px solid ${palette.accent}`,
               borderRadius: 999,
-              fontSize: 22,
+              fontSize: isVertical ? 38 : 22,
               fontWeight: 700,
               color: palette.text,
               textAlign: 'center',
@@ -290,7 +290,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
           top: isVertical ? 310 : 230,
           left: isVertical ? 56 : 96,
           right: isVertical ? 56 : 96,
-          bottom: isVertical ? 380 : 155,
+          bottom: isVertical ? 440 : 155,
           display: 'flex',
           flexDirection: isVertical ? 'column' : flipAssetRight ? 'row-reverse' : 'row',
           alignItems: 'center',
@@ -302,7 +302,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
         <div
           style={{
             flex: isVertical ? '0 0 auto' : '0 0 43%',
-            height: isVertical ? 380 : '100%',
+            height: isVertical ? 600 : '100%',
             width: isVertical ? '100%' : undefined,
             backgroundColor: palette.cardBg,
             border: `2.5px solid ${palette.cardBorder}`,
@@ -340,8 +340,8 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
               {renderVisualContent(
                 el,
                 {
-                  width: isVertical ? 260 : 330,
-                  height: isVertical ? 260 : 330,
+                  width: isVertical ? 440 : 330,
+                  height: isVertical ? 440 : 330,
                   objectFit: 'contain',
                   position: 'relative',
                   filter: 'drop-shadow(0px 14px 20px rgba(20,14,10,0.24))',
@@ -358,7 +358,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
                 borderRadius: 999,
                 backgroundColor: palette.accent,
                 color: palette.isDark ? '#1a130e' : '#fff9f0',
-                fontSize: 21,
+                fontSize: isVertical ? 34 : 21,
                 fontWeight: 800,
               }}
             >
@@ -386,7 +386,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
           {beat.sub_label && (
             <div
               style={{
-                fontSize: 21,
+                fontSize: isVertical ? 34 : 21,
                 fontWeight: 800,
                 letterSpacing: 1.2,
                 textTransform: 'uppercase',
@@ -413,14 +413,14 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
                   <span
                     style={{
                       flexShrink: 0,
-                      width: 38,
-                      height: 38,
+                      width: isVertical ? 60 : 38,
+                      height: isVertical ? 60 : 38,
                       borderRadius: '50%',
                       backgroundColor: palette.accentSoft,
                       border: `2px solid ${palette.accent}`,
                       color: palette.accent,
                       fontWeight: 900,
-                      fontSize: 20,
+                      fontSize: isVertical ? 32 : 20,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -431,7 +431,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
                   </span>
                   <span
                     style={{
-                      fontSize: isVertical ? 28 : 34,
+                      fontSize: isVertical ? 46 : 34,
                       fontWeight: 600,
                       lineHeight: 1.32,
                       color: palette.text,
@@ -451,7 +451,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
                 borderRadius: 16,
                 backgroundColor: palette.accentSoft,
                 color: palette.muted,
-                fontSize: isVertical ? 22 : 24,
+                fontSize: isVertical ? 36 : 24,
                 fontWeight: 600,
                 lineHeight: 1.35,
               }}
@@ -638,7 +638,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
               top: isVertical ? 310 : 260,
               left: isVertical ? 56 : 120,
               right: isVertical ? 56 : 120,
-              bottom: isVertical ? 380 : 170,
+              bottom: isVertical ? 440 : 170,
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center',
@@ -654,7 +654,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
                     style={{
                       display: 'flex',
                       justifyContent: 'space-between',
-                      fontSize: isVertical ? 24 : 28,
+                      fontSize: isVertical ? 40 : 28,
                       fontWeight: 800,
                       color: palette.text,
                       marginBottom: 10,
@@ -694,7 +694,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
               top: isVertical ? 310 : 230,
               left: isVertical ? 56 : 96,
               right: isVertical ? 56 : 96,
-              bottom: isVertical ? 380 : 155,
+              bottom: isVertical ? 440 : 155,
               display: 'flex',
               flexDirection: isVertical ? 'column' : 'row',
               gap: isVertical ? 24 : 52,
@@ -715,18 +715,19 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'center',
+                    alignItems: isVertical ? 'center' : undefined,
                     boxShadow: '0 16px 36px rgba(20, 14, 10, 0.14)',
                   }}
                 >
-                  <div style={{ fontSize: 32, fontWeight: 800, color: palette.text, marginBottom: 16 }}>
+                  <div style={{ fontSize: isVertical ? 52 : 32, fontWeight: 800, color: palette.text, marginBottom: 16 }}>
                     {col.title}
                   </div>
                   {col.assetPublicPath && (
                     <Img
                       src={resolveMediaSrc(col.assetPublicPath)}
                       style={{
-                        width: isVertical ? 170 : 220,
-                        height: isVertical ? 170 : 220,
+                        width: isVertical ? 310 : 220,
+                        height: isVertical ? 310 : 220,
                         objectFit: 'contain',
                         marginBottom: 14,
                       }}
@@ -736,7 +737,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
                     <div
                       key={ii}
                       style={{
-                        fontSize: isVertical ? 23 : 26,
+                        fontSize: isVertical ? 38 : 26,
                         fontWeight: 600,
                         color: palette.muted,
                         marginBottom: 10,
@@ -775,7 +776,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
             <div
               style={{
                 position: 'absolute',
-                bottom: isVertical ? 360 : 148,
+                bottom: isVertical ? 440 : 148,
                 left: '50%',
                 transform: 'translateX(-50%)',
                 maxWidth: isVertical ? '86%' : 980,
@@ -784,7 +785,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
                 backgroundColor: palette.cardBg,
                 border: `2px solid ${palette.cardBorder}`,
                 color: palette.text,
-                fontSize: isVertical ? 24 : 26,
+                fontSize: isVertical ? 38 : 26,
                 fontWeight: 700,
                 textAlign: 'center',
                 boxShadow: '0 8px 20px rgba(0,0,0,0.10)',
@@ -815,7 +816,7 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
               borderRadius: DESIGN_RADII.md,
               backgroundColor: '#FFF6E8',
               color: DESIGN_COLORS.primary,
-              fontSize: isVertical ? 28 : 36,
+              fontSize: isVertical ? 44 : 36,
               fontWeight: 800,
               transform: 'rotate(-6deg)',
               boxShadow: '0 10px 26px rgba(0,0,0,0.2)',

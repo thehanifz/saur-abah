@@ -64,9 +64,10 @@ export const ActionFxOverlay: React.FC<ActionFxOverlayProps> = ({
 
   const cx = width * 0.5;
   const cy = isVertical ? height * 0.52 : height * 0.54;
+  const k = isVertical ? 1.9 : 1;
 
   if (fx.type === 'draw_circle') {
-    const ringLen = 1100;
+    const ringLen = 1100 * k;
     return (
       <svg
         viewBox={`0 0 ${width} ${height}`}
@@ -82,8 +83,8 @@ export const ActionFxOverlay: React.FC<ActionFxOverlayProps> = ({
         <ellipse
           cx={cx}
           cy={cy}
-          rx={185}
-          ry={155}
+          rx={185 * k}
+          ry={155 * k}
           fill="none"
           stroke="#c92a2a"
           strokeWidth="9"
@@ -98,7 +99,7 @@ export const ActionFxOverlay: React.FC<ActionFxOverlayProps> = ({
   if (fx.type === 'cross_out') {
     const p1 = Math.min(1, fxProg * 2);
     const p2 = Math.max(0, Math.min(1, (fxProg - 0.5) * 2));
-    const lineLen = 340;
+    const lineLen = 340 * k;
     return (
       <svg
         viewBox={`0 0 ${width} ${height}`}
@@ -112,23 +113,23 @@ export const ActionFxOverlay: React.FC<ActionFxOverlayProps> = ({
         }}
       >
         <line
-          x1={cx - 120}
-          y1={cy - 120}
-          x2={cx + 120}
-          y2={cy + 120}
+          x1={cx - 120 * k}
+          y1={cy - 120 * k}
+          x2={cx + 120 * k}
+          y2={cy + 120 * k}
           stroke="#c92a2a"
-          strokeWidth="16"
+          strokeWidth={16 * (isVertical ? 1.6 : 1)}
           strokeLinecap="round"
           strokeDasharray={lineLen}
           strokeDashoffset={lineLen * (1 - p1)}
         />
         <line
-          x1={cx + 120}
-          y1={cy - 120}
-          x2={cx - 120}
-          y2={cy + 120}
+          x1={cx + 120 * k}
+          y1={cy - 120 * k}
+          x2={cx - 120 * k}
+          y2={cy + 120 * k}
           stroke="#c92a2a"
-          strokeWidth="16"
+          strokeWidth={16 * (isVertical ? 1.6 : 1)}
           strokeLinecap="round"
           strokeDasharray={lineLen}
           strokeDashoffset={lineLen * (1 - p2)}

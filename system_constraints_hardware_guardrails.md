@@ -9,13 +9,13 @@ Server ini adalah LXC Debian (CasaOS) di atas Intel Core i3-8000T dengan layanan
   taskset -c 0,1 nice -n 10 ionice -c 3 <command>
   ```
 - Parameter wajib per tool:
-  - **Remotion:** Selalu sertakan `--concurrency=2 --gl=swangle` (atau `--gl=angle` jika tersedia) dan jangan pernah biarkan auto-detect CPU core.
+  - **Remotion:** Selalu sertakan `--concurrency=2` dan `--gl` eksplisit (default `swangle`; `egl` lewat `REMOTION_GL=egl` bila `/dev/dri/renderD128` tersedia) dan jangan pernah biarkan auto-detect CPU core.
   - **FFmpeg:** Selalu gunakan hardware encoder `h264_vaapi` via `/dev/dri/renderD128`. Jika terpaksa software encoding (`libx264`), wajib set `-threads 2`.
   - **Python:** Jangan gunakan `multiprocessing` dengan jumlah worker > 2.
 
 ## 2. Batas Keras RAM (Maksimal 6 GB dari 10 GB Free)
 - Total free RAM adalah ~10 GB. Worker pipeline tidak boleh melewati **6 GB RAM**.
-- **DILARANG** merender video 12–18 menit dalam satu panggilan Remotion utuh. Wajib pecah render per scene (durasi 30–60 detik per file MP4).
+- **DILARANG** merender video 12–18 menit dalam satu panggilan Remotion utuh. Wajib pecah render per scene (batas keras 85 detik per file MP4; target durasi scene ikut `pengaturan_generate_naskah_dan_voice.md`).
 - Wajib set environment variable pada proses Node/Remotion:
   ```bash
   export NODE_OPTIONS="--max-old-space-size=3072"
