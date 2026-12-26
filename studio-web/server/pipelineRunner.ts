@@ -604,6 +604,7 @@ export function buildEpisodePreviewData(episodeId: string): {
         emotionStyle,
         camera_focus: dl.camera_focus || lineInfo?.camera_focus || null,
         gimmick: dl.gimmick || lineInfo?.gimmick || undefined,
+        look_at_camera: dl.look_at_camera === true,
         startSec,
         endSec,
         audioPublicPath: audioUrl,

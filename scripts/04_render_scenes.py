@@ -700,6 +700,7 @@ def _build_segments_props(
             "emotion": (m_line.emotion if m_line is not None else line_info.get("emotion", "neutral")),
             "camera_focus": (m_line.camera_focus if m_line is not None else line_info.get("camera_focus")),
             "gimmick": (m_line.gimmick if m_line is not None else line_info.get("gimmick")),
+            "look_at_camera": m_line.look_at_camera if m_line is not None else False,
             "startSec": line_info["start_sec"],
             "endSec": line_info["end_sec"],
             "audioOffsetSec": float(line_info.get("audio_offset_sec") or 0.0),

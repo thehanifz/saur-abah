@@ -115,6 +115,7 @@ class DialogueLine(BaseModel):
     emotion_style: str | None = None
     camera_focus: Literal["auto", "wide", "closeup_abah", "closeup_cucu"] | None = None
     gimmick: Literal["rest", "explain", "sip_tea", "wave", "thumbs_up"] | None = None
+    look_at_camera: bool = False
     pause_after_ms: int = Field(default=350, ge=0, le=5000)
 
     @model_validator(mode="after")

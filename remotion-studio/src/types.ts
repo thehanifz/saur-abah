@@ -28,6 +28,8 @@ export interface SceneDialogueSegment {
   emotionStyle?: string;
   camera_focus?: 'auto' | 'wide' | 'closeup_abah' | 'closeup_cucu' | null;
   gimmick?: ArmGimmick;
+  /** Pembicara menatap kamera selama baris ini. */
+  look_at_camera?: boolean;
   startSec: number;
   endSec: number;
   audioPublicPath: string;

@@ -1,12 +1,14 @@
 import type { SceneDialogueSegment, SpeakerId, VisemeCode } from '../../types';
 
 export type HostBody = 'diam' | 'jelas' | 'melambai' | 'pegang' | 'seruput' | 'tawa';
-export type HostHead = 'netral' | 'tawa' | 'keluh' | 'kaget';
+export type HostHead = 'netral' | 'tawa' | 'keluh' | 'kaget' | 'kamera';
 export type HostMouth = 'tutup' | 'kecil' | 'sedang' | 'lebar';
 
 export interface HostPose {
   body: HostBody;
   head: HostHead;
+  /** Paksa mata terpejam, untuk menutup pergantian kepala. */
+  eyesClosed?: boolean;
 }
 
 /** Selingan ke pendengar yang sedang minum teh saat lawan bicaranya masih berbicara. */
@@ -18,12 +20,14 @@ export interface SipReaction {
 
 export type HostSegment = Pick<
   SceneDialogueSegment,
-  'speaker' | 'startSec' | 'endSec' | 'emotion' | 'gimmick' | 'camera_focus' | 'words'
+  'speaker' | 'startSec' | 'endSec' | 'emotion' | 'gimmick' | 'camera_focus' | 'look_at_camera' | 'words'
 > & { ttsText?: string; rawText?: string };
 
 export const SIP_REACTION_SEC = 2.4;
 const SIP_LIFT_SEC = 0.5;
 const SIP_LOWER_SEC = 0.6;
+/** Lama mata terpejam di tiap sisi pergantian kepala menyamping <-> menatap kamera. */
+const TURN_BLINK_SEC = 0.09;
 const MIN_LINE_SEC = 5.5;
 const MIN_GAP_SEC = 5;
 const MIN_SAME_HOST_GAP_SEC = 25;
@@ -80,7 +84,8 @@ export function getLaughWindow(seg: HostSegment): [number, number] | null {
 
 /**
  * Pilih selingan minum teh secara deterministik: hanya di baris panjang, dimulai di awal kata,
- * tidak menutup akhir kalimat (punchline), dan dilewati bila baris punya camera_focus eksplisit.
+ * tidak menutup akhir kalimat (punchline), dan dilewati bila baris punya camera_focus eksplisit
+ * atau pembicaranya sedang menatap kamera.
  */
 export function computeSipReactions(segments: readonly HostSegment[]): SipReaction[] {
   const out: SipReaction[] = [];
@@ -88,6 +93,7 @@ export function computeSipReactions(segments: readonly HostSegment[]): SipReacti
     const duration = seg.endSec - seg.startSec;
     if (duration < MIN_LINE_SEC) continue;
     if (seg.camera_focus && seg.camera_focus !== 'auto') continue;
+    if (seg.look_at_camera) continue;
     const host: SpeakerId = seg.speaker === 'abah' ? 'cucu' : 'abah';
     const latest = duration - SIP_REACTION_SEC - 1.2;
     const target = Math.min(duration * 0.42, latest);
@@ -112,6 +118,15 @@ export function getSipReactionAt(
   tSec: number
 ): SipReaction | undefined {
   return reactions.find((r) => tSec >= r.startSec && tSec < r.endSec);
+}
+
+/** Kepala menatap kamera sepanjang baris; masuk & keluarnya ditutup satu kedipan. */
+function getCameraLook(u: number, duration: number): Pick<HostPose, 'head' | 'eyesClosed'> {
+  const edge = Math.min(u, duration - u);
+  return {
+    head: edge < TURN_BLINK_SEC ? 'netral' : 'kamera',
+    eyesClosed: edge < TURN_BLINK_SEC * 2,
+  };
 }
 
 /** Pose utuh karakter pada waktu tSec. Badan (gestur) dan kepala (ekspresi) dipilih terpisah. */
@@ -144,23 +159,25 @@ export function getHostPose(
     else if (emotion === 'complaining') head = 'keluh';
   }
 
+  const face = seg.look_at_camera ? getCameraLook(u, duration) : { head };
+
   const gimmick = seg.gimmick;
-  if (gimmick === 'sip_tea') return { body: 'pegang', head };
-  if (gimmick === 'rest') return { body: 'diam', head };
+  if (gimmick === 'sip_tea') return { body: 'pegang', ...face };
+  if (gimmick === 'rest') return { body: 'diam', ...face };
   if (!gimmick && (emotion === 'nostalgic' || emotion === 'reflective')) {
-    return { body: 'pegang', head };
+    return { body: 'pegang', ...face };
   }
   if (gimmick === 'wave') {
-    if (u >= 1.8) return { body: 'diam', head };
+    if (u >= 1.8) return { body: 'diam', ...face };
     // Tangan Abah yang melambai berada di luar bingkai close-up 9:16.
-    return { body: who === 'abah' && isVertical ? 'jelas' : 'melambai', head };
+    return { body: who === 'abah' && isVertical ? 'jelas' : 'melambai', ...face };
   }
 
   // Gestur menjelaskan muncul 3 detik dari tiap 6 detik; sisanya tangan diam.
   const cycle = Math.floor(u / 6) * 6;
   const inGesture = u - cycle >= 0.3 && u - cycle < 3.3 && cycle + 1.5 < duration;
-  if (!inGesture) return { body: 'diam', head };
-  return { body: 'jelas', head };
+  if (!inGesture) return { body: 'diam', ...face };
+  return { body: 'jelas', ...face };
 }
 
 export function isHoldingCup(pose: HostPose): boolean {

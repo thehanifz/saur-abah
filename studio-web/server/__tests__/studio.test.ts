@@ -407,4 +407,19 @@ test('host pose: selingan minum teh, jendela tawa, dan ekspresi mengikuti baris 
 
   const complaint = { ...line, speaker: 'cucu' as const, emotion: 'complaining', rawText: '' };
   assert.equal(getHostPose('cucu', complaint, [], 7, true).head, 'keluh');
+
+  // look_at_camera: hanya pembicara, ditutup kedipan di kedua ujung, kalah oleh tawa, tanpa selingan teh.
+  const look = { ...line, look_at_camera: true };
+  assert.equal(getHostPose('abah', look, [], 12, true).head, 'kamera');
+  assert.equal(getHostPose('cucu', look, [], 12, true).head, 'netral');
+  assert.equal(getHostPose('abah', look, [], 6 + laugh![0] + 0.1, true).head, 'tawa');
+  for (const edge of [0.05, 0.12]) {
+    const head = edge < 0.09 ? 'netral' : 'kamera';
+    for (const t of [look.startSec + edge, look.endSec - edge]) {
+      const pose = getHostPose('abah', look, [], t, true);
+      assert.equal(pose.head, head);
+      assert.equal(pose.eyesClosed, true);
+    }
+  }
+  assert.equal(computeSipReactions([look]).length, 0);
 });
