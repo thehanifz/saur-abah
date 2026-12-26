@@ -19,6 +19,7 @@ from fast_compositor import (
     render_studio_scene,
 )
 from pipeline_common import (
+    effective_beat_layout,
     ASSETS_SHARED_DIR,
     REMOTION_DIR,
     check_available_memory_mb,
@@ -607,6 +608,23 @@ def select_auto_hook_clips(
     ]
 
 
+def _has_object_3d(props: dict[str, Any]) -> bool:
+    """True bila scene (atau salah satu klip cold-open) memuat beat 3D."""
+    scenes = [props, *(clip.get("scene") or {} for clip in props.get("hookClips") or [])]
+    return any(
+        effective_beat_layout(beat) == "object_3d"
+        for scene in scenes
+        for beat in scene.get("beats") or []
+    )
+
+
+def _gl_renderer_for(props: dict[str, Any], default: str) -> str:
+    """Scene 3D butuh WebGL2: `egl` tidak menyediakannya, jadi pakai iGPU via `angle-egl` atau CPU `swangle`."""
+    if not _has_object_3d(props):
+        return default
+    return "angle-egl" if Path("/dev/dri/renderD128").exists() else "swangle"
+
+
 def _prefix_scene_media_paths(value: Any, prefix: str) -> Any:
     """Rewrite `scene_media/<file>` references to `scene_media/<prefix>/<file>`."""
     if isinstance(value, str):
@@ -813,6 +831,10 @@ def main() -> None:
         manifest_lines_by_id = {dl.line_id: dl for dl in scene.dialogues}
 
         if args.engine == "fast":
+            if _has_object_3d({"beats": raw_beats}):
+                raise ValueError(
+                    f"Scene {scene.scene_id} memuat beat 3D; render dengan --engine remotion."
+                )
             scene_audio_wav = scenes_out_dir / f"scene_{idx:03d}_{scene.scene_id}_audio.wav"
             try:
                 segments_props = _build_segments_props(
@@ -967,7 +989,7 @@ def main() -> None:
                         str(out_mp4),
                         f"--props={props_path}",
                         f"--concurrency={profile.remotion_concurrency}",
-                        f"--gl={profile.gl_renderer}",
+                        f"--gl={_gl_renderer_for(props_payload, profile.gl_renderer)}",
                         "--browser-executable=/usr/bin/chromium",
                     ],
                     cwd=REMOTION_DIR,
@@ -1135,7 +1157,7 @@ def main() -> None:
                         str(hook_mp4),
                         f"--props={hook_props_path}",
                         f"--concurrency={profile.remotion_concurrency}",
-                        f"--gl={profile.gl_renderer}",
+                        f"--gl={_gl_renderer_for(hook_props_payload, profile.gl_renderer)}",
                         "--browser-executable=/usr/bin/chromium",
                     ],
                     cwd=REMOTION_DIR,

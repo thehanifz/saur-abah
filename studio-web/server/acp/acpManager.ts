@@ -22,6 +22,7 @@ export interface AcpModeForm {
   tone?: string;
   bgTheme?: 'paper_warm' | 'dark_editorial' | 'alternating';
   beatPacing?: '3-4s_snappy' | '4-5.5s_calm';
+  allow3d?: boolean;
 }
 
 export interface AcpEventPayload {
@@ -152,7 +153,7 @@ export function buildModeTaskSection({
       isDraft
         ? `- Mode Draf Baru: Buat otomatis \`title\` episode yang menarik dan set \`"episode_id": "draft_preview"\`, \`"fps": 24\`, \`"resolution": ${isLong ? '[1920, 1080]' : '[1080, 1920]'}\`, \`"assets_to_generate": []\`, lalu isi lengkap array \`scenes[]\`.`
         : '- Pertahankan `episode_id` yang sudah ada.',
-      '- ATURAN KETAT MODE INI: Fokus menulis `scenes[].dialogues[]` (`line_id`, `speaker`, `emotion`, `gimmick`, `tts_text`, `display_text`, `pause_after_ms`) serta kerangka `scene_id`, `scene_role`, `visual_props` (`{}` untuk `studio_podcast`), dan `type` (`studio_podcast` / `motion_graphic`).',
+      '- ATURAN KETAT MODE INI: Fokus menulis `scenes[].dialogues[]` (`line_id`, `speaker`, `emotion`, `gimmick`, `tts_text`, `display_text`, `pause_after_ms`, dan opsional `look_at_camera: true` maksimal 1–2 baris per episode, hanya untuk kalimat yang ditujukan ke penonton) serta kerangka `scene_id`, `scene_role`, `visual_props` (`{}` untuk `studio_podcast`), dan `type` (`studio_podcast` / `motion_graphic`).',
       openingRule,
       '- KUNCI KARAKTER (`character_lock.md`):',
       '  * Abah (`Algenib`): jenaka lewat celetukan, plesetan kata, dan analogi lucu yang muncul alami, tanpa kuota per scene dan TANPA tebak-tebakan (bukan penceramah kaku dan bukan jokes bapak-bapak generik), ahli sejarah (era 1960–1990-an), serta ahli peribahasa Indonesia & paribasa Sunda (langsung jelaskan maknanya).',
@@ -176,6 +177,9 @@ export function buildModeTaskSection({
       '- ATURAN KETAT MODE INI: Jalur utama memakai desain & full motion **2D SVG lokal** (`assets_to_generate: []` dan buat/pakai vektor SVG atomik di `episodes/<ep_id>/assets/<asset_id>.svg` atau `assets-shared/objects/<asset_id>.svg`) + `scenes[].beats[]`. Isi `assets_to_generate[]` (cukup deskripsi objek visual spesifik dalam Bahasa Inggris — suffix gaya 2D & isolasi #FFFFFF ditambahkan statis oleh kernel Kaggle!) HANYA secara situasional jika memang ada objek organik kompleks yang sulit dibuat via SVG.',
       '- EKSTRAKSI OBJEK & AKSI WAJIB: Setiap benda konkret dalam dialog (mis. tangga masjid, pohon ditebang, laci, kelereng, layangan) WAJIB punya aset SVG unik (target 3-4 aset unik per scene motion >=45s, dilarang substitusi objek tidak nyambung). Aksi pada objek (*dilingkari, dicoret, putus, hujan, koin masuk*) wajib pakai `action_fx` + `sync_keyword` sesuai `skill_visual_director.md`.',
       '- KAYA VISUAL & PODCAST CUTBACK: Jangan pernah menumpuk >3 scene `motion_graphic` tanpa selingan `studio_podcast` (Saung) atau `studio_cutback`. Variasikan tema latar (`paper_warm`, `sage_nostalgia`, `sunset_sepia`, `dark_editorial`), transisi `9f` (`paper_wipe`, `zoom_through`, `card_flip_slide`, `iris_ink`, `curtain_split`), serta layout (`vox_collage` dengan `frame_style: "cutout"`, `blueprint_callout` dengan `callouts[]`, `diagram_flow` dengan `flow_nodes[]`, `map_route` dengan `route_stops[]`, `timeline_track` dengan `milestones[]`, `quote_highlight`, `editorial_card` dengan `card_points[]`, `split_contrast`, `studio_cutback`, dan `pip_speaker: true` untuk reaksi Abah/Jang). Tambahkan `highlight_word` untuk efek stabilo headline & `pivot`/`secondary_motion` pada `elements[]`. Headline harus frasa utuh (bukan potongan kata acak).',
+      form.allow3d === true
+        ? '- MODE 3D DIIZINKAN: beat boleh memakai `render_mode: "3d"` + `model_3d: "koin"` atau `"teko"`, hanya bila dialog memang membahas benda itu, maksimal 2 beat per scene, dan model yang sama tidak diulang di scene lain. Tetap isi `layout` & `elements[]` 2D-nya agar bisa dikembalikan ke 2D.'
+        : '- MODE 2D SAJA: DILARANG menambah beat 3D (`render_mode: "3d"`, `model_3d`, atau layout `object_3d`). Beat 3D yang sudah dipilih kreator jangan diubah.',
       '- DILARANG KERAS mengubah isi teks dialog (`tts_text`, `display_text`, `emotion`) yang sudah disetujui!',
       '- PERSETUJUAN STUDIO OTOMATIS: Langsung perbarui file JSON target dan beri ringkasan singkat di chat.',
     ].join('\n');

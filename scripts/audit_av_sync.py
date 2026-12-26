@@ -473,7 +473,7 @@ def _audit_pass3_visual_beats_sync(
                     "message": f"Durasi beat {bdur:.2f}s di luar rentang wajib 2.0-5.5s.",
                 })
 
-            if layout == "editorial_card" and not b.get("card_points"):
+            if layout == "editorial_card" and b.get("render_mode") != "3d" and not b.get("card_points"):
                 errors.append({
                     "pass": 3,
                     "code": "EMPTY_EDITORIAL_CARD",

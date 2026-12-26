@@ -8,7 +8,7 @@ Sebelum memodifikasi kode atau menyusun manifest visual, kamu **WAJIB** membaca 
 
 1. `system_constraints_hardware_guardrails.md` (batas keras maksimal 2 core CPU via `taskset -c 0,1`, RAM <= 6 GB, `--concurrency=2`, dilarang menginstal library ML berat di LXC).
 2. `DESIGN.md` (kanvas `1920x1080` & `1080x1920` @ **24fps**, safe area 5%, 4 tema palet, skala tipografi, token gerak).
-3. `.agents/skills/editorial-svg-motion/SKILL.md` (kurva `spring`, transisi overlap `9f`, aturan anti-teks polos & 2D SVG ringan tanpa WebGL/`<feTurbulence>`).
+3. `.agents/skills/editorial-svg-motion/SKILL.md` (kurva `spring`, transisi overlap `9f`, aturan anti-teks polos & 2D SVG ringan tanpa `<feTurbulence>`; WebGL terbatas pada layout `object_3d`).
 4. `prd_cerita_dari_abah.md` (rasio visual sekitar 30–40% Studio Podcast : 60–70% Motion Grafik).
 5. `character_lock.md` (kunci karakter Abah & Ujang/Cucu, termasuk ekspresi, bantahan, dan pantangan dialog).
 6. `skill_voice_director_tts.md` (sinkronisasi durasi audio & timestamp per baris dialog dari `audio/audio_manifest.json`).
@@ -63,6 +63,7 @@ Sebelum memodifikasi kode atau menyusun manifest visual, kamu **WAJIB** membaca 
       4. `map_route`: Peta editorial SVG + `route_stops[]` + jalur putus-putus merah progresif (tanpa Mapbox/WebGL).
       5. `timeline_track`: Linimasa horizontal (16:9) / vertikal (9:16) dengan `milestones[]` menyala berurutan.
       6. `quote_highlight`: Kartu kutipan editorial besar dengan ikon tanda kutip tinta & stabilo kata kunci.
+    - **Benda 3D (opsional per beat, bawaan 2D):** isi `render_mode: "3d"` + `model_3d: "koin"` atau `"teko"`, dan biarkan `layout`/`elements[]` 2D terisi agar bisa dikembalikan ke `"2d"`. Pakai hanya bila kreator mengizinkan 3D dan dialog membahas benda itu. Maksimal **2 beat per scene** dan model yang sama tidak diulang di scene lain; benda lain tetap memakai SVG.
   - Gunakan `highlight_word` + `highlight_at_sec` untuk menyapu stabilo pada kata kunci headline, serta `pivot` + `secondary_motion` (`bob`, `pendulum`, `steam`, `tilt_idle`) pada `elements[]` agar objek terasa hidup.
   - Tulis `headline` yang utuh dan informatif (`2–5` kata bermakna), **dilarang** memotong kalimat acak per-N-kata.
   - Hindari 2 beat berurutan dengan `layout` atau `transition` yang sama; 3 beat berurutan ditolak validator `scripts/01_manifest.py --strict-visual`.
@@ -95,6 +96,7 @@ Scene `studio_podcast` secara default memakai panggung ilustrasi **`SaungStudioS
      - Saat jeda antar-dialog, mode `speaker_locked` **tetap menahan `closeup` pembicara terdekat** (tidak melompat balik ke `wide`); gunakan `camera_focus: "wide"` eksplisit pada baris dialog atau `camera_mode: "fixed"` bila ingin frame `wide` (`1.12x`).
    - **Vertikal `9:16` (`1080×1920`):** `closeup_abah` memakai `zoom 1.38x` dan `closeup_cucu` `1.25x` (agar tangan Ujang tetap masuk bingkai). Saat jeda antar-dialog, kamera tetap menahan closeup pembicara aktif/terdekat (tidak kembali ke `wide` karena `preserveAspectRatio="xMidYMid slice"` akan memotong kedua karakter keluar layar).
    - **Selingan reaksi:** kamera hanya boleh *close-up* ke pendengar sebagai reaksi singkat (**maks. `2.4 detik`**), tidak menutup akhir kalimat/punchline. Selingan menyeruput teh dipilih otomatis (`computeSipReactions()` di `hostPose.ts`) pada baris `>= 5.5 detik`; beri `camera_focus` eksplisit pada baris itu untuk mematikannya.
+   - **Menatap kamera:** `look_at_camera: true` pada baris dialog membuat pembicara menatap penonton (sprite `*_kamera`, pergantian ditutup kedipan). Maksimal **1–2 baris per episode**, untuk kalimat yang ditujukan ke penonton. Saat `[laughs]` kepala kembali menyamping, dan selingan menyeruput teh otomatis mati di baris itu. Hindari dua baris berurutan dari pembicara yang sama karena kepala sempat menoleh di antaranya. Field ini mengatur arah kepala; bingkai tetap diatur `camera_focus`.
 2. **Animasi Hidup Prosedural (Zero-GPU):**
    - **Kedipan, anggukan & napas:** diatur otomatis di `HostIllustration.tsx` dengan fase berbeda untuk Abah dan Ujang.
    - **Ekspresi & gestur (`hostPose.ts`):** `complaining` → alis mengeluh, `surprised`/`punchline`/`[gasps]` → kaget (Ujang), tag tawa (`<laugh>`/`[laughs]`) → tertawa tepat di posisi tag, `sip_tea`/`nostalgic` → memegang cangkir, `wave` → melambai. Gestur menjelaskan muncul `3` dari tiap `6` detik.

@@ -188,6 +188,19 @@ class StampBadge(BaseModel):
     appear_at_sec: float = Field(default=0.0, ge=0.0)
 
 
+def effective_beat_layout(beat: dict[str, Any]) -> str:
+    """Layout yang benar-benar tampil; aturan sama dengan remotion-studio/src/beatMode.ts."""
+    layout = str(beat.get("layout") or "center_callout")
+    if layout == "studio_cutback":
+        return layout
+    mode = beat.get("render_mode")
+    if mode == "3d":
+        return "object_3d"
+    if mode == "2d" and layout == "object_3d":
+        return "center_callout"
+    return layout
+
+
 class VisualBeat(BaseModel):
     beat_id: str | None = None
     line_id: str | None = None
@@ -205,6 +218,8 @@ class VisualBeat(BaseModel):
     note: str | None = None
     card_points: list[str] = Field(default_factory=list)
     layout: str = "center_callout"
+    render_mode: Literal["2d", "3d"] | None = None
+    model_3d: Literal["koin", "teko"] | None = None
     theme: str | None = None
     pip_speaker: bool = False
     asset_id: str | None = None

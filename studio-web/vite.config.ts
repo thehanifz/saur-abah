@@ -11,7 +11,7 @@ export default defineConfig({
   publicDir: path.resolve(__dirname, '..', 'remotion-studio', 'public'),
   plugins: [react()],
   resolve: {
-    dedupe: ['react', 'react-dom', 'remotion'],
+    dedupe: ['react', 'react-dom', 'remotion', 'three', '@react-three/fiber', '@remotion/three'],
   },
   server: {
     port: 5174,

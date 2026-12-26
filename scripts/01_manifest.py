@@ -9,6 +9,7 @@ from pathlib import Path
 
 from pipeline_common import (
     EpisodeManifest,
+    effective_beat_layout,
     get_episode_dir,
     update_status,
 )
@@ -21,6 +22,8 @@ TRANSITION_POOL = [
     "iris_ink",
     "curtain_split",
 ]
+
+MAX_OBJECT_3D_PER_SCENE = 2
 
 THEME_POOL = [
     "paper_warm",
@@ -49,7 +52,7 @@ def diversify_visual_beats(raw: dict) -> dict:
         for idx, b in enumerate(beats):
             if not isinstance(b, dict):
                 continue
-            layout = str(b.get("layout") or "center_callout")
+            layout = effective_beat_layout(b)
             if layout == "split_contrast" and not b.get("transition"):
                 b["transition"] = "curtain_split"
 
@@ -82,7 +85,7 @@ def diversify_visual_beats(raw: dict) -> dict:
                 if words:
                     b["highlight_word"] = words[-1]
 
-            prev_layout = b.get("layout") or layout
+            prev_layout = effective_beat_layout(b)
 
     return raw
 
@@ -327,6 +330,7 @@ def validate_visual_director_rules(manifest: EpisodeManifest) -> list[str]:
 
         scene_unique_assets: set[str] = set()
         has_studio_cutback = False
+        object_3d_count = 0
         layout_streak = 0
         prev_beat_layout = None
         transition_streak = 0
@@ -335,7 +339,7 @@ def validate_visual_director_rules(manifest: EpisodeManifest) -> list[str]:
         for b_idx, beat in enumerate(beats, start=1):
             b_dict = beat.model_dump() if hasattr(beat, "model_dump") else dict(beat)
             b_id = b_dict.get("beat_id") or f"b{b_idx:02d}"
-            cur_layout = str(b_dict.get("layout") or "center_callout")
+            cur_layout = effective_beat_layout(b_dict)
             cur_tr = str(b_dict.get("transition") or "paper_wipe")
             if cur_layout == prev_beat_layout and cur_layout != "studio_cutback":
                 layout_streak += 1
@@ -369,8 +373,24 @@ def validate_visual_director_rules(manifest: EpisodeManifest) -> list[str]:
                         f"[Hukum 1] {scene.scene_id}/{b_id} terlalu singkat ({dur:.2f}s < 2.0s)."
                     )
 
+            # Three.js hanya untuk benda 3D yang tersedia, maksimal 2 beat per scene
+            if cur_layout == "object_3d":
+                object_3d_count += 1
+                if not b_dict.get("model_3d"):
+                    issues.append(
+                        f"[3D] {scene.scene_id}/{b_id} bermode 3D tanpa model_3d (koin/teko)."
+                    )
+                if object_3d_count == MAX_OBJECT_3D_PER_SCENE + 1:
+                    issues.append(
+                        f"[3D] Scene '{scene.scene_id}' memakai lebih dari {MAX_OBJECT_3D_PER_SCENE} beat 3D."
+                    )
+            elif b_dict.get("render_mode") == "3d":
+                issues.append(
+                    f"[3D] {scene.scene_id}/{b_id} memakai render_mode 3d di studio_cutback; saung selalu 2D."
+                )
+
             # Hukum 3: Larangan bar persentase mengarang di template non-data_comparison
-            layout = b_dict.get("layout", "")
+            layout = cur_layout
             if b_dict.get("bars") and scene.template != "data_comparison" and layout != "data_comparison":
                 issues.append(
                     f"[Hukum 3] {scene.scene_id}/{b_id} memakai bars[] padahal template='{scene.template}' bukan data_comparison."
@@ -389,6 +409,13 @@ def validate_visual_director_rules(manifest: EpisodeManifest) -> list[str]:
             if b_dict.get("layout") == "studio_cutback":
                 has_studio_cutback = True
             if scene.scene_role != "hook":
+                if cur_layout == "object_3d":
+                    # Aset 2D beat ini hanya tersimpan, tidak tampil.
+                    if b_dict.get("model_3d"):
+                        aid_3d = f"3d:{b_dict['model_3d']}"
+                        asset_to_scenes.setdefault(aid_3d, set()).add(scene.scene_id)
+                        scene_unique_assets.add(aid_3d)
+                    continue
                 if b_dict.get("asset_id"):
                     asset_to_scenes.setdefault(b_dict["asset_id"], set()).add(scene.scene_id)
                     scene_unique_assets.add(b_dict["asset_id"])

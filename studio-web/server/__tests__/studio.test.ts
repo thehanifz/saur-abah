@@ -13,6 +13,8 @@ import {
 import { evaluatePermissionRequest, isAllowedPipelineCommand } from '../acp/acpClient';
 import { buildModeTaskSection } from '../acp/acpManager';
 import { createStudioApp } from '../index';
+import { applyBeatRenderMode } from '../pipelineRunner';
+import { effectiveBeatLayout } from '../../../remotion-studio/src/beatMode';
 
 test('validateSafeId and strict path boundary containment', () => {
   assert.equal(validateSafeId('ep002_pos_ronda'), 'ep002_pos_ronda');
@@ -191,6 +193,15 @@ test('3-mode ACP prompts lock context accurately, support 9:16/Hook, & draft app
   });
   assert.ok(pVisual.includes('dark_editorial'));
   assert.ok(pVisual.includes('DILARANG KERAS mengubah isi teks dialog'));
+
+  assert.ok(pVisual.includes('MODE 2D SAJA'));
+  const pVisual3d = buildModeTaskSection({
+    mode: 'visual',
+    episodeId: 'ep_demo_long',
+    form: { allow3d: true },
+  });
+  assert.ok(pVisual3d.includes('MODE 3D DIIZINKAN'));
+  assert.ok(!pVisual3d.includes('MODE 2D SAJA'));
 
   const pRev = buildModeTaskSection({
     mode: 'scene_revision',
@@ -422,4 +433,31 @@ test('host pose: selingan minum teh, jendela tawa, dan ekspresi mengikuti baris 
     }
   }
   assert.equal(computeSipReactions([look]).length, 0);
+});
+
+test('mode 2D/3D per beat: bolak-balik tanpa kehilangan layout & aset 2D', () => {
+  const beat: Record<string, any> = { layout: 'vox_collage', elements: [{ asset_id: 'celengan_kaleng' }] };
+  const original = structuredClone(beat);
+  applyBeatRenderMode(beat, '2d', 'koin');
+  assert.deepEqual(beat, original);
+
+  applyBeatRenderMode(beat, '3d', 'teko');
+  assert.equal(effectiveBeatLayout(beat), 'object_3d');
+  assert.equal(beat.layout, 'vox_collage');
+  assert.deepEqual(beat.elements, original.elements);
+
+  applyBeatRenderMode(beat, '2d', 'teko');
+  assert.equal(effectiveBeatLayout(beat), 'vox_collage');
+
+  // Beat yang ditulis langsung sebagai object_3d mendapat SVG padanannya.
+  for (const [model, asset] of [['koin', 'koin_500_perak'], ['teko', 'teko_teh']]) {
+    const direct: Record<string, any> = { layout: 'object_3d', model_3d: model };
+    applyBeatRenderMode(direct, '2d', model);
+    assert.equal(effectiveBeatLayout(direct), 'center_callout');
+    assert.equal(direct.elements[0].asset_id, asset);
+    assert.ok(fs.existsSync(path.join(SAUR_ABAH_ROOT, 'assets-shared', 'objects', `${asset}.svg`)));
+  }
+
+  assert.throws(() => applyBeatRenderMode({ layout: 'vox_collage' }, '3d', 'mobil'));
+  assert.throws(() => applyBeatRenderMode({ layout: 'studio_cutback' }, '3d', 'koin'));
 });

@@ -11,6 +11,7 @@ import {
 } from '../components/motion/motionPrimitives';
 import { PivotAssembly } from '../components/motion/PivotAssembly';
 import { StudioCutbackLayer } from '../components/motion/StudioCutbackLayer';
+import { Object3D } from '../components/three/Object3D';
 import { CalendarDec2026SVG } from '../components/widgets/CalendarDec2026SVG';
 import { CauseEffectFlow } from '../components/widgets/CauseEffectFlow';
 import { HighlighterHeadline } from '../components/widgets/HighlighterHeadline';
@@ -19,6 +20,7 @@ import { MapRouteWidget } from '../components/widgets/MapRouteWidget';
 import { PaperCutoutFrame } from '../components/widgets/PaperCutoutFrame';
 import { QuoteHighlightCard } from '../components/widgets/QuoteHighlightCard';
 import { TimelineTrackWidget } from '../components/widgets/TimelineTrackWidget';
+import { effectiveBeatLayout } from '../beatMode';
 import { resolveMediaSrc } from '../media';
 import { getActiveSubtitleText } from '../subtitles';
 import {
@@ -31,6 +33,14 @@ import {
   type ThemePalette,
 } from '../theme';
 import type { BeatElement, SceneRenderProps, VisualBeat } from '../types';
+
+/** Posisi & gerak bingkai untuk satu benda 3D di tengah kanvas. */
+const OBJECT_3D_ELEMENT: BeatElement = {
+  x: 960,
+  y: 560,
+  enter_anim: 'pop_bounce',
+  secondary_motion: 'bob',
+};
 
 export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
   beats: sceneBeats,
@@ -45,10 +55,11 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
   const isVertical = width < height;
   const currentSec = frame / fps;
 
-  const beats: VisualBeat[] =
+  const beats: VisualBeat[] = (
     sceneBeats && sceneBeats.length > 0
       ? sceneBeats
-      : visual_props?.beats ?? [];
+      : visual_props?.beats ?? []
+  ).map((b) => ({ ...b, layout: effectiveBeatLayout(b) }));
 
   const activeBeatIndex = Math.max(
     0,
@@ -151,16 +162,26 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
     const secMotion = el.secondary_motion ?? (anim === 'drive_bounce' ? 'drive_bounce' : 'tilt_idle');
     const tiltAngles = [-2.2, 2.0, -1.2, 1.6];
 
-    const innerImg = renderVisualContent(
-      el,
-      {
-        width: '86%',
-        height: '86%',
-        objectFit: 'contain',
-        filter: 'drop-shadow(0px 12px 18px rgba(20,14,10,0.22))',
-      },
-      beat.action_fx?.highlight_day
-    );
+    const innerImg =
+      beat.layout === 'object_3d' && beat.model_3d ? (
+        <Object3D
+          model={beat.model_3d}
+          beatFrame={localBeatFrame}
+          fps={fps}
+          size={Math.round(pedestalSize * 0.88)}
+        />
+      ) : (
+        renderVisualContent(
+          el,
+          {
+            width: '86%',
+            height: '86%',
+            objectFit: 'contain',
+            filter: 'drop-shadow(0px 12px 18px rgba(20,14,10,0.22))',
+          },
+          beat.action_fx?.highlight_day
+        )
+      );
 
     const wrappedVisual =
       frameStyle === 'cutout' ? (
@@ -752,7 +773,12 @@ export const VisualBeatsScene: React.FC<SceneRenderProps> = ({
           </div>
         )}
 
+        {layout === 'object_3d' &&
+          beat.model_3d &&
+          renderElement(beat, OBJECT_3D_ELEMENT, 0, 1, localBeatFrame, localBeatProg, palette)}
+
         {![
+          'object_3d',
           'editorial_card',
           'split_contrast',
           'blueprint_callout',

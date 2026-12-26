@@ -824,6 +824,40 @@ export function buildEpisodePreviewData(episodeId: string): {
   };
 }
 
+/** Benda 3D yang tersedia dan padanan SVG-nya di assets-shared/objects. */
+const MODEL_3D_SVG: Record<string, string> = {
+  koin: 'koin_500_perak',
+  teko: 'teko_teh',
+};
+
+/** Ganti mode 2D/3D satu beat tanpa membuang layout & aset 2D yang tersimpan. */
+export function applyBeatRenderMode(
+  beat: Record<string, any>,
+  mode: string | undefined,
+  model: string | undefined
+): void {
+  if (mode === '3d') {
+    if (beat.layout === 'studio_cutback') {
+      throw new Error('Beat studio_cutback selalu 2D; pilih layout lain untuk memakai 3D.');
+    }
+    if (!model || !Object.hasOwn(MODEL_3D_SVG, model)) {
+      throw new Error('Mode 3D membutuhkan benda: koin atau teko.');
+    }
+    beat.render_mode = '3d';
+    beat.model_3d = model;
+    return;
+  }
+  // Beat yang memang belum pernah 3D dibiarkan tanpa field tambahan.
+  if (mode !== '2d' || (beat.render_mode !== '3d' && beat.layout !== 'object_3d')) return;
+  beat.render_mode = '2d';
+  if (beat.layout === 'object_3d') {
+    beat.layout = 'center_callout';
+    if (!beat.elements?.length && Object.hasOwn(MODEL_3D_SVG, beat.model_3d ?? '')) {
+      beat.elements = [{ asset_id: MODEL_3D_SVG[beat.model_3d], x: 960, y: 560 }];
+    }
+  }
+}
+
 export function updateSceneManifest(
   episodeId: string,
   sceneId: string,
@@ -840,6 +874,8 @@ export function updateSceneManifest(
       headline?: string;
       sub_label?: string;
       layout?: string;
+      render_mode?: string;
+      model_3d?: string;
       transition?: string;
       frame_style?: string;
       highlight_word?: string;
@@ -907,6 +943,7 @@ export function updateSceneManifest(
       if (typeof upd.headline === 'string') b.headline = upd.headline;
       if (typeof upd.sub_label === 'string') b.sub_label = upd.sub_label;
       if (typeof upd.layout === 'string' && upd.layout.trim()) b.layout = upd.layout.trim();
+      applyBeatRenderMode(b, upd.render_mode, upd.model_3d);
       if (typeof upd.transition === 'string' && upd.transition.trim()) {
         b.transition = upd.transition.trim();
       }

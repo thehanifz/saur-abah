@@ -141,6 +141,9 @@ export interface SfxEvent {
   kind?: 'transition' | 'action' | 'highlight' | 'stamp' | 'custom';
 }
 
+/** Benda yang tersedia untuk beat 3D. */
+export type Object3DModel = 'koin' | 'teko';
+
 export interface VisualBeat {
   beat_id?: string;
   line_id?: string;
@@ -157,6 +160,9 @@ export interface VisualBeat {
   note?: string;
   card_points?: string[];
   layout?: string;
+  /** Pilihan 2D/3D per beat; kosong = ikut `layout`. */
+  render_mode?: '2d' | '3d' | null;
+  model_3d?: Object3DModel | null;
   theme?: string;
   pip_speaker?: boolean;
   asset_id?: string;

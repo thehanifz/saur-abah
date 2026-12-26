@@ -22,4 +22,5 @@ Dokumen ini mengunci karakter Abah dan Ujang (Cucu) agar konsisten di seluruh ep
 ## 4. Penampilan Terkunci (Ilustrasi)
 - **Abah:** 75 tahun, iket Sunda batik gelap bertepi emas dengan simpul samping, kacamata bulat, alis tebal & kumis putih, baju koko krem `#E8DCC4`, celana batik gelap, cangkir keramik cokelat. Menghadap kanan (3/4).
 - **Ujang:** awal 20-an, rambut hitam pendek sedikit berjambul, tanpa kacamata, kaos krem `#F1E6D0`, overshirt biru slate `#4C7C93`, celana gelap, cangkir krem. Menghadap kiri (3/4).
+- **Arah pandang:** bawaan 3/4 saling berhadapan. Wajah menghadap kamera (`*_kamera`) hanya untuk baris `look_at_camera: true`, maksimal 1–2 baris per episode; penampilan lain tetap sama.
 - Pose baru dibuat dari gambar diam karakter yang sama (kanvas, posisi, dan ukuran sama), latar hijau `#00FF00`, lima jari, tanpa teks.

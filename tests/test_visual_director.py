@@ -8,6 +8,8 @@ import math
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT_DIR = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = ROOT_DIR / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
@@ -598,5 +600,59 @@ def test_editorial_svg_motion_diversify_and_schema() -> None:
     assert issues == [], f"Seharusnya lolos audit visual, dapat: {issues}"
 
 
+def _object_3d_issues(beats: list[dict]) -> list[str]:
+    timed = [
+        {"beat_id": f"b{i}", "start_sec": i * 4.0, "end_sec": i * 4.0 + 4.0, "headline": "Benda Lawas", **beat}
+        for i, beat in enumerate(beats)
+    ]
+    m = EpisodeManifest.model_validate(
+        {
+            "episode_id": "tes_3d",
+            "title": "Tes 3D",
+            "scenes": [
+                {
+                    "scene_id": "s01",
+                    "type": "motion_graphic",
+                    "beats": timed,
+                    "dialogues": [{"line_id": "d1", "speaker": "abah", "text": "Ini koin lima ratus perak."}],
+                }
+            ],
+        }
+    )
+    return [i for i in manifest_mod.validate_visual_director_rules(m) if i.startswith("[3D]")]
 
 
+def test_object_3d_limit_and_model_rules() -> None:
+    koin = {"layout": "object_3d", "model_3d": "koin"}
+    teko = {"layout": "object_3d", "model_3d": "teko"}
+    kartu = {"layout": "quote_highlight"}
+    assert _object_3d_issues([koin, kartu, teko]) == []
+    assert len(_object_3d_issues([koin, kartu, teko, kartu, koin])) == 1
+    assert "tanpa model_3d" in _object_3d_issues([{"layout": "object_3d"}])[0]
+    # render_mode memilih 3D tanpa menghapus layout 2D, dan model tersimpan boleh ada di mode 2D.
+    koin_mode = {**kartu, "render_mode": "3d", "model_3d": "koin"}
+    assert _object_3d_issues([koin_mode, kartu, {**teko, "render_mode": "3d"}]) == []
+    assert _object_3d_issues([{**koin_mode, "render_mode": "2d"}] * 3) == []
+    assert len(_object_3d_issues([koin_mode, kartu, koin_mode, kartu, koin_mode])) == 1
+    assert "selalu 2D" in _object_3d_issues([{**koin_mode, "layout": "studio_cutback"}])[0]
+    with pytest.raises(ValueError):
+        _object_3d_issues([{"layout": "object_3d", "model_3d": "mobil"}])
+
+
+def test_webgl_renderer_only_for_object_3d_scenes(monkeypatch: pytest.MonkeyPatch) -> None:
+    render_mod = _load_mod("stage4_render", "04_render_scenes.py")
+    flat = {"beats": [{"layout": "quote_highlight"}]}
+    solid = {"beats": [{"layout": "quote_highlight"}, {"layout": "object_3d", "model_3d": "koin"}]}
+    hook = {"hookClips": [{"scene": flat}, {"scene": solid}]}
+    by_mode = {"beats": [{"layout": "quote_highlight", "render_mode": "3d", "model_3d": "koin"}]}
+    back_to_2d = {"beats": [{"layout": "object_3d", "render_mode": "2d", "model_3d": "koin"}]}
+
+    monkeypatch.setattr(render_mod.Path, "exists", lambda self: True)
+    assert render_mod._gl_renderer_for(flat, "egl") == "egl"
+    assert render_mod._gl_renderer_for({"hookClips": [{"scene": flat}]}, "egl") == "egl"
+    assert render_mod._gl_renderer_for(solid, "egl") == "angle-egl"
+    assert render_mod._gl_renderer_for(hook, "egl") == "angle-egl"
+    assert render_mod._gl_renderer_for(by_mode, "egl") == "angle-egl"
+    assert render_mod._gl_renderer_for(back_to_2d, "egl") == "egl"
+    monkeypatch.setattr(render_mod.Path, "exists", lambda self: False)
+    assert render_mod._gl_renderer_for(solid, "egl") == "swangle"

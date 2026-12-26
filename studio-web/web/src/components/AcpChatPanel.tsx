@@ -51,6 +51,7 @@ export const AcpChatPanel: React.FC<AcpChatPanelProps> = ({
   const [durationMode, setDurationMode] = useState<'short_90s' | 'long_13m_20scenes'>('short_90s');
   const [tone, setTone] = useState('Hangat nostalgic & komedi ringan');
   const [bgTheme, setBgTheme] = useState<'alternating' | 'paper_warm' | 'dark_editorial'>('alternating');
+  const [allow3d, setAllow3d] = useState(false);
   const [beatPacing, setBeatPacing] = useState<'3-4s_snappy' | '4-5.5s_calm'>('3-4s_snappy');
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -176,7 +177,7 @@ export const AcpChatPanel: React.FC<AcpChatPanelProps> = ({
           isDraft,
           mode,
           sceneId: mode === 'scene_revision' ? lockedSceneId : undefined,
-          form: { durationMode, tone, bgTheme, beatPacing },
+          form: { durationMode, tone, bgTheme, beatPacing, allow3d },
           text,
           allowPipelineExec: isDraft ? false : allowPipelineExec,
         }),
@@ -350,6 +351,17 @@ export const AcpChatPanel: React.FC<AcpChatPanelProps> = ({
               >
                 <option value="3-4s_snappy">3–4 detik (Dinamis)</option>
                 <option value="4-5.5s_calm">4–5,5 detik (Tenang)</option>
+              </select>
+            </div>
+            <div className="full-span">
+              <label className="field-label" htmlFor="visual-dimension">Dimensi Visual</label>
+              <select
+                id="visual-dimension"
+                value={allow3d ? '3d' : '2d'}
+                onChange={(e) => setAllow3d(e.target.value === '3d')}
+              >
+                <option value="2d">2D saja</option>
+                <option value="3d">Boleh 3D (koin & teko, maks. 2 beat per scene)</option>
               </select>
             </div>
             <button

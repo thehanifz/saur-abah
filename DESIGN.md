@@ -107,6 +107,7 @@ motion:
 ## Characters
 
 - **Rendering (`from code`: `HostIllustration.tsx`, `hostPose.ts`, `hostSprites.ts`):** Hosts are layered raster illustrations in `remotion-studio/public/characters/{abah,cucu}/`, composited inside the SVG saung. Whole-body poses (`badan_*`, `seruput`) and expressions (`kepala_*`) are chosen independently; four mouth openings (`mulut_*`) follow Rhubarb visemes and `kedip` handles blinking. Limbs are never bent in code: a new gesture needs a new illustration aligned to the same `1344×756` canvas. Head nod stays within `±1.2deg`; breathing is `±0.4%`.
+- **Looking at the camera (`from code`: `hostPose.ts`, `hostSprites.ts`):** `look_at_camera: true` on a dialogue line swaps the speaker to the front-facing `*_kamera` sprites (head, neck, four mouths, blink) for that line; both swaps are hidden by a blink. The listener stays in 3/4 view, laughter returns to 3/4, and there is a single front-facing expression. Use on at most 1–2 lines per episode, only for lines addressed to the audience.
 - **Abah:** 75-year-old Sundanese-Indonesian grandfather; cream collarless koko (`#E8DCC4`), dark batik **iket kepala** with thin gold trim and side knot, round glasses, thick white eyebrows & mustache, brown ceramic cup; seated 3/4 facing right. Speak rules live in `skill_voice_director_tts.md`.
 - **Cucu / Jang:** Early-20s co-host; cream tee (`#F1E6D0`) with open slate-blue overshirt (`#4C7C93`), short dark hair with a slight quiff, cream cup; seated 3/4 facing left.
 
@@ -125,6 +126,7 @@ Exact schema enum values (`scripts/pipeline_common.py`, `remotion-studio/src/typ
   - **`map_route` (`MapRouteWidget`):** Pure-SVG editorial map with `route_stops[]` and progressive dashed crimson route path (zero WebGL/Mapbox).
   - **`timeline_track` (`TimelineTrackWidget`):** Horizontal (16:9) / vertical (9:16) milestone track (`milestones[]`) illuminating sequentially.
   - **`quote_highlight` (`QuoteHighlightCard`):** Large editorial quote card with ink quotation mark accents and keyword highlight sweep.
+- **`object_3d` (`components/three/Object3D.tsx`, `Object3DCanvas.tsx`):** The only WebGL layout. One toon-shaded prop (`model_3d: "koin" | "teko"`) spins in and sways on the standard circular pedestal: three flat shade steps, `#261B14` inverted-hull outline, palette colors, flat ground ellipse, no realtime shadows. Chosen per beat with `render_mode: "3d"` (default 2D; the saved 2D `layout`/`elements` are kept for switching back). Max 2 beats per scene. Rendered with `--gl=angle-egl` (iGPU, `swangle` fallback); every other scene keeps its usual renderer. Hosts, saung, text, maps, and diagrams stay 2D.
 - **`action_fx` Overlay (`from code`):** Word-timed SVG animations (`draw_circle`, `cross_out`, `signal_cut`, `rain_drops`, `coin_drop`, `highlight_arrow`, `highlighter_swipe`).
 - **`HookTeaserScene` Cold-Open (`from code`: `components/hook/HookTeaserScene.tsx`):** Automatic pre-`s01` black-and-white teaser (`16:9` & `9:16`) selecting **1–2 dialogue clips (`<= 20.0s` total)** from `climax`/`story` scenes (skipping `s01`, `intro`, `closing`, single-scene episodes, and episodes with an explicit `hook_source_scene_id`). A top-level manifest `hook_line_ids` (1–2 `line_id`, played in the listed order, any scene) overrides the automatic pick. Reuses source audio/visemes/beats/subtitles via nested `<Sequence>` offsets with zero extra TTS. Renders plain monochrome (`grayscale(1) contrast(1.14) brightness(0.94)`), subtle dark edge vignette, and warm-white `#FAF4EA` flash transitions (`4–5f`) between clips and into `s01` (zero extra teaser text labels).
 
@@ -146,7 +148,7 @@ Exact schema enum values (`scripts/pipeline_common.py`, `remotion-studio/src/typ
 
 - [panduan-muse.md](panduan-muse.md) — Entrypoint checklist, Do's/Don'ts, and ready-to-use AI partner prompt.
 - [character_lock.md](character_lock.md) — Locked personalities, speech cadence, and dialogue guardrails for Abah & Ujang.
-- [.agents/skills/editorial-svg-motion/SKILL.md](.agents/skills/editorial-svg-motion/SKILL.md) — 24fps editorial SVG motion tokens, 9f transitions, and zero-WebGL rules.
+- [.agents/skills/editorial-svg-motion/SKILL.md](.agents/skills/editorial-svg-motion/SKILL.md) — 24fps editorial SVG motion tokens, 9f transitions, and the `object_3d`-only WebGL rule.
 - [system_constraints_hardware_guardrails.md](system_constraints_hardware_guardrails.md) — CasaOS 2-core/6 GB limits, `safe_run.sh`, and Kaggle T4 constraints.
 - [prd_cerita_dari_abah.md](prd_cerita_dari_abah.md) — 5-stage pipeline architecture and episode schema overview.
 - [pengaturan_generate_naskah_dan_voice.md](pengaturan_generate_naskah_dan_voice.md) — Muse script pacing (`14–16` scenes, `1` WAV/scene) and TTS settings.

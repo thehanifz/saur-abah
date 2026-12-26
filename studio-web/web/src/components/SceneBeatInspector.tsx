@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { effectiveBeatLayout } from '../../../../remotion-studio/src/beatMode';
 import type { PipelineStageTarget } from '../types';
 
 interface DialogueDraft {
@@ -23,6 +24,8 @@ interface BeatDraft {
   headline: string;
   sub_label: string;
   layout: string;
+  render_mode: '2d' | '3d';
+  model_3d: string;
   transition: string;
   theme: string;
   frame_style: string;
@@ -61,6 +64,11 @@ const LAYOUT_OPTIONS: Array<{ value: string; label: string }> = [
   { value: 'map_route', label: 'Map Route (Peta Rute)' },
   { value: 'timeline_track', label: 'Timeline Track (Linimasa)' },
   { value: 'quote_highlight', label: 'Quote Highlight (Kutipan)' },
+];
+
+const MODEL_3D_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: 'koin', label: 'Koin 500 Perak' },
+  { value: 'teko', label: 'Teko Teh' },
 ];
 
 const TRANSITION_OPTIONS: Array<{ value: string; label: string }> = [
@@ -160,6 +168,8 @@ export const SceneBeatInspector: React.FC<SceneBeatInspectorProps> = ({
       headline: String(b.headline || ''),
       sub_label: String(b.sub_label || ''),
       layout: String(b.layout || 'center_callout'),
+      render_mode: effectiveBeatLayout(b) === 'object_3d' ? '3d' : '2d',
+      model_3d: String(b.model_3d || 'koin'),
       transition: String(b.transition || 'paper_wipe'),
       theme: String(b.theme || activeScene.bg_theme || 'paper_warm'),
       frame_style: String(b.frame_style || 'pedestal'),
@@ -353,9 +363,58 @@ export const SceneBeatInspector: React.FC<SceneBeatInspectorProps> = ({
 
                   <div className="subrow-grid">
                     <div>
-                      <label className="field-label">Layout Beat</label>
+                      <label className="field-label">Mode Visual</label>
+                      <select
+                        aria-label={`Mode visual ${b.beat_id}`}
+                        value={b.render_mode}
+                        onChange={(e) => {
+                          const val = e.target.value === '3d' ? '3d' : '2d';
+                          setBeats((prev) =>
+                            prev.map((item, i) =>
+                              i === bIdx ? { ...item, render_mode: val } : item
+                            )
+                          );
+                        }}
+                      >
+                        <option value="2d">2D (SVG)</option>
+                        <option value="3d" disabled={b.layout === 'studio_cutback'}>
+                          3D
+                        </option>
+                      </select>
+                    </div>
+                    {b.render_mode === '3d' && (
+                      <div>
+                        <label className="field-label">Benda 3D</label>
+                        <select
+                          aria-label={`Benda 3D ${b.beat_id}`}
+                          value={b.model_3d}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setBeats((prev) =>
+                              prev.map((item, i) =>
+                                i === bIdx ? { ...item, model_3d: val } : item
+                              )
+                            );
+                          }}
+                        >
+                          {MODEL_3D_OPTIONS.map((m) => (
+                            <option key={m.value} value={m.value}>
+                              {m.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="subrow-grid">
+                    <div>
+                      <label className="field-label">
+                        {b.render_mode === '3d' ? 'Layout 2D (Tersimpan)' : 'Layout Beat'}
+                      </label>
                       <select
                         value={b.layout}
+                        disabled={b.render_mode === '3d'}
                         onChange={(e) => {
                           const val = e.target.value;
                           setBeats((prev) =>

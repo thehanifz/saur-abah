@@ -9,7 +9,7 @@ Server ini adalah LXC Debian (CasaOS) di atas Intel Core i3-8000T dengan layanan
   taskset -c 0,1 nice -n 10 ionice -c 3 <command>
   ```
 - Parameter wajib per tool:
-  - **Remotion:** Selalu sertakan `--concurrency=2` dan `--gl` eksplisit (default `swangle`; `egl` lewat `REMOTION_GL=egl` bila `/dev/dri/renderD128` tersedia) dan jangan pernah biarkan auto-detect CPU core.
+  - **Remotion:** Selalu sertakan `--concurrency=2` dan `--gl` eksplisit (default `swangle`; `egl` lewat `REMOTION_GL=egl` bila `/dev/dri/renderD128` tersedia) dan jangan pernah biarkan auto-detect CPU core. Khusus scene/hook berisi `object_3d`, `04_render_scenes.py` otomatis memakai `angle-egl` karena `egl` tidak menyediakan WebGL2.
   - **FFmpeg:** Selalu gunakan hardware encoder `h264_vaapi` via `/dev/dri/renderD128`. Jika terpaksa software encoding (`libx264`), wajib set `-threads 2`.
   - **Python:** Jangan gunakan `multiprocessing` dengan jumlah worker > 2.
 
