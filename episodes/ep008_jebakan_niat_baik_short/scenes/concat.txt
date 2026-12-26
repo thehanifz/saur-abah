@@ -1,7 +1,0 @@
-file '/mnt/nvme/saur-abah/episodes/ep008_jebakan_niat_baik_short/scenes/scene_000_hook.mp4'
-file '/mnt/nvme/saur-abah/episodes/ep008_jebakan_niat_baik_short/scenes/scene_001_s01.mp4'
-file '/mnt/nvme/saur-abah/episodes/ep008_jebakan_niat_baik_short/scenes/scene_002_s02.mp4'
-file '/mnt/nvme/saur-abah/episodes/ep008_jebakan_niat_baik_short/scenes/scene_003_s03.mp4'
-file '/mnt/nvme/saur-abah/episodes/ep008_jebakan_niat_baik_short/scenes/scene_004_s04.mp4'
-file '/mnt/nvme/saur-abah/episodes/ep008_jebakan_niat_baik_short/scenes/scene_005_s05.mp4'
-file '/mnt/nvme/saur-abah/episodes/ep008_jebakan_niat_baik_short/scenes/scene_006_s06.mp4'
